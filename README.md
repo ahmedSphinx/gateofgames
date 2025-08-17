@@ -1,0 +1,2 @@
+# gog
+my main project
