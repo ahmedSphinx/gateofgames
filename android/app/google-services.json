@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "852092317635",
+    "project_id": "elbabastore-73a2a",
+    "storage_bucket": "elbabastore-73a2a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:852092317635:android:8d7d850c8021e56570d776",
+        "android_client_info": {
+          "package_name": "com.company.gateofgames"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcta0CJpYG7h7T60fqZBLGx4JEnfi-VCc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

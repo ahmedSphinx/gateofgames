@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>بوابة الألعاب | Gate of Games</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;400&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', 'JannaR', Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #512DA8 0%, #4980FF 100%);
+      min-height: 100vh;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      direction: rtl;
+    }
+
+    .welcome-container {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(80, 80, 160, 0.18);
+      padding: 48px 32px 32px 32px;
+      max-width: 400px;
+      width: 90vw;
+      text-align: center;
+      position: relative;
+      backdrop-filter: blur(6px);
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4980FF 60%, #512DA8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 12px rgba(80, 80, 160, 0.12);
+    }
+
+    .logo img {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+
+    h2 {
+      font-size: 1.2rem;
+      font-weight: 400;
+      margin: 0 0 18px 0;
+      color: #ffd54f;
+    }
+
+    p {
+      font-size: 1rem;
+      color: #e3e3e3;
+      margin-bottom: 24px;
+    }
+
+    .action-btn {
+      display: inline-block;
+      background: linear-gradient(90deg, #ffa100 0%, #ff4081 100%);
+      color: #fff;
+      font-weight: bold;
+      padding: 14px 32px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 1.1rem;
+      box-shadow: 0 2px 8px rgba(255, 64, 129, 0.12);
+      transition: background 0.2s, box-shadow 0.2s;
+      margin-bottom: 8px;
+    }
+
+    .action-btn:hover {
+      background: linear-gradient(90deg, #ff4081 0%, #ffa100 100%);
+      box-shadow: 0 4px 16px rgba(255, 64, 129, 0.18);
+    }
+
+    .version {
+      font-size: 0.9rem;
+      color: #ffd54f;
+      margin-top: 18px;
+      opacity: 0.8;
+    }
+
+    @media (max-width: 600px) {
+      .welcome-container {
+        padding: 32px 8px 24px 8px;
+        max-width: 98vw;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      h2 {
+        font-size: 1rem;
+      }
+    }
+  </style>
+
+  <!-- update the version number as needed -->
+  <script defer src="/__/firebase/12.0.0/firebase-app-compat.js"></script>
+  <!-- include only the Firebase features as you need -->
+  <script defer src="/__/firebase/12.0.0/firebase-auth-compat.js"></script>
+  <script defer src="/__/firebase/12.0.0/firebase-database-compat.js"></script>
+  <script defer src="/__/firebase/12.0.0/firebase-firestore-compat.js"></script>
+  <script defer src="/__/firebase/12.0.0/firebase-functions-compat.js"></script>
+  <script defer src="/__/firebase/12.0.0/firebase-messaging-compat.js"></script>
+  <script defer src="/__/firebase/12.0.0/firebase-storage-compat.js"></script>
+  <script defer src="/__/firebase/12.0.0/firebase-analytics-compat.js"></script>
+  <script defer src="/__/firebase/12.0.0/firebase-remote-config-compat.js"></script>
+  <script defer src="/__/firebase/12.0.0/firebase-performance-compat.js"></script>
+  <!-- 
+      initialize the SDK after all desired features are loaded, set useEmulator to false
+      to avoid connecting the SDK to running emulators.
+    -->
+  <script defer src="/__/firebase/init.js?useEmulator=true"></script>
+</head>
+
+<body>
+  <div class="welcome-container">
+    <div class="logo">
+      <img src="logoF.png" alt="Gate of Games Logo" />
+    </div>
+    <h1>بوابة الألعاب</h1>
+    <h2>مرحباً بك في منصتك المفضلة للألعاب والخدمات الرقمية</h2>
+    <p>اكتشف أفضل الألعاب، الخدمات، العروض، والمكافآت اليومية في تجربة احترافية وواجهة عصرية.</p>
+    <a class="action-btn" href="https://play.google.com/store/apps/details?id=com.company.gateofgames"
+      target="_blank">تحميل الآن</a>
+    <div class="version">Gate of Games &copy; 2025</div>
+  </div>
+
+  <script>
+    firebase.auth().onAuthStateChanged(user => {
+      if (user) {
+        console.log('User is signed in:', user);
+        firebase.firestore().doc(`/users/${user.uid}`).get().then(() => {
+          console.log('User data loaded successfully.');
+        }).catch(error => {
+          console.error('Error loading user data:', error);
+        });
+      } else {
+        console.log('No user is signed in.');
+      }
+      // You can add more logic here to handle user state changes
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+      const loadEl = document.querySelector('#load');
+      // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
+      // // The Firebase SDK is initialized and available here!
+      //
+      // firebase.database().ref('/path/to/ref').on('value', snapshot => { });
+      // firebase.functions().httpsCallable('yourFunction')().then(() => { });
+      // firebase.messaging().requestPermission().then(() => { });
+      // firebase.storage().ref('/path/to/ref').getDownloadURL().then(() => { });
+      // firebase.analytics(); // call to activate
+      // firebase.analytics().logEvent('tutorial_completed');
+      // firebase.performance(); // call to activate
+      //
+      // // 🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥🔥
+
+      try {
+        let app = firebase.app();
+        let features = [
+          'auth',
+          'database',
+          'firestore',
+          'functions',
+          'messaging',
+          'storage',
+          'analytics',
+          'remoteConfig',
+          'performance',
+        ].filter(feature => typeof app[feature] === 'function');
+        loadEl.textContent = `Firebase SDK loaded with ${features.join(', ')}`;
+      } catch (e) {
+        console.error(e);
+        loadEl.textContent = 'Error loading the Firebase SDK, check the console.';
+      }
+    });
+  </script>
+</body>
+
+</html>
