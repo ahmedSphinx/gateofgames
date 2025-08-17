@@ -48,11 +48,7 @@ Future<void> _initPushNotifications() async {
   final InitializationSettings initializationSettings = InitializationSettings(android: initializationSettingsAndroid);
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);
 
-  // Get the token for this device
-  // String? token = await messaging.ge tToken();
-  // log('FCM Token: $token');
 
-  // Handle foreground messages
   FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
     Constarcts.myLoggingF('Received a foreground message: [32m${message.notification?.title}[0m');
     RemoteNotification? notification = message.notification;
