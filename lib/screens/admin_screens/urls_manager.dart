@@ -36,36 +36,40 @@ class _UrlsManagerState extends State<UrlsManager> {
     final urlController = TextEditingController();
     await showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('إضافة رابط جديد'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(labelText: 'الاسم'),
-            ),
-            TextField(
-              controller: urlController,
-              decoration: const InputDecoration(labelText: 'الرابط'),
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+
+        child: AlertDialog(
+          title: const Text('إضافة رابط جديد'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(labelText: 'الاسم'),
+              ),
+              TextField(
+                controller: urlController,
+                decoration: const InputDecoration(labelText: 'الرابط'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+            TextButton(
+              onPressed: () {
+                if (nameController.text.isNotEmpty && urlController.text.isNotEmpty) {
+                  setState(() {
+                    urls.add({'name': nameController.text, 'url': urlController.text});
+                  });
+                  updateUrls();
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text('إضافة'),
             ),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          TextButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty && urlController.text.isNotEmpty) {
-                setState(() {
-                  urls.add({'name': nameController.text, 'url': urlController.text});
-                });
-                updateUrls();
-                Navigator.pop(context);
-              }
-            },
-            child: const Text('إضافة'),
-          ),
-        ],
       ),
     );
   }
@@ -75,36 +79,39 @@ class _UrlsManagerState extends State<UrlsManager> {
     final urlController = TextEditingController(text: urls[index]['url']);
     await showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('تعديل الرابط'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              decoration: const InputDecoration(labelText: 'الاسم'),
-            ),
-            TextField(
-              controller: urlController,
-              decoration: const InputDecoration(labelText: 'الرابط'),
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+        child: AlertDialog(
+          title: const Text('تعديل الرابط'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                decoration: const InputDecoration(labelText: 'الاسم'),
+              ),
+              TextField(
+                controller: urlController,
+                decoration: const InputDecoration(labelText: 'الرابط'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
+            TextButton(
+              onPressed: () {
+                if (nameController.text.isNotEmpty && urlController.text.isNotEmpty) {
+                  setState(() {
+                    urls[index] = {'name': nameController.text, 'url': urlController.text};
+                  });
+                  updateUrls();
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text('حفظ'),
             ),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          TextButton(
-            onPressed: () {
-              if (nameController.text.isNotEmpty && urlController.text.isNotEmpty) {
-                setState(() {
-                  urls[index] = {'name': nameController.text, 'url': urlController.text};
-                });
-                updateUrls();
-                Navigator.pop(context);
-              }
-            },
-            child: const Text('حفظ'),
-          ),
-        ],
       ),
     );
   }
@@ -127,19 +134,21 @@ class _UrlsManagerState extends State<UrlsManager> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('إدارة الروابط'),
-        actions: [IconButton(icon: const Icon(Icons.add), onPressed: addUrl, tooltip: 'إضافة رابط جديد')],
-      ),
-      body: loading
-          ? const Center(child: CircularProgressIndicator())
-          : Card(
-              margin: const EdgeInsets.all(16),
-              elevation: 4,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          title: const Text('إدارة الروابط'),
+          actions: [IconButton(icon: const Icon(Icons.add), onPressed: addUrl, tooltip: 'إضافة رابط جديد')],
+        ),
+        backgroundColor: Theme.of(context).colorScheme.background,
+        body: loading
+            ? const Center(child: CircularProgressIndicator())
+            : Card(
+                margin: const EdgeInsets.all(16),
+                elevation: 4,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 child: ReorderableListView(
                   onReorder: reorderUrls,
                   buildDefaultDragHandles: false,
@@ -175,7 +184,7 @@ class _UrlsManagerState extends State<UrlsManager> {
                   ],
                 ),
               ),
-            ),
+      ),
     );
   }
 }

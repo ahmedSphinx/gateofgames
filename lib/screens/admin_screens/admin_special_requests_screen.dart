@@ -81,25 +81,28 @@ class _AdminSpecialRequestsScreenState extends State<AdminSpecialRequestsScreen>
                               onPressed: () async {
                                 final confirm = await showDialog<bool>(
                                   context: context,
-                                  builder: (context) => AlertDialog(
-                                    title: Text(
-                                      'تأكيد الحذف',
-                                      style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                    ),
-                                    content: Text('هل أنت متأكد أنك تريد حذف هذا الطلب؟', style: TextStyle(fontFamily: 'JannaR')),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.of(context).pop(false),
-                                        child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
+                                  builder: (context) => MediaQuery(
+                                    data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                    child: AlertDialog(
+                                      title: Text(
+                                        'تأكيد الحذف',
+                                        style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
                                       ),
-                                      TextButton(
-                                        onPressed: () => Navigator.of(context).pop(true),
-                                        child: Text(
-                                          'حذف',
-                                          style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                                      content: Text('هل أنت متأكد أنك تريد حذف هذا الطلب؟', style: TextStyle(fontFamily: 'JannaR')),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.of(context).pop(false),
+                                          child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
                                         ),
-                                      ),
-                                    ],
+                                        TextButton(
+                                          onPressed: () => Navigator.of(context).pop(true),
+                                          child: Text(
+                                            'حذف',
+                                            style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 );
                                 if (confirm == true) {
@@ -215,25 +218,28 @@ class _AdminSpecialRequestsScreenState extends State<AdminSpecialRequestsScreen>
                                   showDialog(
                                     context: context,
                                     builder: (context) {
-                                      return Dialog(
-                                        backgroundColor: Colors.transparent,
-                                        child: InteractiveViewer(
-                                          child: ClipRRect(
-                                            borderRadius: BorderRadius.circular(16),
-                                            child: CachedNetworkImage(
-                                              imageUrl: data['imageUrl'],
-                                              fit: BoxFit.contain,
-                                              placeholder: (context, url) => Container(
-                                                height: 300,
-                                                width: 300,
-                                                color: Colors.grey[200],
-                                                child: const Center(child: CircularProgressIndicator()),
-                                              ),
-                                              errorWidget: (context, url, error) => Container(
-                                                height: 300,
-                                                width: 300,
-                                                color: Colors.grey[200],
-                                                child: const Icon(Icons.error, color: Colors.red),
+                                      return MediaQuery(
+                                        data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                        child: Dialog(
+                                          backgroundColor: Colors.transparent,
+                                          child: InteractiveViewer(
+                                            child: ClipRRect(
+                                              borderRadius: BorderRadius.circular(16),
+                                              child: CachedNetworkImage(
+                                                imageUrl: data['imageUrl'],
+                                                fit: BoxFit.contain,
+                                                placeholder: (context, url) => Container(
+                                                  height: 300,
+                                                  width: 300,
+                                                  color: Colors.grey[200],
+                                                  child: const Center(child: CircularProgressIndicator()),
+                                                ),
+                                                errorWidget: (context, url, error) => Container(
+                                                  height: 300,
+                                                  width: 300,
+                                                  color: Colors.grey[200],
+                                                  child: const Icon(Icons.error, color: Colors.red),
+                                                ),
                                               ),
                                             ),
                                           ),
@@ -514,25 +520,28 @@ class _TransferImageExpansionTileState extends State<_TransferImageExpansionTile
             onTap: () {
               showDialog(
                 context: context,
-                builder: (context) => Dialog(
-                  backgroundColor: Colors.transparent,
-                  child: InteractiveViewer(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: CachedNetworkImage(
-                        imageUrl: widget.imageUrl,
-                        fit: BoxFit.contain,
-                        placeholder: (context, url) => Container(
-                          height: 300,
-                          width: 300,
-                          color: Colors.grey[200],
-                          child: const Center(child: CircularProgressIndicator()),
-                        ),
-                        errorWidget: (context, url, error) => Container(
-                          height: 300,
-                          width: 300,
-                          color: Colors.grey[200],
-                          child: const Icon(Icons.error, color: Colors.red),
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                  child: Dialog(
+                    backgroundColor: Colors.transparent,
+                    child: InteractiveViewer(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: CachedNetworkImage(
+                          imageUrl: widget.imageUrl,
+                          fit: BoxFit.contain,
+                          placeholder: (context, url) => Container(
+                            height: 300,
+                            width: 300,
+                            color: Colors.grey[200],
+                            child: const Center(child: CircularProgressIndicator()),
+                          ),
+                          errorWidget: (context, url, error) => Container(
+                            height: 300,
+                            width: 300,
+                            color: Colors.grey[200],
+                            child: const Icon(Icons.error, color: Colors.red),
+                          ),
                         ),
                       ),
                     ),

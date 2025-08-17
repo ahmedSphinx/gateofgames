@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/global/app_colors.dart';
+import 'package:gateofgames/global/constarcts.dart';
 import 'package:gateofgames/global/user_data.dart';
 
 class ManageUsersPage extends StatefulWidget {
@@ -82,8 +83,8 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppColors.primary,
@@ -144,25 +145,28 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                                     onTap: () {
                                       showDialog(
                                         context: context,
-                                        builder: (context) => Dialog(
-                                          backgroundColor: Colors.transparent,
-                                          child: InteractiveViewer(
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.circular(16),
-                                              child: CachedNetworkImage(
-                                                imageUrl: imgUrl,
-                                                fit: BoxFit.contain,
-                                                placeholder: (context, url) => Container(
-                                                  height: 300,
-                                                  width: 300,
-                                                  color: Colors.grey[200],
-                                                  child: const Center(child: CircularProgressIndicator()),
-                                                ),
-                                                errorWidget: (context, url, error) => Container(
-                                                  height: 300,
-                                                  width: 300,
-                                                  color: Colors.grey[200],
-                                                  child: const Icon(Icons.error, color: Colors.red),
+                                        builder: (context) => MediaQuery(
+                                          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                          child: Dialog(
+                                            backgroundColor: Colors.transparent,
+                                            child: InteractiveViewer(
+                                              child: ClipRRect(
+                                                borderRadius: BorderRadius.circular(16),
+                                                child: CachedNetworkImage(
+                                                  imageUrl: imgUrl,
+                                                  fit: BoxFit.contain,
+                                                  placeholder: (context, url) => Container(
+                                                    height: 300,
+                                                    width: 300,
+                                                    color: Colors.grey[200],
+                                                    child: const Center(child: CircularProgressIndicator()),
+                                                  ),
+                                                  errorWidget: (context, url, error) => Container(
+                                                    height: 300,
+                                                    width: 300,
+                                                    color: Colors.grey[200],
+                                                    child: const Icon(Icons.error, color: Colors.red),
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -258,7 +262,7 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                               ],
                             ),
 
-                            onTap: () => _showuserdataDialog(user),
+                            onTap: () => showUserDataDialog(user),
                           ),
                         );
                       },
@@ -278,257 +282,383 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
     );
   }
 
-  void _showuserdataDialog(user) {
+  void showUserDataDialog(user) {
+    Constarcts.myLoggingF(user);
     showDialog(
       context: context,
       builder: (context) {
         final colorScheme = Theme.of(context).colorScheme;
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: Row(
-            children: [
-              Icon(Icons.person, color: colorScheme.primary),
-              SizedBox(width: 8),
-              Text(user['name'] ?? '-', style: TextStyle(fontFamily: 'JannaR')),
-            ],
-          ),
-          content: SizedBox(
-            width: 350,
-            child: ListView(
-              shrinkWrap: true,
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+          child: AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            title: Row(
               children: [
-                // --- Basic Info ---
+                Icon(Icons.person, color: colorScheme.primary),
+                SizedBox(width: 8),
                 Text(
-                  'البيانات الأساسية',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
+                  user['name'] ?? '-',
+                  style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                 ),
-                Divider(),
-                ListTile(
-                  leading: Icon(Icons.person, color: colorScheme.primary),
-                  title: Text('الاسم', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: Text(user['name'] ?? '-', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                ListTile(
-                  leading: Icon(Icons.phone, color: colorScheme.primary),
-                  title: Text('رقم الهاتف', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: Text(user['phone'] ?? '-', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                if (user['birthday'] != null)
-                  ListTile(
-                    leading: Icon(Icons.cake, color: colorScheme.primary),
-                    title: Text('تاريخ الميلاد', style: TextStyle(fontFamily: 'JannaR')),
-                    subtitle: Text((user['birthday'] as Timestamp).toDate().toString().split(' ')[0], style: TextStyle(fontFamily: 'JannaR')),
-                  ),
-                Divider(),
-                // --- Status ---
-                Text(
-                  'الحالة',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
-                ),
-                Divider(),
-                ListTile(
-                  leading: Icon(Icons.verified_user, color: user['isVerified'] == true ? Colors.green : Colors.grey),
-                  title: Text('حالة التحقق', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: Text(user['isVerified'] == true ? 'مفعل' : 'غير مفعل', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                ListTile(
-                  leading: Icon(Icons.block, color: user['isBanned'] == true ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline),
-                  title: Text('حالة الحظر', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: Text(
-                    user['isBanned'] == true ? 'محظور' : 'نشط',
-                    style: TextStyle(fontFamily: 'JannaR', color: user['isBanned'] == true ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary),
-                  ),
-                  trailing: Switch(
-                    value: user['isBanned'] == true,
-                    activeColor: Theme.of(context).colorScheme.error,
-                    inactiveThumbColor: Theme.of(context).colorScheme.primary,
-                    onChanged: (val) async {
-                      await FirebaseFirestore.instance.collection('users').doc(user.id).update({'isBanned': val});
-                      final updatedUser = await FirebaseFirestore.instance.collection('users').doc(user.id).get();
-                      Navigator.of(context).pop();
-                      _showuserdataDialog(updatedUser);
-                      setState(() {
-                        final idx = _users.indexWhere((u) => u.id == user.id);
-                        if (idx != -1) _users[idx] = updatedUser;
-                        _onSearchChanged();
-                      });
-                    },
-                  ),
-                ),
-                ListTile(
-                  leading: Icon(Icons.visibility, color: user['isOnline'] == true ? Colors.green : Colors.grey),
-                  title: Text('متصل الآن', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: Text(user['isOnline'] == true ? 'نعم' : 'لا', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                Divider(),
-                // --- Stats ---
-                Text(
-                  'النشاط والإحصائيات',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
-                ),
-                Divider(),
-                ListTile(
-                  leading: Icon(Icons.monetization_on, color: colorScheme.primary),
-                  title: Text('الرصيد', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: SelectableText('${user['coins'] ?? 0} نقطة', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                ListTile(
-                  leading: Icon(Icons.calendar_today, color: colorScheme.primary),
-                  title: Text('عدد الأيام المتتالية', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: SelectableText('${user['consecutiveDays'] ?? 0}', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                ListTile(
-                  leading: Icon(Icons.shopping_cart, color: colorScheme.primary),
-                  title: Text('عدد الطلبات', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: SelectableText('${user['ordersCount'] ?? 0}', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                ListTile(
-                  leading: Icon(Icons.group, color: colorScheme.primary),
-                  title: Text('عدد الدعوات', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: SelectableText('${user['invitedCount'] ?? 0}', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                Divider(),
-                // --- Invite Info ---
-                Text(
-                  'الدعوات',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
-                ),
-                Divider(),
-                ListTile(
-                  leading: Icon(Icons.code, color: colorScheme.primary),
-                  title: Text('كود الدعوة', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: SelectableText(user['inviteCode'] ?? '-', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                ListTile(
-                  leading: Icon(Icons.person_add, color: colorScheme.primary),
-                  title: Text('دعاه بواسطة', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: SelectableText(user['invitedBy'] ?? 'لم يتم الدعوة بواسطة أحد', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                Divider(),
-                // --- Dates ---
-                Text(
-                  'تواريخ الحساب',
-                  style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
-                ),
-                Divider(),
-                ListTile(
-                  leading: Icon(Icons.date_range, color: colorScheme.primary),
-                  title: Text('تاريخ الإنشاء', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: SelectableText(user['createdAt'] != null ? (user['createdAt'] as Timestamp).toDate().toString().split(' ')[0] : '-', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                ListTile(
-                  leading: Icon(Icons.login, color: colorScheme.primary),
-                  title: Text('آخر تسجيل دخول', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: SelectableText(user['lastLoginDate'] != null ? (user['lastLoginDate'] as Timestamp).toDate().toString().split(' ')[0] : '-', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                ListTile(
-                  leading: Icon(Icons.access_time, color: colorScheme.primary),
-                  title: Text('آخر ظهور', style: TextStyle(fontFamily: 'JannaR')),
-                  subtitle: SelectableText(user['lastSeen'] != null ? (user['lastSeen'] as Timestamp).toDate().toString().split(' ')[0] : '-', style: TextStyle(fontFamily: 'JannaR')),
-                ),
-                Divider(),
-                // --- Lists ---
-                if (user['favList'] != null && user['favList'] is List && (user['favList'] as List).isNotEmpty)
-                  ExpansionTile(
-                    leading: Icon(Icons.favorite, color: Colors.pink),
-                    title: Text('المفضلات ${user['favList']?.length ?? 0}', style: TextStyle(fontFamily: 'JannaR')),
-                    children: <Widget>[
-                      FutureBuilder(
-                        future: FirebaseFirestore.instance.collection('products').where(FieldPath.documentId, whereIn: user['favList']).get(),
-                        builder: (context, asyncSnapshot) {
-                          if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-                            return CircularProgressIndicator();
-                          } else if (asyncSnapshot.hasError) {
-                            return Text('Error: ${asyncSnapshot.error}');
-                          } else {
-                            if (asyncSnapshot.connectionState == ConnectionState.waiting && asyncSnapshot.data == null) {
-                              return Text('لا توجد منتجات مفضلة', style: TextStyle(fontFamily: 'JannaR'));
-                            }
-                            final products = asyncSnapshot.data?.docs ?? [];
-                            return Column(
-                              children: [
-                                ...products
-                                    .map(
-                                      (doc) => ListTile(
-                                        leading: CachedNetworkImage(imageUrl: (doc['imageUrl'] ?? ''), width: 40, height: 40, fit: BoxFit.cover),
-                                        title: SelectableText(doc['name'], style: TextStyle(fontFamily: 'JannaR')),
-                                      ),
-                                    )
-                                    ,
-                              ],
-                            );
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-
-                if (user['cartList'] != null && user['cartList'] is List && (user['cartList'] as List).isNotEmpty)
-                  ExpansionTile(
-                    leading: Icon(Icons.shopping_cart, color: Colors.blue),
-                    title: Text('عربة الشراء ${user['cartList']?.length ?? 0}', style: TextStyle(fontFamily: 'JannaR')),
-                    children: <Widget>[
-                      FutureBuilder(
-                        future: FirebaseFirestore.instance.collection('products').where(FieldPath.documentId, whereIn: user['cartList']).get(),
-                        builder: (context, asyncSnapshot) {
-                          if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-                            return CircularProgressIndicator();
-                          } else if (asyncSnapshot.hasError) {
-                            return Text('Error: ${asyncSnapshot.error}');
-                          } else {
-                            if (asyncSnapshot.connectionState == ConnectionState.waiting && asyncSnapshot.data == null) {
-                              return Text('لا توجد منتجات في عربة الشراء', style: TextStyle(fontFamily: 'JannaR'));
-                            }
-                            final products = asyncSnapshot.data?.docs ?? [];
-                            return Column(
-                              children: [
-                                ...products
-                                    .map(
-                                      (doc) => ListTile(
-                                        leading: CachedNetworkImage(imageUrl: (doc['imageUrl'] ?? ''), width: 40, height: 40, fit: BoxFit.cover),
-                                        title: SelectableText(doc['name'], style: TextStyle(fontFamily: 'JannaR')),
-                                      ),
-                                    )
-                                    ,
-                              ],
-                            );
-                          }
-                        },
-                      ),
-                    ],
-                  ),
-
-                if (user['invitedUsers'] != null && user['invitedUsers'] is List && (user['invitedUsers'] as List).isNotEmpty)
-                  ExpansionTile(
-                    leading: Icon(Icons.group_add, color: colorScheme.primary),
-                    title: Text('المستخدمون المدعوون', style: TextStyle(fontFamily: 'JannaR')),
-                    children: [
-                      ...((user['invitedUsers'] as List)
-                          .map<Widget>(
-                            (invitedUser) => ListTile(
-                              dense: true,
-                              leading: Icon(Icons.person, color: colorScheme.primary),
-                              title: Text(invitedUser.toString(), style: TextStyle(fontFamily: 'JannaR')),
-                            ),
-                          )
-                          .toList()),
-                    ],
-                  ),
-                if (user['claimedDays'] != null && user['claimedDays'] is Map && (user['claimedDays'] as Map).isNotEmpty)
-                  ListTile(
-                    leading: Icon(Icons.calendar_view_day, color: colorScheme.primary),
-                    title: Text('أيام المكافآت المستلمة', style: TextStyle(fontFamily: 'JannaR')),
-                    subtitle: Text((user['claimedDays'] as Map).entries.map((e) => "${e.key}: ${e.value ? '✔' : '✗'}").join(", "), style: TextStyle(fontFamily: 'JannaR')),
-                  ),
               ],
             ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text('إغلاق', style: TextStyle(fontFamily: 'JannaR')),
+            content: SizedBox(
+              width: 350,
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  // --- Basic Info ---
+                  Text(
+                    'البيانات الأساسية',
+                    style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
+                  ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  ListTile(
+                    leading: Icon(Icons.person, color: colorScheme.primary),
+                    title: Text(
+                      'الاسم',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: Text(
+                      user['name'] ?? '-',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.phone, color: colorScheme.primary),
+                    title: Text(
+                      'رقم الهاتف',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: Text(
+                      user['phone'] ?? '-',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  if (user['birthday'] != null)
+                    ListTile(
+                      leading: Icon(Icons.cake, color: colorScheme.primary),
+                      title: Text(
+                        'تاريخ الميلاد',
+                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                      ),
+                      subtitle: Text(
+                        (user['birthday'] as Timestamp).toDate().toString().split(' ')[0],
+                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                      ),
+                    ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  // --- Status ---
+                  Text(
+                    'الحالة',
+                    style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
+                  ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  ListTile(
+                    leading: Icon(Icons.verified_user, color: user['isVerified'] == true ? Colors.green : colorScheme.outline),
+                    title: Text(
+                      'حالة التحقق',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: Text(
+                      user['isVerified'] == true ? 'مفعل' : 'غير مفعل',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.block, color: user['isBanned'] == true ? colorScheme.error : colorScheme.outline),
+                    title: Text(
+                      'حالة الحظر',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: Text(
+                      user['isBanned'] == true ? 'محظور' : 'نشط',
+                      style: TextStyle(fontFamily: 'JannaR', color: user['isBanned'] == true ? colorScheme.error : colorScheme.primary),
+                    ),
+                    trailing: Switch(
+                      value: user['isBanned'] == true,
+                      activeColor: colorScheme.error,
+                      inactiveThumbColor: colorScheme.primary,
+                      onChanged: (val) async {
+                        await FirebaseFirestore.instance.collection('users').doc(user.id).update({'isBanned': val});
+                        final updatedUser = await FirebaseFirestore.instance.collection('users').doc(user.id).get();
+                        Navigator.of(context).pop();
+                        showUserDataDialog(updatedUser);
+                      },
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.visibility, color: user['isOnline'] == true ? Colors.green : colorScheme.outline),
+                    title: Text(
+                      'متصل الآن',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: Text(
+                      user['isOnline'] == true ? 'نعم' : 'لا',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  // --- Stats ---
+                  Text(
+                    'النشاط والإحصائيات',
+                    style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
+                  ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  ListTile(
+                    leading: Icon(Icons.monetization_on, color: AppColors.coins),
+                    title: Text(
+                      'الرصيد',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: SelectableText(
+                      '${user['coins'] ?? 0} نقطة',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.calendar_today, color: colorScheme.primary),
+                    title: Text(
+                      'عدد الأيام المتتالية',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: SelectableText(
+                      '${user['consecutiveDays'] ?? 0}',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.shopping_cart, color: colorScheme.primary),
+                    title: Text(
+                      'عدد الطلبات',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: SelectableText(
+                      '${user['ordersCount'] ?? 0}',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.group, color: colorScheme.primary),
+                    title: Text(
+                      'عدد الدعوات',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: SelectableText(
+                      '${user['invitedCount'] ?? 0}',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  // --- Invite Info ---
+                  Text(
+                    'الدعوات',
+                    style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
+                  ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  ListTile(
+                    leading: Icon(Icons.code, color: colorScheme.primary),
+                    title: Text(
+                      'كود الدعوة',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: SelectableText(
+                      user['inviteCode'] ?? '-',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.person_add, color: colorScheme.primary),
+                    title: Text(
+                      'دعاه بواسطة',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: SelectableText(
+                      user['invitedBy'] == '' ? 'لم يتم الدعوة بواسطة أحد' : user['invitedBy'],
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  // --- Dates ---
+                  Text(
+                    'تواريخ الحساب',
+                    style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
+                  ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  ListTile(
+                    leading: Icon(Icons.date_range, color: colorScheme.primary),
+                    title: Text(
+                      'تاريخ الإنشاء',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: SelectableText(
+                      user['createdAt'] != null ? (user['createdAt'] as Timestamp).toDate().toString().split(' ')[0] : '-',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.login, color: colorScheme.primary),
+                    title: Text(
+                      'آخر تسجيل دخول',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: SelectableText(
+                      user['lastLoginDate'] != null ? (user['lastLoginDate'] as Timestamp).toDate().toString().split(' ')[0] : '-',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  ListTile(
+                    leading: Icon(Icons.access_time, color: colorScheme.primary),
+                    title: Text(
+                      'آخر ظهور',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    subtitle: SelectableText(
+                      user['lastSeen'] != null ? (user['lastSeen'] as Timestamp).toDate().toString().split(' ')[0] : '-',
+                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                  ),
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
+                  // --- Lists ---
+                  if (user['favList'] != null && user['favList'] is List && (user['favList'] as List).isNotEmpty)
+                    ExpansionTile(
+                      leading: Icon(Icons.favorite, color: Colors.pink),
+                      title: Text(
+                        'المفضلات ${user['favList']?.length ?? 0}',
+                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                      ),
+                      children: <Widget>[
+                        FutureBuilder(
+                          future: FirebaseFirestore.instance.collection('products').where(FieldPath.documentId, whereIn: user['favList']).get(),
+                          builder: (context, asyncSnapshot) {
+                            if (asyncSnapshot.connectionState == ConnectionState.waiting) {
+                              return CircularProgressIndicator();
+                            } else if (asyncSnapshot.hasError) {
+                              return Text('Error: ${asyncSnapshot.error}', style: TextStyle(color: colorScheme.error));
+                            } else {
+                              if (asyncSnapshot.connectionState == ConnectionState.waiting && asyncSnapshot.data == null) {
+                                return Text(
+                                  'لا توجد منتجات مفضلة',
+                                  style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                );
+                              }
+                              final products = asyncSnapshot.data?.docs ?? [];
+                              return Column(
+                                children: [
+                                  ...products.map(
+                                    (doc) => ListTile(
+                                      leading: CachedNetworkImage(imageUrl: (doc['imageUrl'] ?? ''), width: 40, height: 40, fit: BoxFit.cover),
+                                      title: SelectableText(
+                                        doc['name'],
+                                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+
+                  if (user['cartList'] != null && user['cartList'] is List && (user['cartList'] as List).isNotEmpty)
+                    ExpansionTile(
+                      leading: Icon(Icons.shopping_cart, color: Colors.blue),
+                      title: Text(
+                        'عربة الشراء ${user['cartList']?.length ?? 0}',
+                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                      ),
+                      children: <Widget>[
+                        FutureBuilder(
+                          future: (user['cartList'] != null && (user['cartList'] as List).isNotEmpty)
+                              ? FirebaseFirestore.instance.collection('products').where(FieldPath.documentId, whereIn: (user['cartList'] as List).map((item) => item['productId']).toList()).get()
+                              : Future.value(null),
+                          builder: (context, asyncSnapshot) {
+                            if (asyncSnapshot.connectionState == ConnectionState.waiting) {
+                              return CircularProgressIndicator();
+                            } else if (asyncSnapshot.hasError) {
+                              Constarcts.myLoggingINS({'error': asyncSnapshot.error});
+                              return Text('Error: ${asyncSnapshot.error}', style: TextStyle(color: colorScheme.error));
+                            } else {
+                              if (asyncSnapshot.data == null || (asyncSnapshot.data?.docs ?? []).isEmpty) {
+                                return Text(
+                                  'لا توجد منتجات في عربة الشراء',
+                                  style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                );
+                              }
+                              final products = asyncSnapshot.data!.docs;
+                              final cartList = user['cartList'] as List;
+                              return Column(
+                                children: products.map<Widget>((doc) {
+                                  final cartItem = cartList.firstWhere((item) => item['productId'] == doc.id, orElse: () => null);
+                                  final qty = cartItem != null ? cartItem['qty'] ?? 1 : 1;
+                                  return ListTile(
+                                    leading: CachedNetworkImage(imageUrl: (doc['imageUrl'] ?? ''), width: 40, height: 40, fit: BoxFit.cover),
+                                    title: SelectableText(
+                                      doc['name'],
+                                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                    ),
+                                    subtitle: Text(
+                                      'الكمية: $qty',
+                                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                    ),
+                                  );
+                                }).toList(),
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+
+                  if (user['invitedUsers'] != null && user['invitedUsers'] is List && (user['invitedUsers'] as List).isNotEmpty)
+                    ExpansionTile(
+                      leading: Icon(Icons.group_add, color: colorScheme.primary),
+                      title: Text(
+                        'المستخدمون المدعوون',
+                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                      ),
+                      children: [
+                        ...((user['invitedUsers'] as List)
+                            .map<Widget>(
+                              (invitedUser) => ListTile(
+                                dense: true,
+                                leading: Icon(Icons.person, color: colorScheme.primary),
+                                title: Text(
+                                  invitedUser.toString(),
+                                  style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                ),
+                              ),
+                            )
+                            .toList()),
+                      ],
+                    ),
+                  if (user['claimedDays'] != null && user['claimedDays'] is Map && (user['claimedDays'] as Map).isNotEmpty)
+                    ListTile(
+                      leading: Icon(Icons.calendar_view_day, color: colorScheme.primary),
+                      title: Text(
+                        'أيام المكافآت المستلمة',
+                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                      ),
+                      subtitle: Text(
+                        (user['claimedDays'] as Map).entries.map((e) => "${e.key}: ${e.value ? '✔' : '✗'}").join(", "),
+                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  'إغلاق',
+                  style: TextStyle(fontFamily: 'JannaR', color: colorScheme.primary),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );

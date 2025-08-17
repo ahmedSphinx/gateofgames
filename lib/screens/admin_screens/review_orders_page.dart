@@ -431,25 +431,28 @@ class _ReviewOrdersPageState extends State<ReviewOrdersPage> {
                                   onPressed: () async {
                                     final confirm = await showDialog<bool>(
                                       context: context,
-                                      builder: (context) => AlertDialog(
-                                        title: Text(
-                                          'تأكيد الحذف',
-                                          style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                        ),
-                                        content: Text('هل أنت متأكد أنك تريد حذف هذا الطلب؟', style: TextStyle(fontFamily: 'JannaR')),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () => Navigator.of(context).pop(false),
-                                            child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
+                                      builder: (context) => MediaQuery(
+                                        data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                        child: AlertDialog(
+                                          title: Text(
+                                            'تأكيد الحذف',
+                                            style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
                                           ),
-                                          TextButton(
-                                            onPressed: () => Navigator.of(context).pop(true),
-                                            child: Text(
-                                              'حذف',
-                                              style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                                          content: Text('هل أنت متأكد أنك تريد حذف هذا الطلب؟', style: TextStyle(fontFamily: 'JannaR')),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () => Navigator.of(context).pop(false),
+                                              child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
                                             ),
-                                          ),
-                                        ],
+                                            TextButton(
+                                              onPressed: () => Navigator.of(context).pop(true),
+                                              child: Text(
+                                                'حذف',
+                                                style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     );
                                     if (confirm == true) {

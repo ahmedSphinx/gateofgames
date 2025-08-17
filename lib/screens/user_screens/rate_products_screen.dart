@@ -292,23 +292,26 @@ class _RateProductsScreenState extends State<RateProductsScreen> {
                                               );
                                               showDialog(
                                                 context: context,
-                                                builder: (ctx) => AlertDialog(
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2.h)),
-                                                  backgroundColor: Colors.white,
-                                                  title: Text(
-                                                    'شكرًا لمشاركتك رأيك!',
-                                                    style: TextStyle(fontSize: 2.h, color: AppColors.primary),
-                                                  ),
-                                                  content: Text('تم إرسال تقييمك بنجاح. نحن نقدر ملاحظاتك!', style: TextStyle(fontSize: 1.7.h)),
-                                                  actions: [
-                                                    TextButton(
-                                                      onPressed: () => Navigator.of(ctx).pop(),
-                                                      child: Text(
-                                                        'حسناً',
-                                                        style: TextStyle(fontSize: 1.7.h, color: AppColors.primary),
-                                                      ),
+                                                builder: (ctx) => MediaQuery(
+                                                  data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                                  child: AlertDialog(
+                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2.h)),
+                                                    backgroundColor: Colors.white,
+                                                    title: Text(
+                                                      'شكرًا لمشاركتك رأيك!',
+                                                      style: TextStyle(fontSize: 2.h, color: AppColors.primary),
                                                     ),
-                                                  ],
+                                                    content: Text('تم إرسال تقييمك بنجاح. نحن نقدر ملاحظاتك!', style: TextStyle(fontSize: 1.7.h)),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () => Navigator.of(ctx).pop(),
+                                                        child: Text(
+                                                          'حسناً',
+                                                          style: TextStyle(fontSize: 1.7.h, color: AppColors.primary),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
                                                 ),
                                               );
                                               setState(() {

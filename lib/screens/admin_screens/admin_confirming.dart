@@ -536,36 +536,39 @@ class _AdminConfirmingState extends State<AdminConfirming> {
                     if (value == 'help') {
                       showDialog(
                         context: context,
-                        builder: (context) => AlertDialog(
-                          title: Text('مساعدة', style: TextStyle(fontFamily: 'JannaR')),
-                          content: StreamBuilder(
-                            stream: FirebaseFirestore.instance.collection('settings').doc('urls').snapshots(),
-                            builder: (context, asyncSnapshot) {
-                              if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-                                return CircularProgressIndicator();
-                              }
-                              if (asyncSnapshot.hasError) {
-                                return Text('Error: ${asyncSnapshot.error}');
-                              }
-                              final data = asyncSnapshot.data?.data()!['list'] ?? [];
-                              return SizedBox(
-                                height: 300,
-                                width: double.maxFinite,
-                                child: ListView.builder(
-                                  shrinkWrap: true,
-                                  itemCount: data.length,
-                                  itemBuilder: (context, index) {
-                                    return ListTile(
-                                      title: Text(data[index]['name'] ?? '', style: TextStyle(fontFamily: 'JannaR')),
-                                      onTap: () {
-                                        launchUrl(Uri.parse(data[index]['url'] ?? 'https://example.com'), mode: LaunchMode.externalApplication);
-                                        Navigator.pop(context);
-                                      },
-                                    );
-                                  },
-                                ),
-                              );
-                            },
+                        builder: (context) => MediaQuery(
+                          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                          child: AlertDialog(
+                            title: Text('مساعدة', style: TextStyle(fontFamily: 'JannaR')),
+                            content: StreamBuilder(
+                              stream: FirebaseFirestore.instance.collection('settings').doc('urls').snapshots(),
+                              builder: (context, asyncSnapshot) {
+                                if (asyncSnapshot.connectionState == ConnectionState.waiting) {
+                                  return CircularProgressIndicator();
+                                }
+                                if (asyncSnapshot.hasError) {
+                                  return Text('Error: ${asyncSnapshot.error}');
+                                }
+                                final data = asyncSnapshot.data?.data()!['list'] ?? [];
+                                return SizedBox(
+                                  height: 300,
+                                  width: double.maxFinite,
+                                  child: ListView.builder(
+                                    shrinkWrap: true,
+                                    itemCount: data.length,
+                                    itemBuilder: (context, index) {
+                                      return ListTile(
+                                        title: Text(data[index]['name'] ?? '', style: TextStyle(fontFamily: 'JannaR')),
+                                        onTap: () {
+                                          launchUrl(Uri.parse(data[index]['url'] ?? 'https://example.com'), mode: LaunchMode.externalApplication);
+                                          Navigator.pop(context);
+                                        },
+                                      );
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                         ),
                       );
@@ -964,25 +967,28 @@ class _AdminConfirmingState extends State<AdminConfirming> {
                                         onPressed: () async {
                                           final confirm = await showDialog<bool>(
                                             context: context,
-                                            builder: (context) => AlertDialog(
-                                              title: Text(
-                                                'تأكيد الحذف',
-                                                style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                              ),
-                                              content: Text('هل أنت متأكد أنك تريد حذف هذا الطلب؟', style: TextStyle(fontFamily: 'JannaR')),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () => Navigator.of(context).pop(false),
-                                                  child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
+                                            builder: (context) => MediaQuery(
+                                              data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                              child: AlertDialog(
+                                                title: Text(
+                                                  'تأكيد الحذف',
+                                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
                                                 ),
-                                                TextButton(
-                                                  onPressed: () => Navigator.of(context).pop(true),
-                                                  child: Text(
-                                                    'حذف',
-                                                    style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                                                content: Text('هل أنت متأكد أنك تريد حذف هذا الطلب؟', style: TextStyle(fontFamily: 'JannaR')),
+                                                actions: [
+                                                  TextButton(
+                                                    onPressed: () => Navigator.of(context).pop(false),
+                                                    child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
                                                   ),
-                                                ),
-                                              ],
+                                                  TextButton(
+                                                    onPressed: () => Navigator.of(context).pop(true),
+                                                    child: Text(
+                                                      'حذف',
+                                                      style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           );
                                           if (confirm == true) {
@@ -1064,25 +1070,28 @@ class _TransferImageExpansionTileState extends State<_TransferImageExpansionTile
             onTap: () {
               showDialog(
                 context: context,
-                builder: (context) => Dialog(
-                  backgroundColor: Colors.transparent,
-                  child: InteractiveViewer(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: CachedNetworkImage(
-                        imageUrl: widget.imageUrl,
-                        fit: BoxFit.contain,
-                        placeholder: (context, url) => Container(
-                          height: 300,
-                          width: 300,
-                          color: Theme.of(context).colorScheme.surfaceVariant,
-                          child: const Center(child: CircularProgressIndicator()),
-                        ),
-                        errorWidget: (context, url, error) => Container(
-                          height: 300,
-                          width: 300,
-                          color: Theme.of(context).colorScheme.surfaceVariant,
-                          child: Icon(Icons.error, color: Theme.of(context).colorScheme.error),
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                  child: Dialog(
+                    backgroundColor: Colors.transparent,
+                    child: InteractiveViewer(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: CachedNetworkImage(
+                          imageUrl: widget.imageUrl,
+                          fit: BoxFit.contain,
+                          placeholder: (context, url) => Container(
+                            height: 300,
+                            width: 300,
+                            color: Theme.of(context).colorScheme.surfaceVariant,
+                            child: const Center(child: CircularProgressIndicator()),
+                          ),
+                          errorWidget: (context, url, error) => Container(
+                            height: 300,
+                            width: 300,
+                            color: Theme.of(context).colorScheme.surfaceVariant,
+                            child: Icon(Icons.error, color: Theme.of(context).colorScheme.error),
+                          ),
                         ),
                       ),
                     ),

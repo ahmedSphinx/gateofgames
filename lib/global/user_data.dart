@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gateofgames/global/constarcts.dart';
 
@@ -68,3 +67,33 @@ class AdsData {
 /*  static Future<void> updateAds(String id, Map<String, dynamic> newData) async {
     await FirebaseFirestore.instance.collection('ads').doc(id).update(newData);
   } */
+
+class GamesData {
+  static List<Map<String, dynamic>>? gamesListData = [];
+  static bool isLoading = true;
+  static String? errorMsg;
+
+  static Future<void> fetchGamesListData() async {
+    isLoading = true;
+    errorMsg = null;
+    try {
+      final doc = await FirebaseFirestore.instance.collection('games').orderBy('order').get();
+      if (doc.docs.isEmpty) {
+        errorMsg = 'لا توجد بيانات متاحة لهذه اللعبة';
+        isLoading = false;
+        return;
+      }
+      gamesListData = doc.docs.map((e) => {...e.data(), 'id': e.id}).toList();
+      Constarcts.myLoggingINS(gamesListData);
+      if (gamesListData!.isEmpty) {
+        errorMsg = 'لا توجد بيانات متاحة';
+      }
+      Constarcts.myLoggingINS('GamesData: ${gamesListData!.length} games loaded');
+      isLoading = false;
+    } catch (e) {
+      Constarcts.myLoggingF('Error fetching games list data: $e');
+      errorMsg = 'حدث خطأ في تحميل الالعاب';
+      isLoading = false;
+    }
+  }
+}

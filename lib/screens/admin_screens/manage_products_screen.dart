@@ -143,25 +143,28 @@ class _GamesProductEdittPageState extends State<GamesProductEdittPage> {
   void _deleteProduct(String productId) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('تأكيد الحذف', style: TextStyle(fontFamily: 'JannaR')),
-        content: const Text('هل أنت متأكد أنك تريد حذف هذا المنتج؟', style: TextStyle(fontFamily: 'JannaR')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
-          ),
-          TextButton(
-            onPressed: () async {
-              await FirebaseFirestore.instance.collection('products').doc(productId).delete();
-              Navigator.pop(context);
-            },
-            child: const Text(
-              'حذف',
-              style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+      builder: (context) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+        child: AlertDialog(
+          title: const Text('تأكيد الحذف', style: TextStyle(fontFamily: 'JannaR')),
+          content: const Text('هل أنت متأكد أنك تريد حذف هذا المنتج؟', style: TextStyle(fontFamily: 'JannaR')),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
             ),
-          ),
-        ],
+            TextButton(
+              onPressed: () async {
+                await FirebaseFirestore.instance.collection('products').doc(productId).delete();
+                Navigator.pop(context);
+              },
+              child: const Text(
+                'حذف',
+                style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -172,200 +175,209 @@ class _GamesProductEdittPageState extends State<GamesProductEdittPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primary,
-        onPressed: () => _showProductDialog(context, gamedata: widget.productsGame),
-        icon: const Icon(Icons.add),
-        label: const Text(
-          'إضافة منتج',
-          style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-        ),
-      ),
-      backgroundColor: Theme.of(context).colorScheme.background,
-
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        title: const Text(
-          'إدارة المنتجات',
-          style: TextStyle(fontFamily: 'JannaR', color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh, color: Colors.white),
-            onPressed: () => setState(() {}),
-            tooltip: 'تحديث',
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+      child: Scaffold(
+        floatingActionButton: FloatingActionButton.extended(
+          backgroundColor: AppColors.primary,
+          onPressed: () => _showProductDialog(context, gamedata: widget.productsGame),
+          icon: const Icon(Icons.add),
+          label: const Text(
+            'إضافة منتج',
+            style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
           ),
-        ],
-      ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: FirebaseFirestore.instance.collection('products').where('gameId', isEqualTo: widget.productsGame!['id']).orderBy('order').snapshots(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-            return const Center(
-              child: Text(
-                'لا توجد منتجات',
-                style: TextStyle(fontFamily: 'JannaR', fontSize: 18, color: Colors.grey),
-              ),
-            );
-          }
-          final products = snapshot.data!.docs;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            updateLength(products.length);
-          });
-          return ReorderableListView(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
-            buildDefaultDragHandles: false,
-            onReorder: (oldIndex, newIndex) async {
-              if (newIndex > oldIndex) newIndex--;
-              final movedProduct = products[oldIndex];
-              final updatedProducts = List<DocumentSnapshot>.from(products);
-              updatedProducts.removeAt(oldIndex);
-              updatedProducts.insert(newIndex, movedProduct);
-              for (int i = 0; i < updatedProducts.length; i++) {
-                await FirebaseFirestore.instance.collection('products').doc(updatedProducts[i].id).update({'order': i});
-              }
-            },
-            children: [
-              for (int index = 0; index < products.length; index++)
-                Card(
-                  key: ValueKey(products[index].id),
-                  elevation: 6,
-                  margin: const EdgeInsets.symmetric(vertical: 2),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                  // color: Colors.white,
-                  child: Row(
-                    children: [
-                      ReorderableDragStartListener(
-                        index: index,
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Icon(Icons.drag_handle, color: Colors.grey[400], size: 28),
+        ),
+        backgroundColor: Theme.of(context).colorScheme.background,
+
+        appBar: AppBar(
+          backgroundColor: AppColors.primary,
+          title: const Text(
+            'إدارة المنتجات',
+            style: TextStyle(fontFamily: 'JannaR', color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold),
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh, color: Colors.white),
+              onPressed: () => setState(() {}),
+              tooltip: 'تحديث',
+            ),
+          ],
+        ),
+        body: StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance.collection('products').where('gameId', isEqualTo: widget.productsGame!['id']).orderBy('order').snapshots(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+              return const Center(
+                child: Text(
+                  'لا توجد منتجات',
+                  style: TextStyle(fontFamily: 'JannaR', fontSize: 18, color: Colors.grey),
+                ),
+              );
+            }
+            final products = snapshot.data!.docs;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              updateLength(products.length);
+            });
+            return ReorderableListView(
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+              buildDefaultDragHandles: false,
+              onReorder: (oldIndex, newIndex) async {
+                if (newIndex > oldIndex) newIndex--;
+                final movedProduct = products[oldIndex];
+                final updatedProducts = List<DocumentSnapshot>.from(products);
+                updatedProducts.removeAt(oldIndex);
+                updatedProducts.insert(newIndex, movedProduct);
+                for (int i = 0; i < updatedProducts.length; i++) {
+                  await FirebaseFirestore.instance.collection('products').doc(updatedProducts[i].id).update({'order': i});
+                }
+              },
+              children: [
+                for (int index = 0; index < products.length; index++)
+                  Card(
+                    key: ValueKey(products[index].id),
+                    elevation: 6,
+                    margin: const EdgeInsets.symmetric(vertical: 2),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    // color: Colors.white,
+                    child: Row(
+                      children: [
+                        ReorderableDragStartListener(
+                          index: index,
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                            child: Icon(Icons.drag_handle, color: Colors.grey[400], size: 28),
+                          ),
                         ),
-                      ),
-                      (products[index]['imageUrl'] != null && products[index]['imageUrl'].toString().isNotEmpty)
-                          ? ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: SizedBox(
+                        (products[index]['imageUrl'] != null && products[index]['imageUrl'].toString().isNotEmpty)
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: SizedBox(
+                                  width: 64,
+                                  height: 64,
+                                  child: CachedNetworkImage(
+                                    imageUrl: products[index]['imageUrl'],
+                                    fit: BoxFit.cover,
+                                    placeholder: (context, url) => Container(
+                                      width: 64,
+                                      height: 64,
+                                      color: Colors.grey[200],
+                                      child: const Center(child: CircularProgressIndicator()),
+                                    ),
+                                    errorWidget: (context, url, error) => Container(
+                                      width: 64,
+                                      height: 64,
+                                      color: Colors.grey[200],
+                                      child: const Icon(Icons.broken_image, color: Colors.grey, size: 32),
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Container(
                                 width: 64,
                                 height: 64,
-                                child: CachedNetworkImage(
-                                  imageUrl: products[index]['imageUrl'],
-                                  fit: BoxFit.cover,
-                                  placeholder: (context, url) => Container(
-                                    width: 64,
-                                    height: 64,
-                                    color: Colors.grey[200],
-                                    child: const Center(child: CircularProgressIndicator()),
-                                  ),
-                                  errorWidget: (context, url, error) => Container(
-                                    width: 64,
-                                    height: 64,
-                                    color: Colors.grey[200],
-                                    child: const Icon(Icons.broken_image, color: Colors.grey, size: 32),
-                                  ),
-                                ),
+                                decoration: BoxDecoration(color: Colors.grey[200], borderRadius: BorderRadius.circular(12)),
+                                child: const Icon(Icons.image, size: 32, color: Colors.grey),
                               ),
-                            )
-                          : Container(
-                              width: 64,
-                              height: 64,
-                              decoration: BoxDecoration(color: Colors.grey[200], borderRadius: BorderRadius.circular(12)),
-                              child: const Icon(Icons.image, size: 32, color: Colors.grey),
-                            ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Text(
-                                  products[index]['name'] ?? '',
-                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 19, color: Theme.of(context).colorScheme.onPrimary),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                Text('.  '),
-                                Text((products[index]['order']).toString()),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                Icon(Icons.attach_money, color: Colors.blueGrey, size: 18),
-                                const SizedBox(width: 2),
-                                Text(
-                                  '${products[index]['price'] ?? '-'} ${products[index]['currency'] ?? ''}',
-                                  style: const TextStyle(fontFamily: 'JannaR', fontSize: 15, color: Colors.blueGrey, fontWeight: FontWeight.w600),
-                                ),
-                              ],
-                            ),
-                            if (products[index]['offerOn'] == true)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.local_offer, color: Colors.green, size: 18),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'عرض: ${products[index]['offerPrice'] ?? '-'}',
-                                      style: const TextStyle(fontFamily: 'JannaR', color: Colors.green, fontWeight: FontWeight.bold, fontSize: 14),
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      ' ${products[index]['offerExpiry'] != null ? ('حتى${(products[index]['offerExpiry'] as Timestamp).toDate().toString().split(' ')[0]}') : 'غير محدد'}',
-                                      style: const TextStyle(fontFamily: 'JannaR', color: Colors.orange, fontSize: 13),
-                                    ),
-                                  ],
-                                ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Text(
+                                    products[index]['name'] ?? '',
+                                    style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 19, color: Theme.of(context).colorScheme.onPrimary),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  Text('.  '),
+                                  Text((products[index]['order']).toString()),
+                                ],
                               ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Icon(Icons.attach_money, color: Colors.blueGrey, size: 18),
+                                  const SizedBox(width: 2),
+                                  Text(
+                                    '${products[index]['price'] ?? '-'} ${products[index]['currency'] ?? ''}',
+                                    style: const TextStyle(fontFamily: 'JannaR', fontSize: 15, color: Colors.blueGrey, fontWeight: FontWeight.w600),
+                                  ),
+                                ],
+                              ),
+                              if (products[index]['offerOn'] == true)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.local_offer, color: Colors.green, size: 18),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        'عرض: ${products[index]['offerPrice'] ?? '-'}',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontFamily: 'JannaR', color: Colors.green, fontWeight: FontWeight.bold, fontSize: 14),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text(
+                                          ' ${products[index]['offerExpiry'] != null ? ('حتى${(products[index]['offerExpiry'] as Timestamp).toDate().toString().split(' ')[0]}') : 'غير محدد'}',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(fontFamily: 'JannaR', color: Colors.orange, fontSize: 13),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8, height: 80),
+                        PopupMenuButton<String>(
+                          child: Icon(Icons.more_vert, color: Theme.of(context).iconTheme.color),
+
+                          onSelected: (value) {
+                            if (value == 'edit') {
+                              _showProductDialog(context, product: products[index], gamedata: widget.productsGame);
+                            } else if (value == 'delete') {
+                              _deleteProduct(products[index].id);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            PopupMenuItem(
+                              value: 'edit',
+                              child: Row(
+                                children: const [
+                                  Icon(Icons.edit, color: Colors.blue),
+                                  SizedBox(width: 8),
+                                  Text('تعديل', style: TextStyle(fontFamily: 'JannaR')),
+                                ],
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: 'delete',
+                              child: Row(
+                                children: const [
+                                  Icon(Icons.delete, color: Colors.red),
+                                  SizedBox(width: 8),
+                                  Text('حذف', style: TextStyle(fontFamily: 'JannaR')),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                      ),
-                      const SizedBox(width: 8, height: 80),
-                      PopupMenuButton<String>(
-                        child: Icon(Icons.more_vert, color: Theme.of(context).iconTheme.color),
-
-                        onSelected: (value) {
-                          if (value == 'edit') {
-                            _showProductDialog(context, product: products[index], gamedata: widget.productsGame);
-                          } else if (value == 'delete') {
-                            _deleteProduct(products[index].id);
-                          }
-                        },
-                        itemBuilder: (context) => [
-                          PopupMenuItem(
-                            value: 'edit',
-                            child: Row(
-                              children: const [
-                                Icon(Icons.edit, color: Colors.blue),
-                                SizedBox(width: 8),
-                                Text('تعديل', style: TextStyle(fontFamily: 'JannaR')),
-                              ],
-                            ),
-                          ),
-                          PopupMenuItem(
-                            value: 'delete',
-                            child: Row(
-                              children: const [
-                                Icon(Icons.delete, color: Colors.red),
-                                SizedBox(width: 8),
-                                Text('حذف', style: TextStyle(fontFamily: 'JannaR')),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

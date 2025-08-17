@@ -483,82 +483,85 @@ class _UnifiedAdsBannerWidgetState extends State<UnifiedAdsBannerWidget> {
           }
         });
 
-        return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(18.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(14),
-                    child: CachedNetworkImage(
-                      imageUrl: ad['image_url'],
-                      fit: BoxFit.contain,
-                      width: maxW,
-                      height: maxH * (2 / 3),
-                      errorWidget: (context, url, error) => Icon(Icons.broken_image, size: 40, color: colorScheme.primary),
-                      placeholder: (context, url) => Center(child: CircularProgressIndicator(color: colorScheme.primary)),
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+          child: Dialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(18.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: CachedNetworkImage(
+                        imageUrl: ad['image_url'],
+                        fit: BoxFit.contain,
+                        width: maxW,
+                        height: maxH * (2 / 3),
+                        errorWidget: (context, url, error) => Icon(Icons.broken_image, size: 40, color: colorScheme.primary),
+                        placeholder: (context, url) => Center(child: CircularProgressIndicator(color: colorScheme.primary)),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 14),
-                  Text(
-                    ad['title'],
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19, color: colorScheme.primary, fontFamily: 'JannaR'),
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 10),
-                  if (ad['description'] != null && ad['description'].toString().isNotEmpty)
+                    SizedBox(height: 14),
                     Text(
-                      ad['description'],
-                      style: TextStyle(fontSize: 15, color: Colors.black87),
+                      ad['title'],
+                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19, color: colorScheme.primary, fontFamily: 'JannaR'),
                       textAlign: TextAlign.center,
                     ),
-                  SizedBox(height: 10),
-                  if (ad['link'] != null && ad['link'].toString().isNotEmpty)
-                    SizedBox(
-                      width: maxW, // Adjust width as needed
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.amber,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        ),
-                        icon: Icon(Icons.open_in_new, size: 18),
-                        label: Text('زيارة الرابط', style: TextStyle(fontSize: 14 * (maxW / 400))),
-                        onPressed: () async {
-                          final url = ad['link'];
-                          if (url != null && url.isNotEmpty) {
-                            final uri = Uri.parse(url);
-                            if (await canLaunchUrl(uri)) {
-                              await launchUrl(uri, mode: LaunchMode.externalApplication);
+                    SizedBox(height: 10),
+                    if (ad['description'] != null && ad['description'].toString().isNotEmpty)
+                      Text(
+                        ad['description'],
+                        style: TextStyle(fontSize: 15, color: Colors.black87),
+                        textAlign: TextAlign.center,
+                      ),
+                    SizedBox(height: 10),
+                    if (ad['link'] != null && ad['link'].toString().isNotEmpty)
+                      SizedBox(
+                        width: maxW, // Adjust width as needed
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.amber,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          ),
+                          icon: Icon(Icons.open_in_new, size: 18),
+                          label: Text('زيارة الرابط', style: TextStyle(fontSize: 14 * (maxW / 400))),
+                          onPressed: () async {
+                            final url = ad['link'];
+                            if (url != null && url.isNotEmpty) {
+                              final uri = Uri.parse(url);
+                              if (await canLaunchUrl(uri)) {
+                                await launchUrl(uri, mode: LaunchMode.externalApplication);
+                              }
                             }
-                          }
-                        },
-                      ),
-                    ),
-
-                  if (ad['title'] != null && ad['title'].toString().isNotEmpty && ad['title'] == "ضع إعلانك هنا !")
-                    SizedBox(
-                      width: maxW, // Adjust width as needed
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.amber,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          },
                         ),
-                        icon: Icon(Icons.open_in_new, size: 18),
-                        label: Text('ابداء الان !', style: TextStyle(fontSize: 14 * (maxW / 400))),
-                        onPressed: () async {
-                          Navigator.of(context).push(MaterialPageRoute(builder: (context) => AdPackagesPage()));
-                        },
                       ),
-                    ),
-                ],
+
+                    if (ad['title'] != null && ad['title'].toString().isNotEmpty && ad['title'] == "ضع إعلانك هنا !")
+                      SizedBox(
+                        width: maxW, // Adjust width as needed
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.amber,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          ),
+                          icon: Icon(Icons.open_in_new, size: 18),
+                          label: Text('ابداء الان !', style: TextStyle(fontSize: 14 * (maxW / 400))),
+                          onPressed: () async {
+                            Navigator.of(context).push(MaterialPageRoute(builder: (context) => AdPackagesPage()));
+                          },
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -468,124 +468,127 @@ class BackupPreviewDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Row(
-        children: [
-          const Icon(Icons.insert_drive_file, color: Colors.green),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text('Preview: $fileName', style: const TextStyle(fontFamily: 'JannaR')),
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+      child: AlertDialog(
+        title: Row(
+          children: [
+            const Icon(Icons.insert_drive_file, color: Colors.green),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text('Preview: $fileName', style: const TextStyle(fontFamily: 'JannaR')),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: backupData.isEmpty
+              ? const Center(
+                  child: Text('لا توجد بيانات في النسخة الاحتياطية', style: TextStyle(fontFamily: 'JannaR')),
+                )
+              : ListView(
+                  shrinkWrap: true,
+                  children: backupData.entries.map((entry) {
+                    final value = entry.value;
+                    if (value is List && value.isNotEmpty && value.first is Map) {
+                      // Show each document in the collection as expandable
+                      return ExpansionTile(
+                        title: SelectableText(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        children: (value).map<Widget>((doc) {
+                          return ExpansionTile(
+                            title: SelectableText(doc['id']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+                            children: [
+                              ...doc.entries.map((field) {
+                                if (field.value is List) {
+                                  final listValue = field.value as List;
+                                  return ExpansionTile(
+                                    title: SelectableText(field.key, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                    children: listValue.isEmpty
+                                        ? [
+                                            const ListTile(
+                                              title: Text('Empty List', style: TextStyle(fontFamily: 'JannaR', fontSize: 13)),
+                                            ),
+                                          ]
+                                        : listValue.map<Widget>((item) {
+                                            if (item is Map) {
+                                              // If item is Map, show its fields in ExpansionTile
+                                              return ExpansionTile(
+                                                title: SelectableText(const JsonEncoder.withIndent('  ').convert(item['name']), style: const TextStyle(fontFamily: 'JannaR', fontSize: 13)),
+                                                children: item.entries.map<Widget>((entry) {
+                                                  return ListTile(
+                                                    title: SelectableText(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                                    subtitle: SelectableText(
+                                                      const JsonEncoder.withIndent('  ').convert(entry.value) + (entry.value is String ? '' : ' (${entry.value.runtimeType})'),
+                                                      style: const TextStyle(fontFamily: 'JannaR', fontSize: 13),
+                                                      textDirection: TextDirection.ltr,
+                                                    ),
+                                                  );
+                                                }).toList(),
+                                              );
+                                            } else {
+                                              return ListTile(
+                                                title: SelectableText(item.toString(), style: const TextStyle(fontFamily: 'JannaR', fontSize: 13)),
+                                              );
+                                            }
+                                          }).toList(),
+                                  );
+                                } else if (field.value is Map) {
+                                  final mapValue = field.value as Map;
+                                  return ExpansionTile(
+                                    title: SelectableText(field.key, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                    children: mapValue.entries.map<Widget>((entry) {
+                                      return ListTile(
+                                        title: SelectableText(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                        subtitle: SelectableText(
+                                          const JsonEncoder.withIndent('  ').convert(entry.value) + (entry.value is String ? '' : ' (${entry.value.runtimeType})'),
+                                          style: const TextStyle(fontFamily: 'JannaR', fontSize: 13),
+                                          textDirection: TextDirection.ltr,
+                                        ),
+                                      );
+                                    }).toList(),
+                                  );
+                                } else {
+                                  return ListTile(
+                                    title: SelectableText(field.key, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                    subtitle: SelectableText(
+                                      const JsonEncoder.withIndent('  ').convert(field.value) + (field.value is String ? '' : ' (${field.value.runtimeType})'),
+                                      style: const TextStyle(fontFamily: 'JannaR', fontSize: 13),
+                                      textDirection: TextDirection.ltr,
+                                    ),
+                                  );
+                                }
+                              }).toList(),
+                            ],
+                          );
+                        }).toList(),
+                      );
+                    } else {
+                      // Fallback: show as JSON
+                      return ExpansionTile(
+                        title: SelectableText(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
+                        children: [
+                          Container(
+                            //   color: Colors.grey.shade100,
+                            padding: const EdgeInsets.all(8.0),
+                            child: SelectableText(
+                              const JsonEncoder.withIndent('  ').convert(value),
+                              style: const TextStyle(fontFamily: 'JannaR', fontSize: 13),
+                              textDirection: TextDirection.ltr,
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                  }).toList(),
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close', style: TextStyle(fontFamily: 'JannaR')),
           ),
         ],
       ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: backupData.isEmpty
-            ? const Center(
-                child: Text('لا توجد بيانات في النسخة الاحتياطية', style: TextStyle(fontFamily: 'JannaR')),
-              )
-            : ListView(
-                shrinkWrap: true,
-                children: backupData.entries.map((entry) {
-                  final value = entry.value;
-                  if (value is List && value.isNotEmpty && value.first is Map) {
-                    // Show each document in the collection as expandable
-                    return ExpansionTile(
-                      title: SelectableText(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      children: (value).map<Widget>((doc) {
-                        return ExpansionTile(
-                          title: SelectableText(doc['id']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                          children: [
-                            ...doc.entries.map((field) {
-                              if (field.value is List) {
-                                final listValue = field.value as List;
-                                return ExpansionTile(
-                                  title: SelectableText(field.key, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                  children: listValue.isEmpty
-                                      ? [
-                                          const ListTile(
-                                            title: Text('Empty List', style: TextStyle(fontFamily: 'JannaR', fontSize: 13)),
-                                          ),
-                                        ]
-                                      : listValue.map<Widget>((item) {
-                                          if (item is Map) {
-                                            // If item is Map, show its fields in ExpansionTile
-                                            return ExpansionTile(
-                                              title: SelectableText(const JsonEncoder.withIndent('  ').convert(item['name']), style: const TextStyle(fontFamily: 'JannaR', fontSize: 13)),
-                                              children: item.entries.map<Widget>((entry) {
-                                                return ListTile(
-                                                  title: SelectableText(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                                  subtitle: SelectableText(
-                                                    const JsonEncoder.withIndent('  ').convert(entry.value) + (entry.value is String ? '' : ' (${entry.value.runtimeType})'),
-                                                    style: const TextStyle(fontFamily: 'JannaR', fontSize: 13),
-                                                    textDirection: TextDirection.ltr,
-                                                  ),
-                                                );
-                                              }).toList(),
-                                            );
-                                          } else {
-                                            return ListTile(
-                                              title: SelectableText(item.toString(), style: const TextStyle(fontFamily: 'JannaR', fontSize: 13)),
-                                            );
-                                          }
-                                        }).toList(),
-                                );
-                              } else if (field.value is Map) {
-                                final mapValue = field.value as Map;
-                                return ExpansionTile(
-                                  title: SelectableText(field.key, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                  children: mapValue.entries.map<Widget>((entry) {
-                                    return ListTile(
-                                      title: SelectableText(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                      subtitle: SelectableText(
-                                        const JsonEncoder.withIndent('  ').convert(entry.value) + (entry.value is String ? '' : ' (${entry.value.runtimeType})'),
-                                        style: const TextStyle(fontFamily: 'JannaR', fontSize: 13),
-                                        textDirection: TextDirection.ltr,
-                                      ),
-                                    );
-                                  }).toList(),
-                                );
-                              } else {
-                                return ListTile(
-                                  title: SelectableText(field.key, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                  subtitle: SelectableText(
-                                    const JsonEncoder.withIndent('  ').convert(field.value) + (field.value is String ? '' : ' (${field.value.runtimeType})'),
-                                    style: const TextStyle(fontFamily: 'JannaR', fontSize: 13),
-                                    textDirection: TextDirection.ltr,
-                                  ),
-                                );
-                              }
-                            }).toList(),
-                          ],
-                        );
-                      }).toList(),
-                    );
-                  } else {
-                    // Fallback: show as JSON
-                    return ExpansionTile(
-                      title: SelectableText(entry.key, style: const TextStyle(fontWeight: FontWeight.bold)),
-                      children: [
-                        Container(
-                          //   color: Colors.grey.shade100,
-                          padding: const EdgeInsets.all(8.0),
-                          child: SelectableText(
-                            const JsonEncoder.withIndent('  ').convert(value),
-                            style: const TextStyle(fontFamily: 'JannaR', fontSize: 13),
-                            textDirection: TextDirection.ltr,
-                          ),
-                        ),
-                      ],
-                    );
-                  }
-                }).toList(),
-              ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close', style: TextStyle(fontFamily: 'JannaR')),
-        ),
-      ],
     );
   }
 }
@@ -608,90 +611,93 @@ class BackupPreviewStorageDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final grouped = _groupByFolder(backupData);
-    return AlertDialog(
-      title: Row(
-        children: [
-          const Icon(Icons.cloud_download, color: Colors.blue),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text('Preview: $fileName', style: const TextStyle(fontFamily: 'JannaR')),
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+      child: AlertDialog(
+        title: Row(
+          children: [
+            const Icon(Icons.cloud_download, color: Colors.blue),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text('Preview: $fileName', style: const TextStyle(fontFamily: 'JannaR')),
+            ),
+          ],
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: grouped.isEmpty
+              ? const Center(
+                  child: Text('لا توجد بيانات في النسخة الاحتياطية', style: TextStyle(fontFamily: 'JannaR')),
+                )
+              : ListView(
+                  shrinkWrap: true,
+                  children: grouped.entries.map((folderEntry) {
+                    final folderName = folderEntry.key.isEmpty ? 'Root' : folderEntry.key;
+                    final files = folderEntry.value;
+                    return ExpansionTile(
+                      title: SelectableText(folderName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                      children: files.map((meta) {
+                        return ExpansionTile(
+                          title: SelectableText(meta['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+                          subtitle: SelectableText(meta['fullPath'] ?? '', style: const TextStyle(fontSize: 12)),
+                          children: [
+                            ListTile(
+                              title: const SelectableText('Size:', style: TextStyle(fontWeight: FontWeight.bold)),
+                              subtitle: SelectableText('${meta['size'] ?? 'Unknown'} bytes'),
+                            ),
+                            if (meta['contentType'] != null)
+                              ListTile(
+                                title: const Text('Type:', style: TextStyle(fontWeight: FontWeight.bold)),
+                                subtitle: SelectableText(meta['contentType']),
+                              ),
+                            if (meta['updated'] != null)
+                              ListTile(
+                                title: const Text('Updated:', style: TextStyle(fontWeight: FontWeight.bold)),
+                                subtitle: SelectableText(meta['updated']),
+                              ),
+                            if (meta['data'] != null)
+                              ListTile(
+                                title: const Text('File Data (Base64)', style: TextStyle(fontWeight: FontWeight.bold)),
+                                subtitle: Row(
+                                  children: [
+                                    if (meta['contentType'] != null) ...[
+                                      if (meta['contentType'].toString().startsWith('image/'))
+                                        Image.memory(base64Decode(meta['data']), width: 100, errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image))
+                                      else if (meta['contentType'].toString().startsWith('text/'))
+                                        Expanded(
+                                          child: SingleChildScrollView(
+                                            scrollDirection: Axis.horizontal,
+                                            child: SelectableText(utf8.decode(base64Decode(meta['data'])), style: const TextStyle(fontSize: 12, fontFamily: 'JannaR')),
+                                          ),
+                                        )
+                                      else if (meta['contentType'].toString().startsWith('application/pdf'))
+                                        const Icon(Icons.picture_as_pdf, color: Colors.red)
+                                      else if (meta['contentType'].toString().startsWith('audio/'))
+                                        const Icon(Icons.audiotrack, color: Colors.blue)
+                                      else if (meta['contentType'].toString().startsWith('video/'))
+                                        const Icon(Icons.videocam, color: Colors.purple)
+                                      else
+                                        Expanded(
+                                          child: SelectableText(meta['data'], style: const TextStyle(fontSize: 12, fontFamily: 'JannaR')),
+                                        ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                          ],
+                        );
+                      }).toList(),
+                    );
+                  }).toList(),
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close', style: TextStyle(fontFamily: 'JannaR')),
           ),
         ],
       ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: grouped.isEmpty
-            ? const Center(
-                child: Text('لا توجد بيانات في النسخة الاحتياطية', style: TextStyle(fontFamily: 'JannaR')),
-              )
-            : ListView(
-                shrinkWrap: true,
-                children: grouped.entries.map((folderEntry) {
-                  final folderName = folderEntry.key.isEmpty ? 'Root' : folderEntry.key;
-                  final files = folderEntry.value;
-                  return ExpansionTile(
-                    title: SelectableText(folderName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    children: files.map((meta) {
-                      return ExpansionTile(
-                        title: SelectableText(meta['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: SelectableText(meta['fullPath'] ?? '', style: const TextStyle(fontSize: 12)),
-                        children: [
-                          ListTile(
-                            title: const SelectableText('Size:', style: TextStyle(fontWeight: FontWeight.bold)),
-                            subtitle: SelectableText('${meta['size'] ?? 'Unknown'} bytes'),
-                          ),
-                          if (meta['contentType'] != null)
-                            ListTile(
-                              title: const Text('Type:', style: TextStyle(fontWeight: FontWeight.bold)),
-                              subtitle: SelectableText(meta['contentType']),
-                            ),
-                          if (meta['updated'] != null)
-                            ListTile(
-                              title: const Text('Updated:', style: TextStyle(fontWeight: FontWeight.bold)),
-                              subtitle: SelectableText(meta['updated']),
-                            ),
-                          if (meta['data'] != null)
-                            ListTile(
-                              title: const Text('File Data (Base64)', style: TextStyle(fontWeight: FontWeight.bold)),
-                              subtitle: Row(
-                                children: [
-                                  if (meta['contentType'] != null) ...[
-                                    if (meta['contentType'].toString().startsWith('image/'))
-                                      Image.memory(base64Decode(meta['data']), width: 100, errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image))
-                                    else if (meta['contentType'].toString().startsWith('text/'))
-                                      Expanded(
-                                        child: SingleChildScrollView(
-                                          scrollDirection: Axis.horizontal,
-                                          child: SelectableText(utf8.decode(base64Decode(meta['data'])), style: const TextStyle(fontSize: 12, fontFamily: 'JannaR')),
-                                        ),
-                                      )
-                                    else if (meta['contentType'].toString().startsWith('application/pdf'))
-                                      const Icon(Icons.picture_as_pdf, color: Colors.red)
-                                    else if (meta['contentType'].toString().startsWith('audio/'))
-                                      const Icon(Icons.audiotrack, color: Colors.blue)
-                                    else if (meta['contentType'].toString().startsWith('video/'))
-                                      const Icon(Icons.videocam, color: Colors.purple)
-                                    else
-                                      Expanded(
-                                        child: SelectableText(meta['data'], style: const TextStyle(fontSize: 12, fontFamily: 'JannaR')),
-                                      ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                        ],
-                      );
-                    }).toList(),
-                  );
-                }).toList(),
-              ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Close', style: TextStyle(fontFamily: 'JannaR')),
-        ),
-      ],
     );
   }
 }

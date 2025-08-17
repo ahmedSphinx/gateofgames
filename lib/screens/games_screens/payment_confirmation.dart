@@ -129,38 +129,41 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
       bool shouldExit = false;
       await showDialog(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Row(
-            children: [
-              Icon(Icons.warning, color: Colors.orange),
-              const SizedBox(width: 8),
-              Text(
-                'تحذير',
-                style: TextStyle(fontFamily: 'JannaR', color: Colors.orange, fontWeight: FontWeight.bold),
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+          child: AlertDialog(
+            title: Row(
+              children: [
+                Icon(Icons.warning, color: Colors.orange),
+                const SizedBox(width: 8),
+                Text(
+                  'تحذير',
+                  style: TextStyle(fontFamily: 'JannaR', color: Colors.orange, fontWeight: FontWeight.bold),
+                ),
+              ],
+            ),
+            content: Text('إذا خرجت الآن سيتم حذف طلبك تلقائياً ولن يتم حفظ بيانات الدفع. هل أنت متأكد من الخروج؟', style: TextStyle(fontFamily: 'JannaR', fontSize: 16)),
+            actions: [
+              TextButton(
+                child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
+                onPressed: () => Navigator.pop(context, false),
+              ),
+              TextButton(
+                child: Text(
+                  'خروج',
+                  style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                ),
+                onPressed: () async {
+                  if (!widget.isSpecialRequests) {
+                    for (String paymentId in widget.paymentIds) {
+                      await FirebaseFirestore.instance.collection('orders').doc(paymentId).delete();
+                    }
+                  }
+                  Navigator.of(context).pop(true); // Close dialog and allow pop
+                },
               ),
             ],
           ),
-          content: Text('إذا خرجت الآن سيتم حذف طلبك تلقائياً ولن يتم حفظ بيانات الدفع. هل أنت متأكد من الخروج؟', style: TextStyle(fontFamily: 'JannaR', fontSize: 16)),
-          actions: [
-            TextButton(
-              child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
-              onPressed: () => Navigator.pop(context, false),
-            ),
-            TextButton(
-              child: Text(
-                'خروج',
-                style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
-              ),
-              onPressed: () async {
-                if (!widget.isSpecialRequests) {
-                  for (String paymentId in widget.paymentIds) {
-                    await FirebaseFirestore.instance.collection('orders').doc(paymentId).delete();
-                  }
-                }
-                Navigator.of(context).pop(true); // Close dialog and allow pop
-              },
-            ),
-          ],
         ),
       ).then((value) {
         if (value == true) shouldExit = true;
@@ -856,46 +859,49 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                                           barrierDismissible: false,
                                           builder: (context) => WillPopScope(
                                             onWillPop: () async => false,
-                                            child: AlertDialog(
-                                              backgroundColor: Theme.of(context).colorScheme.surface,
-                                              title: Row(
-                                                children: [
-                                                  Icon(Icons.check_circle, color: Theme.of(context).colorScheme.secondary),
-                                                  const SizedBox(width: 8),
-                                                  Text(
-                                                    'تم إرسال بيانات الدفع',
-                                                    style: TextStyle(fontFamily: 'JannaR', fontSize: 18, color: Theme.of(context).colorScheme.secondary),
+                                            child: MediaQuery(
+                                              data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                              child: AlertDialog(
+                                                backgroundColor: Theme.of(context).colorScheme.surface,
+                                                title: Row(
+                                                  children: [
+                                                    Icon(Icons.check_circle, color: Theme.of(context).colorScheme.secondary),
+                                                    const SizedBox(width: 8),
+                                                    Text(
+                                                      'تم إرسال بيانات الدفع',
+                                                      style: TextStyle(fontFamily: 'JannaR', fontSize: 18, color: Theme.of(context).colorScheme.secondary),
+                                                    ),
+                                                  ],
+                                                ),
+                                                content: Text(
+                                                  'سيتم مراجعة الدفع وتأكيد الطلبات قريباً.',
+                                                  style: TextStyle(fontFamily: 'JannaR', fontSize: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                                ),
+                                                actions: [
+                                                  TextButton(
+                                                    child: Text(
+                                                      'حسناً',
+                                                      style: TextStyle(fontFamily: 'JannaR', fontSize: 13, color: Theme.of(context).colorScheme.primary),
+                                                    ),
+                                                    onPressed: () async {
+                                                      final db = FirebaseFirestore.instance;
+                                                      final userRef = db.collection('users').doc(UserData.data!['phone']);
+                                                      try {
+                                                        await userRef.update({'ordersCount': FieldValue.increment(1)});
+                                                        if (widget.isSpecialRequests) {
+                                                          await userRef.update({'specialOrderStatus': 'paid'});
+                                                        }
+                                                        await UserData.fetchUser(UserData.data!['phone'] ?? '');
+                                                        setState(() {});
+                                                      } catch (e) {
+                                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('حدث خطأ أثناء تحديث بيانات المستخدم: $e')));
+                                                      }
+                                                      // Robust navigation: pop all dialogs/screens up to the main screen
+                                                      Navigator.of(context).popUntil((route) => route.isFirst);
+                                                    },
                                                   ),
                                                 ],
                                               ),
-                                              content: Text(
-                                                'سيتم مراجعة الدفع وتأكيد الطلبات قريباً.',
-                                                style: TextStyle(fontFamily: 'JannaR', fontSize: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
-                                              ),
-                                              actions: [
-                                                TextButton(
-                                                  child: Text(
-                                                    'حسناً',
-                                                    style: TextStyle(fontFamily: 'JannaR', fontSize: 13, color: Theme.of(context).colorScheme.primary),
-                                                  ),
-                                                  onPressed: () async {
-                                                    final db = FirebaseFirestore.instance;
-                                                    final userRef = db.collection('users').doc(UserData.data!['phone']);
-                                                    try {
-                                                      await userRef.update({'ordersCount': FieldValue.increment(1)});
-                                                      if (widget.isSpecialRequests) {
-                                                        await userRef.update({'specialOrderStatus': 'paid'});
-                                                      }
-                                                      await UserData.fetchUser(UserData.data!['phone'] ?? '');
-                                                      setState(() {});
-                                                    } catch (e) {
-                                                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('حدث خطأ أثناء تحديث بيانات المستخدم: $e')));
-                                                    }
-                                                    // Robust navigation: pop all dialogs/screens up to the main screen
-                                                    Navigator.of(context).popUntil((route) => route.isFirst);
-                                                  },
-                                                ),
-                                              ],
                                             ),
                                           ),
                                         );

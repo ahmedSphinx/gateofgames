@@ -32,103 +32,106 @@ class _UserOnlineLogPageState extends State<UserOnlineLogPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        title: Text(
-          'قائمة المديرين',
-          style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 20.sp, color: Colors.white),
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: AppColors.primary,
+          title: Text(
+            'قائمة المديرين',
+            style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 20.sp, color: Colors.white),
+          ),
+          centerTitle: true,
+          elevation: 6,
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(24))),
         ),
-        centerTitle: true,
-        elevation: 6,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(24))),
-      ),
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(colors: [AppColors.primary.withOpacity(0.08), Colors.white], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-        ),
-        child: StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance.collection('onlineLog').orderBy('start', descending: true).snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.error_outline, color: Colors.red, size: 5.h),
-                    SizedBox(height: 2.h),
-                    Text(
-                      'خطأ في تحميل السجلات',
-                      style: TextStyle(fontFamily: 'JannaR', color: Colors.red, fontSize: 2.h),
-                    ),
-                  ],
-                ),
-              );
-            }
-            final docs = snapshot.data?.docs ?? [];
-            if (docs.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.info_outline, color: Colors.grey, size: 5.h),
-                    SizedBox(height: 2.h),
-                    Text(
-                      'لا توجد سجلات متاحة',
-                      style: TextStyle(fontFamily: 'JannaR', color: Colors.grey, fontSize: 2.h),
-                    ),
-                  ],
-                ),
-              );
-            }
-            // Build unique manager list
-            final Map<String, String> managers = {};
-            for (var doc in docs) {
-              final data = doc.data() as Map<String, dynamic>?;
-              final phone = (data != null && data.containsKey('phone')) ? data['phone'] ?? '' : '';
-              final name = (data != null && data.containsKey('user')) ? data['user'] ?? 'غير معروف' : 'غير معروف';
-              if (phone.isNotEmpty) {
-                managers[phone] = name;
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [AppColors.primary.withOpacity(0.08), Colors.white], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+          ),
+          child: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance.collection('onlineLog').orderBy('start', descending: true).snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
               }
-            }
-            return ListView.separated(
-              padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 3.w),
-              itemCount: managers.length,
-              separatorBuilder: (context, idx) => SizedBox(height: 2.h),
-              itemBuilder: (context, idx) {
-                final phone = managers.keys.elementAt(idx);
-                final name = managers[phone]!;
-                return Card(
-                  elevation: 4,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2.h)),
-                  color: Colors.deepPurple.shade50,
-                  child: ListTile(
-                    leading: Icon(Icons.person, color: AppColors.primary, size: 3.2.h),
-                    title: Text(
-                      name,
-                      style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 2.h),
-                    ),
-                    subtitle: Text(
-                      phone,
-                      style: TextStyle(fontFamily: 'JannaR', fontSize: 1.7.h, color: Colors.deepPurple),
-                    ),
-                    trailing: Icon(Icons.arrow_forward_ios, color: AppColors.primary),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ManagerSessionsCalendarPage(managerPhone: phone, managerName: name),
-                        ),
-                      );
-                    },
+              if (snapshot.hasError) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.error_outline, color: Colors.red, size: 5.h),
+                      SizedBox(height: 2.h),
+                      Text(
+                        'خطأ في تحميل السجلات',
+                        style: TextStyle(fontFamily: 'JannaR', color: Colors.red, fontSize: 2.h),
+                      ),
+                    ],
                   ),
                 );
-              },
-            );
-          },
+              }
+              final docs = snapshot.data?.docs ?? [];
+              if (docs.isEmpty) {
+                return Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.info_outline, color: Colors.grey, size: 5.h),
+                      SizedBox(height: 2.h),
+                      Text(
+                        'لا توجد سجلات متاحة',
+                        style: TextStyle(fontFamily: 'JannaR', color: Colors.grey, fontSize: 2.h),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              // Build unique manager list
+              final Map<String, String> managers = {};
+              for (var doc in docs) {
+                final data = doc.data() as Map<String, dynamic>?;
+                final phone = (data != null && data.containsKey('phone')) ? data['phone'] ?? '' : '';
+                final name = (data != null && data.containsKey('user')) ? data['user'] ?? 'غير معروف' : 'غير معروف';
+                if (phone.isNotEmpty) {
+                  managers[phone] = name;
+                }
+              }
+              return ListView.separated(
+                padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 3.w),
+                itemCount: managers.length,
+                separatorBuilder: (context, idx) => SizedBox(height: 2.h),
+                itemBuilder: (context, idx) {
+                  final phone = managers.keys.elementAt(idx);
+                  final name = managers[phone]!;
+                  return Card(
+                    elevation: 4,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2.h)),
+                    color: Colors.deepPurple.shade50,
+                    child: ListTile(
+                      leading: Icon(Icons.person, color: AppColors.primary, size: 3.2.h),
+                      title: Text(
+                        name,
+                        style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 2.h),
+                      ),
+                      subtitle: Text(
+                        phone,
+                        style: TextStyle(fontFamily: 'JannaR', fontSize: 1.7.h, color: Colors.deepPurple),
+                      ),
+                      trailing: Icon(Icons.arrow_forward_ios, color: AppColors.primary),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ManagerSessionsCalendarPage(managerPhone: phone, managerName: name),
+                          ),
+                        );
+                      },
+                    ),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );

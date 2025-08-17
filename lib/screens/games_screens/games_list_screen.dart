@@ -1,9 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gateofgames/global/app_colors.dart';
+import 'package:gateofgames/global/user_data.dart';
 import 'package:gateofgames/screens/games_screens/game_products_list.dart';
 import 'package:flutter/material.dart';
- import 'package:gateofgames/screens/user_screens/my_ads/ads_packages_perview_screen.dart';
+import 'package:gateofgames/screens/user_screens/my_ads/ads_packages_perview_screen.dart';
 
 class GamesListScreen extends StatefulWidget {
   final bool isNeedAppBar;
@@ -14,6 +15,23 @@ class GamesListScreen extends StatefulWidget {
 }
 
 class _GamesListScreenState extends State<GamesListScreen> {
+  List<Map<String, dynamic>>? gamesListData = [];
+  bool isLoading = true;
+  String? errorMsg;
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration(seconds: 1)).then((_) {
+      if (mounted) {
+        setState(() {
+          gamesListData = GamesData.gamesListData;
+          isLoading = GamesData.isLoading;
+          errorMsg = GamesData.errorMsg;
+        });
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -22,21 +40,7 @@ class _GamesListScreenState extends State<GamesListScreen> {
       data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
       child: Scaffold(
         backgroundColor: Theme.of(context).colorScheme.background,
-        appBar: !widget.isNeedAppBar
-            ? null
-            : AppBar(
-                surfaceTintColor: AppColors.primary,
-                backgroundColor: AppColors.primary,
-                leading: IconButton(
-                  icon: const Icon(Icons.arrow_back_ios, color: Colors.white, semanticLabel: 'رجوع'),
-                  onPressed: () => Navigator.pop(context),
-                ),
-                title: Text(
-                  'الألعاب المتاحة',
-                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                elevation: 2,
-              ),
+
         body: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -89,23 +93,22 @@ class _GamesListScreenState extends State<GamesListScreen> {
               ),
               SizedBox(height: 20),
 
-              StreamBuilder<QuerySnapshot>(
-                stream: FirebaseFirestore.instance.collection('games').orderBy('order').snapshots(),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
+              Builder(
+                builder: (context) {
+                  if (isLoading) {
                     return Center(child: CircularProgressIndicator());
                   }
-                  if (snapshot.hasError) {
+                  if (errorMsg != null) {
                     return Center(
                       child: Text('حدث خطأ أثناء تحميل الألعاب', style: TextStyle(color: Theme.of(context).colorScheme.error)),
                     );
                   }
-                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  if (!gamesListData!.isNotEmpty) {
                     return Center(
                       child: Text('لا توجد ألعاب متاحة حالياً', style: TextStyle(color: Theme.of(context).colorScheme.onBackground)),
                     );
                   }
-                  final games = snapshot.data!.docs;
+                  final games = gamesListData!;
                   return LayoutBuilder(
                     builder: (context, constraints) {
                       int crossAxisCount = constraints.maxWidth > 600 ? 3 : 2;
@@ -116,9 +119,8 @@ class _GamesListScreenState extends State<GamesListScreen> {
                         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: crossAxisCount, crossAxisSpacing: 16, mainAxisSpacing: 16, childAspectRatio: 0.83),
                         itemCount: games.length,
                         itemBuilder: (context, index) {
-                          final gameDoc = games[index];
-                          final game = gameDoc.data() as Map<String, dynamic>;
-                          final gameId = gameDoc.id;
+                          final game = games[index];
+                          final gameId = game['id'];
                           return _GameCard(
                             game: game,
                             gameId: gameId,

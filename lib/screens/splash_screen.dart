@@ -76,7 +76,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             }
           });
 
-          await AdsData.fetchAds();
+          if (!mounted) return;
 
           if (role == 'admin') {
             Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const AdminDashboard()), (route) => false);
@@ -92,12 +92,14 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           }
         }
       } catch (e) {
-        if (!mounted) return;
-        Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (route) => false);
+        if (mounted) {
+          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (route) => false);
+        }
       }
     } else {
-      if (!mounted) return;
-      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (route) => false);
+      if (mounted) {
+        Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (route) => false);
+      }
     }
   }
 
@@ -134,54 +136,57 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
       context: context,
       barrierDismissible: false,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('أدخل بياناتك الشخصية', style: TextStyle(fontFamily: 'JannaR')),
-          content: StatefulBuilder(
-            builder: (context, setState) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    decoration: const InputDecoration(
-                      labelText: 'الاسم',
-                      labelStyle: TextStyle(fontFamily: 'JannaR'),
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+          child: AlertDialog(
+            title: const Text('أدخل بياناتك الشخصية', style: TextStyle(fontFamily: 'JannaR')),
+            content: StatefulBuilder(
+              builder: (context, setState) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      decoration: const InputDecoration(
+                        labelText: 'الاسم',
+                        labelStyle: TextStyle(fontFamily: 'JannaR'),
+                      ),
+                      onChanged: (val) => name = val,
                     ),
-                    onChanged: (val) => name = val,
-                  ),
-                  SizedBox(height: 2.h),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(birthday == null ? 'تاريخ الميلاد' : '${birthday!.year}/${birthday!.month}/${birthday!.day}', style: const TextStyle(fontFamily: 'JannaR')),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.date_range),
-                        onPressed: () async {
-                          final picked = await showDatePicker(context: context, initialDate: DateTime(2000), firstDate: DateTime(1900), lastDate: DateTime.now());
-                          if (picked != null) setState(() => birthday = picked);
-                        },
-                      ),
-                    ],
-                  ),
-                ],
-              );
-            },
-          ),
-          actions: [
-            TextButton(
-              onPressed: () async {
-                if (name.isNotEmpty && birthday != null) {
-                  final user = FirebaseAuth.instance.currentUser;
-                  if (user != null) {
-                    await UserData.updateUser(user.phoneNumber!, {'name': name, 'birthday': birthday});
-                  }
-                  UserData.fetchUser(user!.phoneNumber!);
-                  Navigator.of(context).pop();
-                }
+                    SizedBox(height: 2.h),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(birthday == null ? 'تاريخ الميلاد' : '${birthday!.year}/${birthday!.month}/${birthday!.day}', style: const TextStyle(fontFamily: 'JannaR')),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.date_range),
+                          onPressed: () async {
+                            final picked = await showDatePicker(context: context, initialDate: DateTime(2000), firstDate: DateTime(1900), lastDate: DateTime.now());
+                            if (picked != null) setState(() => birthday = picked);
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                );
               },
-              child: const Text('حفظ', style: TextStyle(fontFamily: 'JannaR')),
             ),
-          ],
+            actions: [
+              TextButton(
+                onPressed: () async {
+                  if (name.isNotEmpty && birthday != null) {
+                    final user = FirebaseAuth.instance.currentUser;
+                    if (user != null) {
+                      await UserData.updateUser(user.phoneNumber!, {'name': name, 'birthday': birthday});
+                    }
+                    UserData.fetchUser(user!.phoneNumber!);
+                    Navigator.of(context).pop();
+                  }
+                },
+                child: const Text('حفظ', style: TextStyle(fontFamily: 'JannaR')),
+              ),
+            ],
+          ),
         );
       },
     );

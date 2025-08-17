@@ -190,25 +190,28 @@ class _AdminDashboardState extends State<AdminDashboard> {
               // Handle logout logic
               final confirm = await showDialog<bool>(
                 context: context,
-                builder: (context) => AlertDialog(
-                  title: Text(
-                    'هل تريد تسجيل الخروج؟',
-                    style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                  ),
-                  content: Text('هل أنت متأكد أنك تريد تسجيل الخروج؟', style: TextStyle(fontFamily: 'JannaR')),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(false),
-                      child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
+                builder: (context) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                  child: AlertDialog(
+                    title: Text(
+                      'هل تريد تسجيل الخروج؟',
+                      style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
                     ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(true),
-                      child: Text(
-                        'تسجيل الخروج',
-                        style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                    content: Text('هل أنت متأكد أنك تريد تسجيل الخروج؟', style: TextStyle(fontFamily: 'JannaR')),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(false),
+                        child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
                       ),
-                    ),
-                  ],
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(true),
+                        child: Text(
+                          'تسجيل الخروج',
+                          style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
               if (confirm == true) {
@@ -399,7 +402,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(Icons.home, color: Colors.white, size: 3.5.h),
-                                            SizedBox(width: 2.w),
+                                            //  SizedBox(width: 2.w),
                                             Text(
                                               'الصفحة الرئيسية',
                                               style: TextStyle(fontFamily: 'JannaR', fontSize: 2.2.h, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1.2),
@@ -459,7 +462,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Icon(Icons.admin_panel_settings, color: Colors.white, size: 3.5.h),
-                                            SizedBox(width: 2.w),
+                                            // SizedBox(width: 2.w),
                                             Text(
                                               'الصفحة المدير',
                                               style: TextStyle(fontFamily: 'JannaR', fontSize: 2.2.h, fontWeight: FontWeight.bold, color: Colors.white, letterSpacing: 1.2),
@@ -484,7 +487,6 @@ class _AdminDashboardState extends State<AdminDashboard> {
                             children: [
                               _dashboardButton('مراجعة الطلبات', Icons.shopify_outlined, AppColors.primary, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ReviewOrdersPage()))),
                               _dashboardButton('الطلبات الخاصه', Icons.shopping_bag_outlined, Colors.lime, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AdminSpecialRequestsScreen()))),
-                              BannerAdWidget(key: Key(DateTime.now().toString())),
                               _dashboardButton('إدارة الألعاب', Icons.abc, AppColors.lightGreen, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageGamesPage()))),
                               _dashboardButton('إدارة المنتجات', Icons.abc, AppColors.offWhite1, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageProductsPage()))),
                               _dashboardButton('إدارة الخدمات', Icons.miscellaneous_services, Colors.yellow[800]!, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageServicesPage()))),
@@ -501,6 +503,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                           ),
                           SizedBox(height: 3.h),
                           // BannerAdWidget usage
+                          BannerAdWidget(key: Key(DateTime.now().toString())),
 
                           //SizedBox(height: 3.h),
                           //SizedBox(height: 6.h),

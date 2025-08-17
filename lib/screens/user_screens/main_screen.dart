@@ -50,15 +50,19 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         Constarcts.myLoggingF('onAdFailed');
       },
     );
+    fetchData();
     controller = PageController(initialPage: _currentIndex);
-    // Use onPageChanged instead of controller listener for better performance
-    // Remove controller!.addListener
     if (!mounted) return;
 
     Future.delayed(const Duration(seconds: 5)).then((value) {
       if (UserData.data?['hasSpecialOrder'] ?? false) {
         if (UserData.data?['specialOrderStatus'] != 'paid') {
-          return Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => ConfirmSpecialOrderScreen(orderId: UserData.data?['specialOrderId'])), (route) => false);
+          if (mounted) {
+            Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => ConfirmSpecialOrderScreen(orderId: UserData.data?['specialOrderId'])), (route) => false);
+          } else {
+            Constarcts.myLoggingF('MainScreen: User has a special order but is not mounted');
+            return;
+          }
         }
       }
       if (UserData.data!['needTutorial']) {
@@ -70,14 +74,18 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   var children = [GamesListScreen(), ServicesListScreen(), FavoritesListScreen(isNeedAppBar: false), UserProfileReviewScreen()];
-  // var children = [Container(), Container(), Container(), Container()];
+
+  fetchData() async {
+    await AdsData.fetchAds();
+    await GamesData.fetchGamesListData();
+  }
 
   void _onTabTapped(int index) {
-    HapticFeedback.lightImpact(); // Add haptic feedback for better UX
+    HapticFeedback.lightImpact();
     setState(() {
       _currentIndex = index;
     });
-    controller?.jumpToPage(index);
+    controller?.animateToPage(index, duration: Duration(milliseconds: 300), curve: Curves.easeInOut);
     if (UserData.data!['needTutorial'] ?? true) {
       createTutorial().then((_) => showTutorial());
     }
@@ -87,17 +95,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    // WidgetsBinding.instance.removeObserver(this);    // UserData.updateUser(UserData.data?['phone'] ?? '', {'isOnline': false});
-
     controller!.dispose();
     super.dispose();
   }
 
-  /*   @override  void didChangeAppLifecycleState(AppLifecycleState state) {    final phone = UserData.data?['phone'] ?? '';    if (state == AppLifecycleState.resumed) {      UserData.updateUser(phone, {'isOnline': true, 'lastSeen': FieldValue.serverTimestamp()});    } else if (state == AppLifecycleState.paused || state == AppLifecycleState.inactive || state == AppLifecycleState.detached) {      UserData.updateUser(phone, {'isOnline': false, 'lastSeen': FieldValue.serverTimestamp()});    }  } */
-
   @override
   Widget build(BuildContext context) {
-    // Constarcts.myLoggingF(tutorialCoachMarkTargetsDone.toString());
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final colorScheme = theme.colorScheme;
@@ -379,32 +382,35 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                               onTap: () async {
                                 final confirm = await showDialog<bool>(
                                   context: context,
-                                  builder: (context) => AlertDialog(
-                                    backgroundColor: colorScheme.background,
-                                    title: Text(
-                                      'هل تريد تسجيل الخروج؟',
-                                      style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, color: colorScheme.onBackground),
-                                    ),
-                                    content: Text(
-                                      'هل أنت متأكد أنك تريد تسجيل الخروج؟',
-                                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onBackground),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Navigator.of(context).pop(false),
-                                        child: Text(
-                                          'إلغاء',
-                                          style: TextStyle(fontFamily: 'JannaR', color: colorScheme.primary),
-                                        ),
+                                  builder: (context) => MediaQuery(
+                                    data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                    child: AlertDialog(
+                                      backgroundColor: colorScheme.background,
+                                      title: Text(
+                                        'هل تريد تسجيل الخروج؟',
+                                        style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, color: colorScheme.onBackground),
                                       ),
-                                      TextButton(
-                                        onPressed: () => Navigator.of(context).pop(true),
-                                        child: Text(
-                                          'تسجيل الخروج',
-                                          style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
-                                        ),
+                                      content: Text(
+                                        'هل أنت متأكد أنك تريد تسجيل الخروج؟',
+                                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onBackground),
                                       ),
-                                    ],
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.of(context).pop(false),
+                                          child: Text(
+                                            'إلغاء',
+                                            style: TextStyle(fontFamily: 'JannaR', color: colorScheme.primary),
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: () => Navigator.of(context).pop(true),
+                                          child: Text(
+                                            'تسجيل الخروج',
+                                            style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 );
                                 if (confirm == true) {

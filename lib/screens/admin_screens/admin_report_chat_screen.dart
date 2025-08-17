@@ -36,7 +36,7 @@ class _AdminReportChatScreenState extends State<AdminReportChatScreen> {
     if (_controller.text.trim().isEmpty) return;
     await _messagesCollection.add({'userPhone': widget.userPhone, 'message': _controller.text.trim(), 'sender': 'admin', 'timestamp': FieldValue.serverTimestamp(), 'status': 'sent'});
     FirebaseFirestore.instance.collection('reports').doc(widget.userPhone).update({'lastMessage': _controller.text.trim(), 'lastSeen': FieldValue.serverTimestamp(), 'status': 'seen'}).catchError((error) {
-       Constarcts.myLoggingF('Error updating report: $error');
+      Constarcts.myLoggingF('Error updating report: $error');
     });
     _controller.clear();
     if (mounted) {
@@ -80,152 +80,158 @@ class _AdminReportChatScreenState extends State<AdminReportChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ResponsiveSizer(
-      builder: (context, orientation, sType) {
-        screenType = sType;
-        baseFontSize = screenType.name == 'mobile' ? 18.sp : 1.8.h;
-         return Directionality(
-          textDirection: TextDirection.ltr,
-          child: Scaffold(
-            appBar: AppBar(
-              backgroundColor: AppColors.primary,
-              title: Row(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: Colors.white,
-                    radius: screenType.name == 'mobile' ? 24 : 2.5.h,
-                    child: Icon(Icons.support_agent, color: AppColors.primary, size: screenType.name == 'mobile' ? 32 : 3.2.h),
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+      child: ResponsiveSizer(
+        builder: (context, orientation, sType) {
+          screenType = sType;
+          baseFontSize = screenType.name == 'mobile' ? 18.sp : 1.8.h;
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Scaffold(
+                appBar: AppBar(
+                  backgroundColor: AppColors.primary,
+                  title: Row(
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: Colors.white,
+                        radius: screenType.name == 'mobile' ? 24 : 2.5.h,
+                        child: Icon(Icons.support_agent, color: AppColors.primary, size: screenType.name == 'mobile' ? 32 : 3.2.h),
+                      ),
+                      SizedBox(width: 2.w),
+                      Text(
+                        widget.userName,
+                        style: TextStyle(fontFamily: 'JannaR', fontSize: screenType.name == 'mobile' ? 22.sp : 2.2.h, fontWeight: FontWeight.bold),
+                      ),
+                      Spacer(),
+                      Icon(Icons.verified, color: Colors.green, size: screenType.name == 'mobile' ? 20.sp : 2.2.h),
+                    ],
                   ),
-                  SizedBox(width: 2.w),
-                  Text(
-                    widget.userName,
-                    style: TextStyle(fontFamily: 'JannaR', fontSize: screenType.name == 'mobile' ? 22.sp : 2.2.h, fontWeight: FontWeight.bold),
+                  elevation: 6,
+                  shadowColor: AppColors.primary.withOpacity(0.3),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(24))),
+                ),
+                body: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(colors: [AppColors.primary.withOpacity(0.10), Colors.white], begin: Alignment.topCenter, end: Alignment.bottomCenter),
                   ),
-                  Spacer(),
-                  Icon(Icons.verified, color: Colors.green, size: screenType.name == 'mobile' ? 20.sp : 2.2.h),
-                ],
-              ),
-              elevation: 6,
-              shadowColor: AppColors.primary.withOpacity(0.3),
-              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(24))),
-            ),
-            body: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [AppColors.primary.withOpacity(0.10), Colors.white], begin: Alignment.topCenter, end: Alignment.bottomCenter),
-              ),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 1.2.h, horizontal: 2.w),
-                    child: Row(
-                      children: [
-                        Icon(Icons.info_outline, color: AppColors.primary, size: screenType.name == 'mobile' ? 20.sp : 2.2.h),
-                        SizedBox(width: 1.w),
-                        Expanded(
-                          child: Text(
-                            'مراجعة محادثة المستخدم مع الدعم الفني. يمكنك الرد على الرسائل أو إرسال صور.',
-                            style: TextStyle(fontFamily: 'JannaR', fontSize: screenType.name == 'mobile' ? 16.sp : 1.6.h, color: Colors.black54),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Divider(height: 1),
-                  Expanded(
-                    child: StreamBuilder<QuerySnapshot>(
-                      stream: _messagesCollection.orderBy('timestamp', descending: true).snapshots(),
-                      builder: (context, snapshot) {
-                        if (!snapshot.hasData) {
-                          return const Center(child: CircularProgressIndicator());
-                        }
-                        final messages = snapshot.data!.docs;
-                        if (messages.isEmpty) {
-                          return Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.chat_bubble_outline, color: AppColors.primary, size: screenType.name == 'mobile' ? 40.sp : 5.h),
-                                SizedBox(height: 1.5.h),
-                                Text(
-                                  'لا توجد رسائل بعد.',
-                                  style: TextStyle(fontSize: screenType.name == 'mobile' ? 18.sp : 2.h, color: Colors.grey[600], fontFamily: 'JannaR'),
-                                ),
-                              ],
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: 1.2.h, horizontal: 2.w),
+                        child: Row(
+                          children: [
+                            Icon(Icons.info_outline, color: AppColors.primary, size: screenType.name == 'mobile' ? 20.sp : 2.2.h),
+                            SizedBox(width: 1.w),
+                            Expanded(
+                              child: Text(
+                                'مراجعة محادثة المستخدم مع الدعم الفني. يمكنك الرد على الرسائل أو إرسال صور.',
+                                style: TextStyle(fontFamily: 'JannaR', fontSize: screenType.name == 'mobile' ? 16.sp : 1.6.h, color: Colors.black54),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          );
-                        }
-                        return ListView.builder(
-                          controller: _scrollController,
-                          reverse: true,
-                          itemCount: messages.length,
-                          itemBuilder: (context, i) {
-                            final msg = messages[i].data() as Map<String, dynamic>;
-                            final isMe = msg['sender'] == 'admin';
-                            final msgId = messages[i].id;
-                            if (!isMe) _markMsgSeen(msgId);
-                            final isImage = msg['type'] == 'image' && msg['imageUrl'] != null;
-                            return Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.7.h),
-                              child: _buildMessageBubble(msg, isMe, isImage, msgId),
+                          ],
+                        ),
+                      ),
+                      Divider(height: 1),
+                      Expanded(
+                        child: StreamBuilder<QuerySnapshot>(
+                          stream: _messagesCollection.orderBy('timestamp', descending: true).snapshots(),
+                          builder: (context, snapshot) {
+                            if (!snapshot.hasData) {
+                              return const Center(child: CircularProgressIndicator());
+                            }
+                            final messages = snapshot.data!.docs;
+                            if (messages.isEmpty) {
+                              return Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.chat_bubble_outline, color: AppColors.primary, size: screenType.name == 'mobile' ? 40.sp : 5.h),
+                                    SizedBox(height: 1.5.h),
+                                    Text(
+                                      'لا توجد رسائل بعد.',
+                                      style: TextStyle(fontSize: screenType.name == 'mobile' ? 18.sp : 2.h, color: Colors.grey[600], fontFamily: 'JannaR'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }
+                            return ListView.builder(
+                              controller: _scrollController,
+                              reverse: true,
+                              itemCount: messages.length,
+                              itemBuilder: (context, i) {
+                                final msg = messages[i].data() as Map<String, dynamic>;
+                                final isMe = msg['sender'] == 'admin';
+                                final msgId = messages[i].id;
+                                if (!isMe) _markMsgSeen(msgId);
+                                final isImage = msg['type'] == 'image' && msg['imageUrl'] != null;
+                                return Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.7.h),
+                                  child: _buildMessageBubble(msg, isMe, isImage, msgId),
+                                );
+                              },
                             );
                           },
-                        );
-                      },
-                    ),
-                  ),
-                  Divider(height: 1),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(2.h),
-                        boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.08), blurRadius: 8, offset: Offset(0, 2))],
+                        ),
                       ),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            icon: Icon(Icons.image, color: AppColors.primary, size: screenType.name == 'mobile' ? 28.sp : 3.2.h),
-                            onPressed: _sendImageMessage,
-                            tooltip: 'إرسال صورة',
+                      Divider(height: 1),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(2.h),
+                            boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.08), blurRadius: 8, offset: Offset(0, 2))],
                           ),
-                          Expanded(
-                            child: TextField(
-                              controller: _controller,
-                              style: TextStyle(fontSize: screenType.name == 'mobile' ? 18.sp : 1.8.h, fontFamily: 'JannaR'),
-                              decoration: InputDecoration(
-                                hintText: 'اكتب رسالتك هنا...',
-                                border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.2.h),
+                          child: Row(
+                            children: [
+                              IconButton(
+                                icon: Icon(Icons.image, color: AppColors.primary, size: screenType.name == 'mobile' ? 28.sp : 3.2.h),
+                                onPressed: _sendImageMessage,
+                                tooltip: 'إرسال صورة',
                               ),
-                              onChanged: (_) => setState(() {}),
-                            ),
+                              Expanded(
+                                child: TextField(
+                                  controller: _controller,
+                                  style: TextStyle(fontSize: screenType.name == 'mobile' ? 18.sp : 1.8.h, fontFamily: 'JannaR'),
+                                  decoration: InputDecoration(
+                                    hintText: 'اكتب رسالتك هنا...',
+                                    border: InputBorder.none,
+                                    contentPadding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.2.h),
+                                  ),
+                                  onChanged: (_) => setState(() {}),
+                                ),
+                              ),
+                              if (_controller.text.isNotEmpty)
+                                IconButton(
+                                  icon: Icon(Icons.clear, color: Colors.grey, size: screenType.name == 'mobile' ? 18.sp : 2.5.h),
+                                  onPressed: () => setState(() => _controller.clear()),
+                                ),
+                              SizedBox(width: 1.w),
+                              Container(
+                                decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(1.5.h)),
+                                child: IconButton(
+                                  icon: Icon(Icons.send, color: Colors.white, size: screenType.name == 'mobile' ? 28.sp : 3.2.h),
+                                  onPressed: _sendMessage,
+                                ),
+                              ),
+                            ],
                           ),
-                          if (_controller.text.isNotEmpty)
-                            IconButton(
-                              icon: Icon(Icons.clear, color: Colors.grey, size: screenType.name == 'mobile' ? 18.sp : 2.5.h),
-                              onPressed: () => setState(() => _controller.clear()),
-                            ),
-                          SizedBox(width: 1.w),
-                          Container(
-                            decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(1.5.h)),
-                            child: IconButton(
-                              icon: Icon(Icons.send, color: Colors.white, size: screenType.name == 'mobile' ? 28.sp : 3.2.h),
-                              onPressed: _sendMessage,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -263,28 +269,31 @@ class _AdminReportChatScreenState extends State<AdminReportChatScreen> {
                     onTap: () {
                       showDialog(
                         context: context,
-                        builder: (context) => Dialog(
-                          backgroundColor: Colors.transparent,
-                          child: InteractiveViewer(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: Image.network(
-                                msg['imageUrl'],
-                                fit: BoxFit.contain,
-                                loadingBuilder: (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return Container(
+                        builder: (context) => MediaQuery(
+                          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                          child: Dialog(
+                            backgroundColor: Colors.transparent,
+                            child: InteractiveViewer(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Image.network(
+                                  msg['imageUrl'],
+                                  fit: BoxFit.contain,
+                                  loadingBuilder: (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+                                    return Container(
+                                      height: 300,
+                                      width: 300,
+                                      color: Colors.grey[200],
+                                      child: const Center(child: CircularProgressIndicator()),
+                                    );
+                                  },
+                                  errorBuilder: (context, error, stackTrace) => Container(
                                     height: 300,
                                     width: 300,
                                     color: Colors.grey[200],
-                                    child: const Center(child: CircularProgressIndicator()),
-                                  );
-                                },
-                                errorBuilder: (context, error, stackTrace) => Container(
-                                  height: 300,
-                                  width: 300,
-                                  color: Colors.grey[200],
-                                  child: const Icon(Icons.error, color: Colors.red),
+                                    child: const Icon(Icons.error, color: Colors.red),
+                                  ),
                                 ),
                               ),
                             ),

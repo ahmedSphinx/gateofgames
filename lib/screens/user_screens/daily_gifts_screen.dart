@@ -390,25 +390,28 @@ class _DailyGiftsScreenState extends State<DailyGiftsScreen> {
                                         await claimGift();
                                         showDialog(
                                           context: context,
-                                          builder: (ctx) => AlertDialog(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                                            title: Row(
-                                              children: [
-                                                Icon(Icons.check_circle, color: Colors.green, size: 32),
-                                                const SizedBox(width: 12),
-                                                const Text(
-                                                  'تم استلام المكافأة!',
-                                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                          builder: (ctx) => MediaQuery(
+                                            data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                            child: AlertDialog(
+                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                                              title: Row(
+                                                children: [
+                                                  Icon(Icons.check_circle, color: Colors.green, size: 32),
+                                                  const SizedBox(width: 12),
+                                                  const Text(
+                                                    'تم استلام المكافأة!',
+                                                    style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                                  ),
+                                                ],
+                                              ),
+                                              content: Text('رصيدك الجديد: $coins عملة', style: const TextStyle(fontFamily: 'JannaR')),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.of(ctx).pop(),
+                                                  child: const Text('حسناً', style: TextStyle(fontFamily: 'JannaR')),
                                                 ),
                                               ],
                                             ),
-                                            content: Text('رصيدك الجديد: $coins عملة', style: const TextStyle(fontFamily: 'JannaR')),
-                                            actions: [
-                                              TextButton(
-                                                onPressed: () => Navigator.of(ctx).pop(),
-                                                child: const Text('حسناً', style: TextStyle(fontFamily: 'JannaR')),
-                                              ),
-                                            ],
                                           ),
                                         );
                                       },

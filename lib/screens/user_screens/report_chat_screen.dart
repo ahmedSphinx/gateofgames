@@ -134,28 +134,31 @@ class _ReportChatScreenState extends State<ReportChatScreen> {
                     onTap: () {
                       showDialog(
                         context: context,
-                        builder: (context) => Dialog(
-                          backgroundColor: Colors.transparent,
-                          child: InteractiveViewer(
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(16),
-                              child: Image.network(
-                                msg['imageUrl'],
-                                fit: BoxFit.contain,
-                                loadingBuilder: (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return Container(
+                        builder: (context) => MediaQuery(
+                          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                          child: Dialog(
+                            backgroundColor: Colors.transparent,
+                            child: InteractiveViewer(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Image.network(
+                                  msg['imageUrl'],
+                                  fit: BoxFit.contain,
+                                  loadingBuilder: (context, child, loadingProgress) {
+                                    if (loadingProgress == null) return child;
+                                    return Container(
+                                      height: 300,
+                                      width: 300,
+                                      color: Colors.grey[200],
+                                      child: const Center(child: CircularProgressIndicator()),
+                                    );
+                                  },
+                                  errorBuilder: (context, error, stackTrace) => Container(
                                     height: 300,
                                     width: 300,
                                     color: Colors.grey[200],
-                                    child: const Center(child: CircularProgressIndicator()),
-                                  );
-                                },
-                                errorBuilder: (context, error, stackTrace) => Container(
-                                  height: 300,
-                                  width: 300,
-                                  color: Colors.grey[200],
-                                  child: const Icon(Icons.error, color: Colors.red),
+                                    child: const Icon(Icons.error, color: Colors.red),
+                                  ),
                                 ),
                               ),
                             ),

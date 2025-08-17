@@ -1,4 +1,3 @@
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gateofgames/global/app_colors.dart';
@@ -74,7 +73,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           body: SafeArea(
             child: Stack(
               children: [
-                // Main content
                 isLoading
                     ? const Center(child: CircularProgressIndicator(key: Key('loadingIndicator')))
                     : errorMsg != null
@@ -300,8 +298,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                               return SizedBox.shrink();
                                             }
                                             final reviews = snapshot.data!.docs;
-                                            //  snapshot.data!.docs[1].reference;
-                                            // FirebaseFirestore.instance.collection('products').doc(widget.productId).collection('ratings').add(reviews[0].data() as Map<String, dynamic>);
                                             final reviewsToShow = showAllReviews || reviews.length <= 3 ? reviews : reviews.take(3).toList();
                                             return Column(
                                               children: [
@@ -402,7 +398,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                             );
                                           },
                                         ),
-                                        // Only show reviews if product!['reviews'] is not null and not empty
                                         if (product!['reviews'] != null && product!['reviews'].toString().trim().isNotEmpty) ...[
                                           Text(
                                             product!['reviews'],
@@ -437,55 +432,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                               child: cartList.contains(widget.productId)
                                                   ? Icon(Icons.remove_shopping_cart_outlined, color: AppColors.primary, size: 3.2.h)
                                                   : Icon(Icons.add_shopping_cart_outlined, color: Colors.white, size: 3.2.h),
+                                            ),
+                                          ),
 
-                                              // Icon(Icons., color: Colors.white, size: 3.2.h),
-                                            ),
-                                          ),
-                                      /*   Container(
-                                      height: 6.2.h,
-                                      margin: EdgeInsets.symmetric(horizontal: 1.h),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(1.6.h),
-                                        border: Border.all(color: AppColors.primary.withOpacity(0.2)),
-                                        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 1.2.h, offset: Offset(0, 0.8.h))],
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          IconButton(
-                                            icon: Icon(Icons.remove, color: AppColors.primary),
-                                            splashRadius: 2.4.h,
-                                            onPressed: product!['isActive'] == true && _selectedQty > 1
-                                                ? () {
-                                                    setState(() {
-                                                      _selectedQty--;
-                                                    });
-                                                  }
-                                                : null,
-                                          ),
-                                          Container(
-                                            padding: EdgeInsets.symmetric(horizontal: 2.w),
-                                            child: Text(
-                                              '$_selectedQty',
-                                              style: TextStyle(fontSize: 2.4.h, fontWeight: FontWeight.bold, color: AppColors.primary),
-                                            ),
-                                          ),
-                                          IconButton(
-                                            icon: Icon(Icons.add, color: AppColors.primary),
-                                            splashRadius: 2.4.h,
-                                            onPressed: product!['isActive'] == true
-                                                ? () {
-                                                    setState(() {
-                                                      _selectedQty++;
-                                                    });
-                                                  }
-                                                : null,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                   */
                                       Expanded(
                                         child: SizedBox(
                                           height: 6.2.h,
@@ -526,7 +475,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                           ),
                         ),
                       ),
-                // BannerAdWidget at the bottom
                 Positioned(left: 0, right: 0, bottom: 0, child: BannerAdWidget()),
               ],
             ),
@@ -541,11 +489,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final TextEditingController emailController = TextEditingController();
     final TextEditingController passwordController = TextEditingController();
     final TextEditingController idController = TextEditingController();
-    ValueNotifier<int> method = ValueNotifier<int>(0); // 0: email/pass, 1: ID
-    var feesOn = product['feesOn'] ?? false; // Default fee if not provided
-    var fee = feesOn ? product['fees'] : {}; // Default fee if not provided
+    ValueNotifier<int> method = ValueNotifier<int>(0);
+    var feesOn = product['feesOn'] ?? false;
+    var fee = feesOn ? product['fees'] : {};
     final inputs = product['isService'] ? (product['inputs'] ?? []) : ['EMAIL'];
-    // Set default method based on inputs
     if (inputs.isNotEmpty && inputs.length == 1 && inputs[0] == 'ID') {
       method.value = 1;
     } else if (inputs.isNotEmpty && inputs.length == 1 && inputs[0] == 'EMAIL') {
@@ -639,7 +586,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                       children: [
                                         if ((product['inputs']).contains('EMAIL'))
                                           RadioListTile<int>(
-                                            // Set unselected color to black in light theme
                                             selectedTileColor: !isDark ? null : Colors.black,
                                             value: 0,
                                             activeColor: AppColors.primary,
@@ -782,7 +728,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               ),
                               onPressed: () async {
-                                // Validate input
                                 if (widget.isService == true && emailController.text.trim().isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
@@ -812,7 +757,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                     return;
                                   }
                                 }
-                                // Collect accountInfo data for each quantity
                                 List<Map<String, dynamic>> accountInfoList = [];
                                 for (int i = 0; i < _selectedQty; i++) {
                                   Map<String, dynamic> accountInfo = {'email': '', 'password': '', 'playerId': '', 'isID': method.value == 1};

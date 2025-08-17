@@ -61,57 +61,64 @@ class _CountdownTimerWidgetState extends State<CountdownTimerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (remaining.isNegative) {
-      if (widget.type == 'ad') {
-        widget.fun?.call();
-        return Tooltip(
-          message: 'تاريخ الانتهاء: ${CountdownTimerWidget.formatDate(widget.expiryDate, handm: false)}',
-          child: Text(
-            'انتهى الاعلان',
-            style: TextStyle(fontSize: 15, color: Colors.red, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-          ),
-        );
-      }
-      return Tooltip(
-        message: 'تاريخ الانتهاء: ${CountdownTimerWidget.formatDate(widget.expiryDate, handm: false)}',
-        child: Text(
-          'انتهى العرض',
-          style: TextStyle(fontSize: 15, color: Colors.red, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-        ),
-      );
-    }
-    final days = remaining.inDays;
-    final hours = remaining.inHours % 24;
-    final minutes = remaining.inMinutes % 60;
-    final seconds = remaining.inSeconds % 60;
-    if (widget.type == 'ad') {
-      return Tooltip(
-        message: 'تاريخ الانتهاء: ${CountdownTimerWidget.formatDate(widget.expiryDate, handm: false)}',
-        child: Container(
-          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(color: widget.expiryDateColor.withOpacity(0.12), borderRadius: BorderRadius.circular(8)),
-          child: Center(
-            child: Text(
-              'متبقي ${days > 0 ? '$days يوم ' : ''}${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')} علي نيهاية الاعلان',
-              key: const Key('productDescription'),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 15, color: widget.expiryDateColor, fontFamily: 'JannaR', fontWeight: FontWeight.bold, letterSpacing: 0.5),
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+      child: Builder(
+        builder: (builder) {
+          if (remaining.isNegative) {
+            if (widget.type == 'ad') {
+              widget.fun?.call();
+              return Tooltip(
+                message: 'تاريخ الانتهاء: ${CountdownTimerWidget.formatDate(widget.expiryDate, handm: false)}',
+                child: Text(
+                  'انتهى الاعلان',
+                  style: TextStyle(fontSize: 15, color: Colors.red, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                ),
+              );
+            }
+            return Tooltip(
+              message: 'تاريخ الانتهاء: ${CountdownTimerWidget.formatDate(widget.expiryDate, handm: false)}',
+              child: Text(
+                'انتهى العرض',
+                style: TextStyle(fontSize: 15, color: Colors.red, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+              ),
+            );
+          }
+          final days = remaining.inDays;
+          final hours = remaining.inHours % 24;
+          final minutes = remaining.inMinutes % 60;
+          final seconds = remaining.inSeconds % 60;
+          if (widget.type == 'ad') {
+            return Tooltip(
+              message: 'تاريخ الانتهاء: ${CountdownTimerWidget.formatDate(widget.expiryDate, handm: false)}',
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(color: widget.expiryDateColor.withOpacity(0.12), borderRadius: BorderRadius.circular(8)),
+                child: Center(
+                  child: Text(
+                    'متبقي ${days > 0 ? '$days يوم ' : ''}${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')} علي نيهاية الاعلان',
+                    key: const Key('productDescription'),
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 15, color: widget.expiryDateColor, fontFamily: 'JannaR', fontWeight: FontWeight.bold, letterSpacing: 0.5),
+                  ),
+                ),
+              ),
+            );
+          }
+          return Tooltip(
+            message: 'تاريخ الانتهاء: ${CountdownTimerWidget.formatDate(widget.expiryDate, handm: false)}',
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(color: widget.expiryDateColor.withOpacity(0.12), borderRadius: BorderRadius.circular(8)),
+              child: Text(
+                'حتى ${days > 0 ? '$days يوم ' : ''}${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
+                key: const Key('productDescription'),
+                style: TextStyle(fontSize: 15, color: widget.expiryDateColor, fontFamily: 'JannaR', fontWeight: FontWeight.bold, letterSpacing: 0.5),
+              ),
             ),
-          ),
-        ),
-      );
-    }
-    return Tooltip(
-      message: 'تاريخ الانتهاء: ${CountdownTimerWidget.formatDate(widget.expiryDate, handm: false)}',
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: widget.expiryDateColor.withOpacity(0.12), borderRadius: BorderRadius.circular(8)),
-        child: Text(
-          'حتى ${days > 0 ? '$days يوم ' : ''}${hours.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}',
-          key: const Key('productDescription'),
-          style: TextStyle(fontSize: 15, color: widget.expiryDateColor, fontFamily: 'JannaR', fontWeight: FontWeight.bold, letterSpacing: 0.5),
-        ),
+          );
+        },
       ),
     );
   }
