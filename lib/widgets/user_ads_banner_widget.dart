@@ -61,6 +61,12 @@ class _UnifiedAdsBannerWidgetState extends State<UnifiedAdsBannerWidget> {
     });
     try {
       ads = AdsData.data as List;
+      if (ads.isEmpty) {
+        errorMsg = 'لا توجد إعلانات متاحة حالياً';
+        isLoading = false;
+        setState(() {});
+        return;
+      }
       // تصفية الإعلانات غير المنتهية فقط
       activeAds = ads.where((ad) {
         DateTime? expireDate;
@@ -442,7 +448,10 @@ class _UnifiedAdsBannerWidgetState extends State<UnifiedAdsBannerWidget> {
                               elevation: 2,
                             ),
                             icon: Icon(Icons.info_outline, size: 18),
-                            label: Text('عرض المزيد', style: TextStyle(fontSize: 14 * (maxW / 400))),
+                            label: Text(
+                              'عرض المزيد',
+                              style: TextStyle(fontSize: 14 * (maxW / 400), fontFamily: 'JannaR', fontWeight: FontWeight.bold, letterSpacing: 1.2),
+                            ),
                             onPressed: () {
                               showDetails(context, ad, maxW, maxH, colorScheme);
                             },
@@ -543,7 +552,7 @@ class _UnifiedAdsBannerWidgetState extends State<UnifiedAdsBannerWidget> {
                         ),
                       ),
 
-                    if (ad['title'] != null && ad['title'].toString().isNotEmpty && ad['title'] == "ضع إعلانك هنا !")
+                    if ((ad['title'] != null && ad['title'].toString().isNotEmpty && ad['title'] == "ضع إعلانك هنا !") || ad['owner'] == '+201234567891')
                       SizedBox(
                         width: maxW, // Adjust width as needed
                         child: ElevatedButton.icon(
@@ -554,7 +563,10 @@ class _UnifiedAdsBannerWidgetState extends State<UnifiedAdsBannerWidget> {
                             padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           ),
                           icon: Icon(Icons.open_in_new, size: 18),
-                          label: Text('ابداء الان !', style: TextStyle(fontSize: 14 * (maxW / 400))),
+                          label: Text(
+                            'ابداء الان !',
+                            style: TextStyle(fontSize: 14 * (maxW / 400), fontFamily: 'JannaR', fontWeight: FontWeight.bold, letterSpacing: 1.2),
+                          ),
                           onPressed: () async {
                             Navigator.of(context).push(MaterialPageRoute(builder: (context) => AdPackagesPage()));
                           },

@@ -1,4 +1,3 @@
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gateofgames/global/app_colors.dart';
@@ -113,97 +112,104 @@ class _GameProductsListState extends State<GameProductsList> with SingleTickerPr
       _tabController = TabController(length: categories.length, vsync: this);
       _categoriesLength = categories.length;
     }
-    return Stack(
-      children: [
-        Scaffold(
-          backgroundColor: colorScheme.background,
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(15.h),
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
-              child: AppBar(
-                centerTitle: true,
-                elevation: 6,
-                backgroundColor: Colors.transparent,
-                flexibleSpace: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [colorScheme.primary, colorScheme.secondary], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
-                  ),
-                ),
-                leading: Padding(
-                  padding: EdgeInsets.only(right: 2.w),
-                  child: IconButton(
-                    icon: Icon(Icons.arrow_back_ios, color: Colors.white, size: 22.sp),
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ),
-                title: Text(
-                  widget.gameName ?? 'منتجات اللعبة',
-                  style: TextStyle(color: Colors.white, fontSize: 20.sp, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                ),
-                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(22))),
-                bottom: TabBar(
-                  isScrollable: false,
-                  controller: _tabController,
-                  tabs: [
-                    ...categories.map(
-                      (category) => Tab(
-                        key: Key('Tabcategory_$category'),
-                        child: Text(
-                          '$category',
-                          style: TextStyle(color: Colors.white, fontSize: 16.sp, fontFamily: 'JannaR'),
-                        ),
-                      ),
-                    ),
-                  ],
-                  indicatorColor: Colors.white,
-                  labelColor: Colors.white,
-                  unselectedLabelColor: Colors.white70,
-                ),
+    return Scaffold(
+      backgroundColor: colorScheme.background,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(15.h),
+        child: MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
+          child: AppBar(
+            centerTitle: true,
+            elevation: 6,
+            backgroundColor: Colors.transparent,
+            flexibleSpace: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [colorScheme.primary, colorScheme.secondary], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
               ),
             ),
-          ),
-          body: Column(
-            children: [
-              SizedBox(
-                height: 60,
-                width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => SpecialRequestScreen(gameId: widget.gameId, gameName: widget.gameName ?? ''),
-                        ),
-                      );
-                    },
-                    label: Text(
-                      'مش لاقي طلبك؟ اطلب خاص بصورة العرض!',
-                      style: TextStyle(color: Colors.white, fontFamily: 'JannaR', fontSize: 18.sp, fontWeight: FontWeight.bold),
-                    ),
-                    icon: Icon(Icons.add_circle_outline_outlined, color: Colors.white),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.secondary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+            leading: Padding(
+              padding: EdgeInsets.only(right: 2.w),
+              child: IconButton(
+                icon: Icon(Icons.arrow_back_ios, color: Colors.white, size: 22.sp),
+                onPressed: () => Navigator.pop(context),
+              ),
+            ),
+            title: Text(
+              widget.gameName ?? 'منتجات اللعبة',
+              style: TextStyle(color: Colors.white, fontSize: 20.sp, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+            ),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(22))),
+            bottom: TabBar(
+              dividerColor: Colors.transparent,
+              isScrollable: false,
+              controller: _tabController,
+              tabs: [
+                ...categories.map(
+                  (category) => Tab(
+                    key: Key('Tabcategory_$category'),
+                    child: Text(
+                      '$category',
+                      style: TextStyle(color: Colors.white, fontSize: 16.sp, fontFamily: 'JannaR'),
                     ),
                   ),
                 ),
-              ),
+              ],
+              indicatorColor: Colors.white,
+              labelColor: Colors.white,
+              unselectedLabelColor: Colors.white70,
+            ),
+          ),
+        ),
+      ),
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              SizedBox(height: 5.h),
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
                   children: [...categories.map((category) => ProductsListView(gameId: widget.gameId, category: category, colorScheme: colorScheme))],
                 ),
               ),
+              BannerAdWidget(key: Key('gameProductssBannerAd')),
             ],
           ),
-        ),
-        Positioned(left: 0, right: 0, bottom: 0, child: BannerAdWidget(key: Key('gameProductssBannerAd'))),
-      ],
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: SizedBox(
+              height: 70,
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => SpecialRequestScreen(gameId: widget.gameId, gameName: widget.gameName ?? ''),
+                      ),
+                    );
+                  },
+                  label: Text(
+                    'مش لاقي طلبك؟ اطلب خاص بصورة العرض!',
+                    style: TextStyle(color: Colors.white, fontFamily: 'JannaR', fontSize: 18.sp, fontWeight: FontWeight.bold),
+                  ),
+                  icon: Icon(Icons.add_circle_outline_outlined, color: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: colorScheme.secondary,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

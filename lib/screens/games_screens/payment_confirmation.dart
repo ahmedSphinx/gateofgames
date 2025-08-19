@@ -13,10 +13,10 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import '../../global/constarcts.dart';
 
 class OrderConfirmationScreen extends StatefulWidget {
-  final List<String> paymentIds;
+  final String paymentId;
   final bool isHasService;
   final bool isSpecialRequests;
-  const OrderConfirmationScreen({super.key, required this.paymentIds, required this.isHasService, required this.isSpecialRequests});
+  const OrderConfirmationScreen({super.key, required this.paymentId, required this.isHasService, required this.isSpecialRequests});
 
   @override
   State<OrderConfirmationScreen> createState() => _OrderConfirmationScreenState();
@@ -37,6 +37,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
   int usedCoins = 0;
   double discount = 0;
   File? _transferImage;
+  var data = {};
   final ImagePicker _picker = ImagePicker();
 
   @override
@@ -67,7 +68,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
     // جلب الطلب (واحد فقط)
     if (widget.isSpecialRequests) {
       isLoading = true;
-      final orderSnap = await FirebaseFirestore.instance.collection('special_requests').doc(widget.paymentIds.first).get();
+      final orderSnap = await FirebaseFirestore.instance.collection('special_requests').doc(widget.paymentId).get();
       if (orderSnap.exists) {
         final orderData = orderSnap.data()!;
         var price = (orderData['totalPrice'] ?? 0.0).toDouble();
@@ -84,9 +85,10 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
       });
       return;
     } else {
-      final orderSnap = await FirebaseFirestore.instance.collection('orders').doc(widget.paymentIds.first).get();
+      final orderSnap = await FirebaseFirestore.instance.collection('orders').doc(widget.paymentId).get();
       if (orderSnap.exists) {
         final orderData = orderSnap.data()!;
+        data = {...orderData};
         final List products = orderData['products'] ?? [];
         for (final prod in products) {
           final productSnap = await FirebaseFirestore.instance.collection('products').doc(prod['productId']).get();
@@ -127,6 +129,9 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
   Widget build(BuildContext context) {
     Future<bool> showExitWarning() async {
       bool shouldExit = false;
+      Constarcts.myLoggingF((_selectedPaymentType == 'instapay' ? 'instapay' : _selectedWallet));
+      Constarcts.myLoggingINS(data);
+
       await showDialog(
         context: context,
         builder: (context) => MediaQuery(
@@ -155,9 +160,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                 ),
                 onPressed: () async {
                   if (!widget.isSpecialRequests) {
-                    for (String paymentId in widget.paymentIds) {
-                      await FirebaseFirestore.instance.collection('orders').doc(paymentId).delete();
-                    }
+                    await FirebaseFirestore.instance.collection('orders').doc(widget.paymentId).delete();
                   }
                   Navigator.of(context).pop(true); // Close dialog and allow pop
                 },
@@ -193,6 +196,8 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
         ),
       );
     }
+    Constarcts.myLoggingF(_selectedPaymentType == 'instapay' ? 'instapay' : _selectedWallet);
+    Constarcts.myLoggingINS(data);
 
     return WillPopScope(
       onWillPop: showExitWarning,
@@ -412,9 +417,12 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  _isSubmitting
-                      ? Center(child: CircularProgressIndicator())
-                      : Row(
+
+                  AbsorbPointer(
+                    absorbing: _isSubmitting,
+                    child: Column(
+                      children: [
+                        Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             _mainPaymentTypeCard('محفظة إلكترونية', 'wallet', Icons.account_balance_wallet, Colors.red[800]),
@@ -422,6 +430,9 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                             _mainPaymentTypeCard('InstaPay', 'instapay', Icons.account_balance, Colors.blue),
                           ],
                         ),
+                      ],
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   if (_selectedPaymentType == 'wallet') ...[
                     Row(
@@ -830,22 +841,20 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                                         }
                                         if (!widget.isSpecialRequests) {
                                           final userPhone = UserData.data?['phone'];
-                                          for (String paymentId in widget.paymentIds) {
-                                            await FirebaseFirestore.instance.collection('orders').doc(paymentId).update({
-                                              'transferImage': imageUrl,
-                                              'useCoins': useCoins,
-                                              'usedCoins': usedCoins,
-                                              'status': 'pending_review',
-                                              'totalAmount': totalAmount,
-                                              'confirmedAt': DateTime.now(),
-                                              'paymentMethod': _selectedPaymentType == 'instapay' ? 'instapay' : _selectedWallet,
-                                              'userPhone': userPhone,
-                                              'costPrice': 0.0,
-                                              'isService': widget.isHasService,
-                                            });
-                                          }
+                                          await FirebaseFirestore.instance.collection('orders').doc(widget.paymentId).update({
+                                            'transferImage': imageUrl,
+                                            'useCoins': useCoins,
+                                            'usedCoins': usedCoins,
+                                            'status': 'pending_review',
+                                            'totalAmount': totalAmount,
+                                            'confirmedAt': DateTime.now(),
+                                            'paymentMethod': _selectedPaymentType == 'instapay' ? 'instapay' : _selectedWallet,
+                                            'userPhone': userPhone,
+                                            'costPrice': 0.0,
+                                            'isService': widget.isHasService,
+                                          });
                                         } else {
-                                          await FirebaseFirestore.instance.collection('special_requests').doc(widget.paymentIds[0]).update({
+                                          await FirebaseFirestore.instance.collection('special_requests').doc(widget.paymentId).update({
                                             'isService': widget.isHasService,
                                             'transferImage': imageUrl,
                                             'status': 'paid',

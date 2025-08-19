@@ -1,30 +1,22 @@
-import 'dart:ui';
 
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/global/constarcts.dart';
 import 'package:gateofgames/global/user_data.dart';
-import 'package:gateofgames/main.dart';
 import 'package:gateofgames/screens/user_screens/cart_list_screen.dart';
 import 'package:gateofgames/screens/games_screens/games_list_screen.dart';
 import 'package:gateofgames/screens/user_screens/confirem_special_Order.dart';
-import 'package:gateofgames/screens/user_screens/daily_gifts_screen.dart';
 import 'package:gateofgames/screens/user_screens/favorites_list_screen.dart';
 import 'package:gateofgames/screens/services_Screens/services_list_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:gateofgames/screens/user_screens/my_ads/user_ads_preview.dart';
+import 'package:gateofgames/widgets/custom_drawer.dart';
 import 'package:gateofgames/widgets/interstitial_ad_widget.dart';
-import 'package:gateofgames/widgets/theme_screen.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 import 'package:gateofgames/screens/user_screens/user_profile_preview_screen.dart';
-import 'package:gateofgames/screens/user_screens/report_chat_screen.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -66,7 +58,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         }
       }
       if (UserData.data!['needTutorial']) {
-        createTutorial().then((_) => showTutorial());
+        Constarcts.createTutorial().then((_) => Constarcts.showTutorial(context));
       } else {
         InterstitialAdWidget.interstitialAd.showAd();
       }
@@ -86,8 +78,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       _currentIndex = index;
     });
     controller?.animateToPage(index, duration: Duration(milliseconds: 300), curve: Curves.easeInOut);
-    if (UserData.data!['needTutorial'] ?? true) {
-      createTutorial().then((_) => showTutorial());
+    if (UserData.data!['needTutorial'] ?? false) {
+      Constarcts.createTutorial().then((_) => Constarcts.showTutorial(context));
     }
   }
 
@@ -102,8 +94,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
@@ -116,7 +108,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               backgroundColor: colorScheme.background,
 
               appBar: PreferredSize(
-                preferredSize: Size.fromHeight(9.h),
+                preferredSize: Size.fromHeight(9.sh),
                 child: MediaQuery(
                   data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
                   child: AppBar(
@@ -212,228 +204,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                   children: children,
                 ),
               ),
-              drawer: MediaQuery(
-                data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
-                child: Drawer(
-                  backgroundColor: colorScheme.background,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: ListView(
-                          //  shrinkWrap: true,
-                          padding: EdgeInsets.zero,
-                          children: [
-                            // --- Profile Header ---
-                            Container(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(colors: [AppColors.primary, Colors.deepPurple.shade700], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                              ),
-                              child: SafeArea(
-                                child: SingleChildScrollView(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.all(18.0),
-                                        child: CircleAvatar(
-                                          radius: 10.w,
-                                          backgroundColor: isDark ? colorScheme.surface : Colors.grey,
-                                          child: (UserData.data?['profile'] != null && (UserData.data?['profile'] as String).isNotEmpty)
-                                              ? ClipOval(
-                                                  child: CachedNetworkImage(
-                                                    imageUrl: UserData.data!['profile'],
-                                                    width: 18.w,
-                                                    height: 18.w,
-                                                    fit: BoxFit.cover,
-                                                    placeholder: (context, url) => Center(child: CircularProgressIndicator()),
-                                                    errorWidget: (context, url, error) => Icon(Icons.person, color: AppColors.primary, size: 8.w),
-                                                  ),
-                                                )
-                                              : Icon(Icons.person, color: AppColors.primary, size: 8.w),
-                                        ),
-                                      ),
-                                      SizedBox(height: 2.h),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                        child: Row(
-                                          children: [
-                                            Text(
-                                              UserData.data?['name'] ?? 'اسم المستخدم',
-                                              style: TextStyle(color: Colors.white, fontSize: 6.2.w, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                            ),
-                                            Text(
-                                              UserData.data?['role'] == 'admin' ? ' ادمن' : ' عميل',
-                                              style: TextStyle(color: Colors.white, fontSize: 6.2.w, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      SizedBox(height: 0.5.h),
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                        child: Text(
-                                          UserData.data?['phone'] ?? '',
-                                          textDirection: TextDirection.ltr,
-                                          style: TextStyle(color: Colors.white, fontSize: 3.5.w, fontFamily: 'JannaR'),
-                                        ),
-                                      ),
-                                      SizedBox(height: 0.5.h),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            // --- Drawer Items Grouped ---
-                            drawerTile(
-                              icon: Icons.edit_outlined,
-                              iconColor: AppColors.primary,
-                              label: 'تعديل الملف الشخصي',
-                              tooltip: 'تعديل الملف الشخصي',
-                              onTap: () {
-                                showEditProfileSheet(context, setState);
-                              },
-                            ),
-                            Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
-                            Builder(
-                              builder: (context) {
-                                if (UserData.data!['needTutorial']) {
-                                  createTutorial().then((_) => showTutorial());
-                                }
-
-                                return SizedBox(
-                                  child: drawerTile(
-                                    key: Constarcts.keyBottomdailyGifts,
-                                    icon: Icons.card_giftcard_outlined,
-                                    iconColor: AppColors.orangeBold,
-                                    label: 'المكافئه اليوميه',
-                                    tooltip: 'المكافئه اليوميه',
-                                    onTap: () {
-                                      Navigator.of(context).pop();
-                                      Navigator.of(context).push(MaterialPageRoute(builder: (_) => DailyGiftsScreen()));
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                            Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
-                            drawerTile(
-                              icon: Icons.campaign,
-                              iconColor: AppColors.secColor.withOpacity(.8),
-                              label: 'إعلاناتي',
-                              tooltip: "إعلاناتي",
-                              onTap: () {
-                                Navigator.of(context).pop();
-                                Navigator.of(context).push(MaterialPageRoute(builder: (_) => UserAdsPreview()));
-                              },
-                            ),
-                            Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
-                            drawerTile(
-                              icon: Icons.nights_stay,
-                              iconColor: colorScheme.onPrimary,
-                              label: 'الوضع الداكن',
-                              tooltip: 'الوضع الداكن',
-                              onTap: () async {
-                                Navigator.of(context).pop();
-                                showModalBottomSheet(
-                                  context: context,
-                                  backgroundColor: Colors.transparent,
-                                  isScrollControlled: true,
-                                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-                                  builder: (context) {
-                                    return Material(
-                                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                                      child: ThemeToggleScreen(),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
-                            Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
-
-                            drawerTile(
-                              icon: Icons.support_agent,
-                              iconColor: AppColors.primary,
-                              label: 'الدعم الفني',
-                              tooltip: 'الدعم الفني',
-                              onTap: () {
-                                Navigator.of(context).pop();
-                                Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReportChatScreen()));
-                              },
-                            ),
-                            Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
-                            drawerTile(
-                              icon: Icons.info_outline,
-                              iconColor: AppColors.primary,
-                              label: 'سياسة الخصوصيه',
-                              tooltip: 'سياسة الخصوصيه',
-                              onTap: () {
-                                Navigator.of(context).pop();
-                                launchUrl(Uri.parse('https://ahmedsphinx.github.io/privacy-policy/privacy-policy.html'), mode: LaunchMode.externalApplication);
-                              },
-                            ),
-                            Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
-                            drawerTile(
-                              icon: Icons.logout_outlined,
-                              iconColor: Colors.red,
-                              label: 'تسجيل الخروج',
-                              tooltip: 'تسجيل الخروج',
-                              onTap: () async {
-                                final confirm = await showDialog<bool>(
-                                  context: context,
-                                  builder: (context) => MediaQuery(
-                                    data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
-                                    child: AlertDialog(
-                                      backgroundColor: colorScheme.background,
-                                      title: Text(
-                                        'هل تريد تسجيل الخروج؟',
-                                        style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, color: colorScheme.onBackground),
-                                      ),
-                                      content: Text(
-                                        'هل أنت متأكد أنك تريد تسجيل الخروج؟',
-                                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onBackground),
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () => Navigator.of(context).pop(false),
-                                          child: Text(
-                                            'إلغاء',
-                                            style: TextStyle(fontFamily: 'JannaR', color: colorScheme.primary),
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed: () => Navigator.of(context).pop(true),
-                                          child: Text(
-                                            'تسجيل الخروج',
-                                            style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                                if (confirm == true) {
-                                  FirebaseAuth.instance
-                                      .signOut()
-                                      .then((_) {
-                                        UserData.updateUser(UserData.data!['phone']!, {'token': ''});
-                                        Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => const MyApp()), (route) => false);
-                                      })
-                                      .catchError((error) {
-                                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('خطأ في تسجيل الخروج: $error')));
-                                      });
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      drawerTile(icon: Icons.info_outline, iconColor: Colors.grey, label: 'نسخه رقم ${UserData.data!['appVersion'] ?? '0.0.0'}', tooltip: 'نسخه التطبيق', onTap: () {}),
-                    ],
-                  ),
-                ),
-              ),
+              drawer: CustomDrawer(),
               bottomNavigationBar: MediaQuery(
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
                 child: Container(
@@ -470,7 +241,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         color: Colors.transparent,
                         backgroundColor: Colors.transparent,
                         buttonBackgroundColor: isDark ? colorScheme.background : Colors.white,
-                        height: 10.h,
+                        height: 10.sh,
                         items: [
                           CurvedNavigationBarItem(
                             child: AnimatedContainer(
@@ -534,268 +305,5 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         },
       ),
     );
-  }
-
-  // --- Reusable Drawer ListTile Widget ---
-  drawerTile({required IconData icon, required Color iconColor, required String label, required VoidCallback onTap, String? tooltip, Key? key}) {
-    return Semantics(
-      label: label,
-      button: true,
-      child: Tooltip(
-        message: tooltip ?? label,
-        child: ListTile(
-          leading: Icon(icon, color: iconColor, size: 6.w),
-          title: Text(
-            label,
-            key: key,
-            style: TextStyle(fontFamily: 'JannaR', fontSize: 3.8.w, color: Theme.of(context).colorScheme.onBackground),
-          ),
-          onTap: onTap,
-        ),
-      ),
-    );
-  }
-
-  final Set tutorialCoachMarkTargetsDone = <Key>{};
-  TutorialCoachMark? tutorialCoachMark;
-
-  Future<void> createTutorial() async {
-    // _scaffoldkey.currentState!.closeDrawer();
-    final targets = _createTargets();
-    Constarcts.myLoggingF('targets: ${targets.length}');
-    if (targets.isNotEmpty) {
-      tutorialCoachMark = TutorialCoachMark(
-        targets: targets,
-        colorShadow: Colors.blue,
-        textSkip: "تخطي",
-        paddingFocus: 10,
-        opacityShadow: 0.5,
-        imageFilter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-        onFinish: () {
-          /*   tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomNavigationGAMES);
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomCoins);
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottominviteCode);
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomdailyGifts); */
-          if (tutorialCoachMarkTargetsDone.length == 4) {
-            UserData.updateUser(UserData.data!['phone'], {'needTutorial': false});
-            UserData.fetchUser(UserData.data!['phone']).then((value) {
-              Constarcts.myLoggingF("UserData updated: ${UserData.data}");
-            });
-          }
-          Constarcts.myLoggingF("onFinish $tutorialCoachMarkTargetsDone");
-        },
-        onClickTarget: (target) {
-          Constarcts.myLoggingF(target.identify + '99999999');
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomNavigationGAMES);
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomCoins);
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottominviteCode);
-          Constarcts.myLoggingF("onClickTarget $tutorialCoachMarkTargetsDone");
-        },
-        onClickTargetWithTapPosition: (target, tapDetails) {
-          //   Constarcts.myLoggingF("target: $target");
-          //Constarcts.myLoggingF("clicked at position local: ${tapDetails.localPosition} - global: ${tapDetails.globalPosition}");
-        },
-        onClickOverlay: (target) {
-          Constarcts.myLoggingINS(target);
-          Constarcts.myLoggingF(target.identify);
-          if (target.identify == "keyBottomNavigationGAMES") {
-            tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomNavigationGAMES);
-          } else if (target.identify == "keyBottomCoins") {
-            tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomCoins);
-          } else if (target.identify == "keyBottominviteCode") {
-            tutorialCoachMarkTargetsDone.add(Constarcts.keyBottominviteCode);
-          } else if (target.identify == "keyBottomdailyGifts") {
-            tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomdailyGifts);
-          } else {
-            Constarcts.myLoggingF("Clicked on another target: ${target.identify}");
-          }
-        },
-        onSkip: () {
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomNavigationGAMES);
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomCoins);
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottominviteCode);
-          tutorialCoachMarkTargetsDone.add(Constarcts.keyBottomdailyGifts);
-
-          Constarcts.myLoggingF("skip $tutorialCoachMarkTargetsDone");
-          return true;
-        },
-      );
-    }
-  }
-
-  List<TargetFocus> _createTargets() {
-    List<TargetFocus> targets = [];
-    if (!tutorialCoachMarkTargetsDone.contains(Constarcts.keyBottomNavigationGAMES)) {
-      targets.add(
-        TargetFocus(
-          identify: "keyBottomNavigationGAMES",
-          keyTarget: Constarcts.keyBottomNavigationGAMES,
-          alignSkip: Alignment.bottomLeft,
-          enableOverlayTab: true,
-          contents: [
-            TargetContent(
-              align: ContentAlign.top,
-              builder: (context, controller) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      "صفحة الألعاب الرئيسية",
-                      style: TextStyle(color: Colors.white, fontSize: 30, fontFamily: 'JannaR'),
-                      textAlign: TextAlign.start,
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      'هنا يمكنك استكشاف جميع الألعاب المتاحة، تصفحها، والبحث عن الألعاب التي تفضلها.',
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontFamily: 'JannaR'),
-                      textAlign: TextAlign.start,
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      );
-    }
-    if (!tutorialCoachMarkTargetsDone.contains(Constarcts.keyBottomCoins)) {
-      targets.add(
-        TargetFocus(
-          identify: "keyBottomCoins",
-          keyTarget: Constarcts.keyBottomCoins,
-          alignSkip: Alignment.bottomLeft,
-          enableOverlayTab: true,
-          contents: [
-            TargetContent(
-              align: ContentAlign.bottom,
-              builder: (context, controller) {
-                return const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'عملاتي',
-                      style: TextStyle(color: Colors.white, fontSize: 30, fontFamily: 'JannaR'),
-                      textAlign: TextAlign.start,
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      'هنا يمكنك استكشاف جميع العملات المتاحة، تصفحها، والبحث عن العملات التي تفضلها.',
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontFamily: 'JannaR'),
-                      textAlign: TextAlign.start,
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      );
-    }
-    if (!tutorialCoachMarkTargetsDone.contains(Constarcts.keyBottominviteCode)) {
-      targets.add(
-        TargetFocus(
-          identify: "keyBottominviteCode",
-          keyTarget: Constarcts.keyBottominviteCode,
-          alignSkip: Alignment.bottomCenter,
-          enableOverlayTab: true,
-          contents: [
-            TargetContent(
-              align: ContentAlign.bottom,
-              builder: (context, controller) {
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 24),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: Colors.black.withOpacity(0.8), borderRadius: BorderRadius.circular(16)),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: const [
-                      Icon(Icons.code, color: Colors.orange, size: 40),
-                      SizedBox(height: 12),
-                      Text(
-                        "كود الدعوة الخاص بك",
-                        style: TextStyle(color: Colors.orange, fontSize: 28, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                        textAlign: TextAlign.center,
-                      ),
-                      SizedBox(height: 10),
-                      Text(
-                        'انسخ كود الدعوة وشاركه مع أصدقائك لتحصل على مكافآت إضافية عند استخدامهم للكود.',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontFamily: 'JannaR'),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      );
-    }
-    if (!tutorialCoachMarkTargetsDone.contains(Constarcts.keyBottomdailyGifts)) {
-      targets.add(
-        TargetFocus(
-          identify: "keyBottomdailyGifts",
-          keyTarget: Constarcts.keyBottomdailyGifts,
-          alignSkip: Alignment.bottomLeft,
-          enableOverlayTab: true,
-          contents: [
-            TargetContent(
-              align: ContentAlign.top,
-              builder: (context, controller) {
-                return Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: Colors.deepPurple.shade700.withOpacity(0.95),
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 8))],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: const [
-                          Icon(Icons.card_giftcard, color: Colors.orange, size: 38),
-                          SizedBox(width: 12),
-                          Text(
-                            "المكافأة اليومية",
-                            style: TextStyle(color: Colors.orange, fontSize: 28, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 18),
-                      const Text(
-                        'احصل على مكافأتك اليومية من هنا! اضغط على هذا الخيار كل يوم لجمع الجوائز والهدايا الخاصة بك.',
-                        style: TextStyle(color: Colors.white, fontSize: 18, fontFamily: 'JannaR'),
-                        textAlign: TextAlign.start,
-                      ),
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                        decoration: BoxDecoration(color: Colors.orange.withOpacity(0.8), borderRadius: BorderRadius.circular(12)),
-                        child: const Text(
-                          'لا تنسَ العودة يومياً!',
-                          style: TextStyle(color: Colors.white, fontSize: 16, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ],
-        ),
-      );
-    }
-    return targets;
-  }
-
-  showTutorial() {
-    if (tutorialCoachMark != null && _createTargets().isNotEmpty) {
-      tutorialCoachMark!.show(context: context);
-    }
   }
 }

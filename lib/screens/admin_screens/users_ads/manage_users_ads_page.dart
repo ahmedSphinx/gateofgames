@@ -282,7 +282,8 @@ class _AdminAdsPageState extends State<AdminAdsPage> with TickerProviderStateMix
             ),
           ],
           bottom: _tabController != null && _packages.isNotEmpty
-              ? TabBar(
+              ? TabBar(                  dividerColor: Colors.transparent,
+
                   controller: _tabController,
                   isScrollable: false,
                   tabs: [

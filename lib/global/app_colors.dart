@@ -7,7 +7,7 @@ class AppColors {
   static Color coins = const Color.fromARGB(255, 255, 230, 0);
   static const Color backgroundRed = Color(0xFFFFE4F2);
   static const Color backgroundGrey = Color(0xFFAAAAAE);
-  static const Color red = Color.fromRGBO(255, 2, 61, 1.0);
+  static const Color red = Colors.red;
   static const Color boldGrey = Color(0xFF7C7C7C);
   static const Color boldBlack = Color(0xFF181818);
   static const Color boldBlackMOre = Color(0xFF393a42);

@@ -79,6 +79,12 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           if (!mounted) return;
 
           if (role == 'admin') {
+            await AdsData.fetchAds();
+            if (AdsData.data.isEmpty) {
+              Constarcts.myLoggingF('No ads available');
+            } else {
+              Constarcts.myLoggingF('Ads fetched successfully');
+            }
             Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const AdminDashboard()), (route) => false);
           } else if (role == 'manager') {
             Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => ManagerDashboard()), (route) => false);

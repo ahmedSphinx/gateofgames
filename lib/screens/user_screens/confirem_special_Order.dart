@@ -262,7 +262,7 @@ class _ConfirmSpecialOrderScreenState extends State<ConfirmSpecialOrderScreen> {
                                             content: Text('تم تأكيد الطلب بنجاح', style: TextStyle(fontFamily: 'JannaR')),
                                           ),
                                         );
-                                        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => OrderConfirmationScreen(paymentIds: [widget.orderId], isHasService: false, isSpecialRequests: true)));
+                                        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => OrderConfirmationScreen(paymentId: widget.orderId, isHasService: false, isSpecialRequests: true)));
                                       }
                                     } catch (e) {
                                       setState(() => isLoading = false);

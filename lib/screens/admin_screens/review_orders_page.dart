@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:gateofgames/global/constarcts.dart';
 import 'package:gateofgames/screens/admin_screens/admin_confirming.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/global/app_colors.dart';
@@ -7,8 +8,10 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ReviewOrdersPage extends StatefulWidget {
-  const ReviewOrdersPage({super.key});
+  final String? userPhone;
+  final Map? user;
 
+  const ReviewOrdersPage({super.key, this.userPhone, this.user});
   @override
   State<ReviewOrdersPage> createState() => _ReviewOrdersPageState();
 }
@@ -16,15 +19,19 @@ class ReviewOrdersPage extends StatefulWidget {
 class _ReviewOrdersPageState extends State<ReviewOrdersPage> {
   @override
   Widget build(BuildContext context) {
+    Constarcts.myLoggingINS(widget.user);
+
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: AppColors.primary,
-          title: const Text('مراجعة الطلبات', style: TextStyle(color: Colors.white)),
+          title: widget.userPhone != null ? Text('مراجعة الطلبات ' + widget.user!['name'], style: TextStyle(color: Colors.white)) : Text('مراجعة الطلبات', style: TextStyle(color: Colors.white)),
         ),
         body: StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance.collection('orders').orderBy('createdAt', descending: true).snapshots(),
+          stream: widget.userPhone != null
+              ? FirebaseFirestore.instance.collection('orders').where('userPhone', isEqualTo: widget.userPhone).orderBy('createdAt', descending: true).snapshots()
+              : FirebaseFirestore.instance.collection('orders').where('status', isNotEqualTo: 'primitive').orderBy('confirmedAt', descending: true).snapshots(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator());
@@ -32,7 +39,12 @@ class _ReviewOrdersPageState extends State<ReviewOrdersPage> {
             if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
               return const Center(child: Text('لا توجد طلبات حالياً'));
             }
+            if (snapshot.hasError) {
+              Constarcts.myLoggingINS(snapshot.hasError);
+              return const Center(child: Text('لا '));
+            }
             final orders = snapshot.data!.docs;
+
             return MediaQuery(
               data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
               child: ListView.builder(
@@ -40,6 +52,7 @@ class _ReviewOrdersPageState extends State<ReviewOrdersPage> {
                 itemBuilder: (context, i) {
                   final order = orders[i].data() as Map<String, dynamic>;
                   final products = order['products'] ?? [];
+
                   return Card(
                     color: order['status'] == 'pending_review'
                         ? Colors.yellow.shade100
@@ -355,7 +368,10 @@ class _ReviewOrdersPageState extends State<ReviewOrdersPage> {
                                     ],
                                   ),
                                 )
-                              : SizedBox.shrink(),
+                              : Text(
+                                  'طريقة الدفع مفقوده',
+                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 17, color: Colors.black, fontStyle: FontStyle.italic),
+                                ),
                           Divider(thickness: 1.2, color: Theme.of(context).colorScheme.surfaceVariant),
                           // تاريخ الإنشاء
                           order['createdAt'] != null

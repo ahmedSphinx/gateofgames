@@ -48,7 +48,6 @@ Future<void> _initPushNotifications() async {
   final InitializationSettings initializationSettings = InitializationSettings(android: initializationSettingsAndroid);
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);
 
-
   FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
     Constarcts.myLoggingF('Received a foreground message: [32m${message.notification?.title}[0m');
     RemoteNotification? notification = message.notification;
@@ -211,7 +210,7 @@ class _MyAppState extends State<MyApp> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               elevation: 6,
             ),
-         
+
             elevatedButtonTheme: ElevatedButtonThemeData(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,

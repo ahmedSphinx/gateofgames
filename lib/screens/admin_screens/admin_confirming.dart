@@ -81,7 +81,7 @@ class _AdminConfirmingState extends State<AdminConfirming> {
       orderData = order;
       orderLoading = false;
       _productsData = productsData;
-      gameOrServiceId = {'id': order['isService'] ? order['serviceId'] : order['gameId'], 'isService': order['isService']};
+      gameOrServiceId = {'id': (order['isService'] ?? false) ? order['serviceId'] : order['gameId'], 'isService': order['isService'] ?? false};
       useCoins = order['useCoins'] ?? false;
       usedCoins = order['usedCoins'] ?? 0;
       _productsLoading = false;
@@ -657,7 +657,7 @@ class _AdminConfirmingState extends State<AdminConfirming> {
                                   elevation: 3,
                                   margin: EdgeInsets.only(bottom: 1.2.h),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(2.2.h)),
-                                  color: Theme.of(context).colorScheme.surface,
+                                  // color: Theme.of(context).colorScheme.surface,
                                   child: Padding(
                                     padding: EdgeInsets.all(2.2.h),
                                     child: Row(

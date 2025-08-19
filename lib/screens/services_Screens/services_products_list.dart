@@ -200,6 +200,8 @@ class _ServiceProductsListState extends State<ServiceProductsList> with SingleTi
             ),
             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(22))),
             bottom: TabBar(
+              dividerColor: Colors.transparent,
+
               isScrollable: false,
               controller: _tabController,
               tabs: [

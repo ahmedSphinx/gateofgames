@@ -411,33 +411,35 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                   SizedBox(height: 1.8.h),
                                   Row(
                                     children: [
-                                      if (product!['isActive'])
-                                        if (!widget.isService || !product!['isActive'])
-                                          Container(
-                                            height: 6.2.h,
-                                            width: 6.2.h,
-                                            margin: EdgeInsets.only(left: 1.2.h),
-                                            child: ElevatedButton(
-                                              style: ElevatedButton.styleFrom(
-                                                backgroundColor: cartList.contains(widget.productId) ? AppColors.offWhite : AppColors.primary,
-                                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(1.8.h)),
-                                                padding: EdgeInsets.zero,
-                                                elevation: 3,
+                                      if (false)
+                                        // ignore: dead_code
+                                        if (product!['isActive'])
+                                          if (!widget.isService || !product!['isActive'])
+                                            Container(
+                                              height: 6.2.h,
+                                              width: 6.2.h,
+                                              margin: EdgeInsets.only(left: 1.2.h),
+                                              child: ElevatedButton(
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: cartList.contains(widget.productId) ? AppColors.offWhite : AppColors.primary,
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(1.8.h)),
+                                                  padding: EdgeInsets.zero,
+                                                  elevation: 3,
+                                                ),
+                                                onPressed: product!['isActive'] == true
+                                                    ? () async {
+                                                        await _addToCart(widget.productId);
+                                                      }
+                                                    : null,
+                                                child: cartList.contains(widget.productId)
+                                                    ? Icon(Icons.remove_shopping_cart_outlined, color: AppColors.primary, size: 3.2.h)
+                                                    : Icon(Icons.add_shopping_cart_outlined, color: Colors.white, size: 3.2.h),
                                               ),
-                                              onPressed: product!['isActive'] == true
-                                                  ? () async {
-                                                      await _addToCart(widget.productId);
-                                                    }
-                                                  : null,
-                                              child: cartList.contains(widget.productId)
-                                                  ? Icon(Icons.remove_shopping_cart_outlined, color: AppColors.primary, size: 3.2.h)
-                                                  : Icon(Icons.add_shopping_cart_outlined, color: Colors.white, size: 3.2.h),
                                             ),
-                                          ),
 
                                       Expanded(
                                         child: SizedBox(
-                                          height: 6.2.h,
+                                          // height: 6.2.h,
                                           child: ElevatedButton(
                                             key: const Key('buyNowButton'),
                                             style: ElevatedButton.styleFrom(
@@ -778,7 +780,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                         {'productId': widget.productId, 'qty': _selectedQty, 'accountInfoList': accountInfoList},
                                       ],
                                       'userPhone': userPhone,
-                                      'status': 'pending_review',
+                                      'status': 'primitive',
                                       'gameId': product['gameId'] ?? '',
                                       'serviceId': product['serviceId'] ?? '',
                                       'createdAt': DateTime.now(),
@@ -789,7 +791,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (context) => OrderConfirmationScreen(paymentIds: [p.id], isHasService: widget.isService, isSpecialRequests: false),
+                                          builder: (context) => OrderConfirmationScreen(paymentId: p.id, isHasService: widget.isService, isSpecialRequests: false),
                                         ),
                                       );
                                     });

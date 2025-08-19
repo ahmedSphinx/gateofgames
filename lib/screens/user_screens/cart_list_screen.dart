@@ -332,7 +332,7 @@ class _CartListScreenState extends State<CartListScreen> {
                                       UserData.data!['cartList'] = [];
                                     });
                                     if (mounted) {
-                                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => OrderConfirmationScreen(paymentIds: [orderRef.id], isHasService: false, isSpecialRequests: false)));
+                                      Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => OrderConfirmationScreen(paymentId: orderRef.id, isHasService: false, isSpecialRequests: false)));
                                     }
                                   },
                                   child: Text(

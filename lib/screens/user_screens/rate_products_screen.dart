@@ -1,14 +1,11 @@
-import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gateofgames/global/app_colors.dart';
-import 'package:gateofgames/global/constarcts.dart';
 import 'package:gateofgames/global/user_data.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:flutter_rating_stars/flutter_rating_stars.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 class RateProductsScreen extends StatefulWidget {
   final List productIds;
@@ -363,7 +360,7 @@ class _RateProductsScreenState extends State<RateProductsScreen> {
     );
   }
 }
-
+/* 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key});
 
@@ -821,3 +818,4 @@ class MyHomePageState extends State<MyHomePage> {
     return targets;
   }
 }
+ */

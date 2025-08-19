@@ -9,6 +9,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:sms_autofill/sms_autofill.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
+import '../../global/app_colors.dart';
 import '../../global/constarcts.dart';
 
 class OtpScreen extends StatefulWidget {
@@ -270,8 +271,10 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
     super.dispose();
   }
 
+  ColorScheme? scheme;
   @override
   Widget build(BuildContext context) {
+    scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
@@ -279,7 +282,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
           builder: (context, orientation, screenType) {
             return Container(
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.deepPurple.shade700, Colors.white], begin: Alignment.topCenter, end: Alignment.bottomCenter),
+                gradient: LinearGradient(colors: [scheme!.secondary.withOpacity(0.9), scheme!.background], begin: Alignment.topCenter, end: Alignment.bottomCenter),
               ),
               child: Center(
                 child: SingleChildScrollView(
@@ -287,11 +290,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       SizedBox(height: 4.h),
-                      CircleAvatar(
-                        radius: 8.w,
-                        backgroundColor: Colors.deepPurple.shade700,
-                        child: Icon(Icons.videogame_asset, color: Colors.white, size: 10.w),
-                      ),
+                      FadeImagee(),
                       SizedBox(height: 3.h),
                       Text(
                         'G.O.G | Gate of Games',
@@ -387,6 +386,65 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+class FadeImagee extends StatefulWidget {
+  const FadeImagee({super.key});
+
+  @override
+  State<FadeImagee> createState() => _FadeImageeState();
+}
+
+class _FadeImageeState extends State<FadeImagee> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _logoScale;
+  late Animation<double> _titleOpacity;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(vsync: this, duration: const Duration(seconds: 2));
+    _logoScale = Tween<double>(begin: 0.8, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
+    _titleOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
+    _controller.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(const AssetImage('assets/logo/logoF.png'), context);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ScaleTransition(
+      scale: _logoScale,
+      child: AnimatedOpacity(
+        opacity: 1.0,
+        duration: const Duration(seconds: 1),
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.rectangle,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.25), blurRadius: 3.h, offset: Offset(0, 1.5.h))],
+            color: Colors.white,
+          ),
+          padding: EdgeInsets.all(1.h),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.asset('assets/logo/logoF.png', width: 25.w, height: 25.w, fit: BoxFit.contain),
+          ),
         ),
       ),
     );

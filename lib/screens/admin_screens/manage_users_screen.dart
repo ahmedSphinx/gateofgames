@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/global/constarcts.dart';
 import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/screens/admin_screens/review_orders_page.dart';
 
 class ManageUsersPage extends StatefulWidget {
-  const ManageUsersPage({super.key});
+  final int usersc;
+
+  const ManageUsersPage({super.key, required this.usersc});
 
   @override
   State<ManageUsersPage> createState() => _ManageUsersPageState();
@@ -18,7 +21,7 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
   bool _isLoading = false;
   bool _hasMore = true;
   DocumentSnapshot? _lastUser;
-  static const int _perPage = 5;
+  static const int _perPage = 10;
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -100,7 +103,7 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
               width: double.infinity,
               height: 30,
               child: Text(
-                'عدد النتائج: ${_filteredUsers.length}',
+                'عدد النتائج البحث: ${_filteredUsers.length} من ${widget.usersc} عدد كلي',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, fontFamily: 'JannaR', color: Colors.white),
               ),
             ),
@@ -307,7 +310,57 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
               child: ListView(
                 shrinkWrap: true,
                 children: [
+                  GestureDetector(
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) => MediaQuery(
+                          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                          child: Dialog(
+                            backgroundColor: Colors.transparent,
+                            child: InteractiveViewer(
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: CachedNetworkImage(
+                                  imageUrl: user['profile'],
+                                  fit: BoxFit.contain,
+                                  placeholder: (context, url) => Container(
+                                    height: 300,
+                                    width: 300,
+                                    color: Colors.grey[200],
+                                    child: const Center(child: CircularProgressIndicator()),
+                                  ),
+                                  errorWidget: (context, url, error) => Container(
+                                    height: 300,
+                                    width: 300,
+                                    color: Colors.grey[200],
+                                    child: const Icon(Icons.error, color: Colors.red),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                    child: CircleAvatar(
+                      radius: 40,
+                      backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+                      child: ClipOval(
+                        child: CachedNetworkImage(
+                          imageUrl: user['profile'],
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.primary),
+                          errorWidget: (context, url, error) => Icon(Icons.person, color: Theme.of(context).colorScheme.onSurface, size: 32),
+                        ),
+                      ),
+                    ),
+                  ),
+
                   // --- Basic Info ---
+                  Divider(color: colorScheme.primary.withOpacity(0.2)),
                   Text(
                     'البيانات الأساسية',
                     style: TextStyle(fontWeight: FontWeight.bold, color: colorScheme.primary, fontFamily: 'JannaR'),
@@ -436,6 +489,12 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                     subtitle: SelectableText(
                       '${user['ordersCount'] ?? 0}',
                       style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    ),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ReviewOrdersPage(userPhone: user.id, user: user.data()),
+                      ),
                     ),
                   ),
                   ListTile(
@@ -616,7 +675,7 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                     ExpansionTile(
                       leading: Icon(Icons.group_add, color: colorScheme.primary),
                       title: Text(
-                        'المستخدمون المدعوون',
+                        'المستخدمون المدعوون${(user['invitedUsers'] as List).isNotEmpty ? (user['invitedUsers']).length.toString() : ''}',
                         style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                       ),
                       children: [
@@ -627,6 +686,7 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                                 leading: Icon(Icons.person, color: colorScheme.primary),
                                 title: Text(
                                   invitedUser.toString(),
+                                  textDirection: TextDirection.ltr,
                                   style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                                 ),
                               ),
@@ -635,16 +695,20 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                       ],
                     ),
                   if (user['claimedDays'] != null && user['claimedDays'] is Map && (user['claimedDays'] as Map).isNotEmpty)
-                    ListTile(
+                    ExpansionTile(
                       leading: Icon(Icons.calendar_view_day, color: colorScheme.primary),
                       title: Text(
                         'أيام المكافآت المستلمة',
                         style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                       ),
-                      subtitle: Text(
-                        (user['claimedDays'] as Map).entries.map((e) => "${e.key}: ${e.value ? '✔' : '✗'}").join(", "),
-                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                      ),
+                      children: [
+                        ...(user['claimedDays'] as Map).entries.map(
+                          (e) => Text(
+                            ("${e.key}: ${e.value ? '✔' : '✗'}"),
+                            style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                          ),
+                        ),
+                      ],
                     ),
                 ],
               ),
