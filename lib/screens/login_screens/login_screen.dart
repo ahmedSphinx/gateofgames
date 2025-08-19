@@ -249,185 +249,343 @@ onPressed: () {
                                     SizedBox(height: 2.h),
                                     // سياسة الخصوصية
 
-                                    // Checkbox للموافقة
-                                    Container(
-                                      decoration: BoxDecoration(
-                                        color: scheme.surface.withOpacity(0.95),
-                                        borderRadius: BorderRadius.circular(2.w),
-                                        border: Border.all(color: scheme.primary.withOpacity(0.12)),
-                                      ),
-                                      child: CheckboxListTile(
-                                        value: _privacyChecked,
-                                        controlAffinity: ListTileControlAffinity.leading,
-                                        contentPadding: EdgeInsets.symmetric(horizontal: 2.w),
-                                        activeColor: scheme.primary,
-                                        checkboxShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(1.5.w)),
-                                        onChanged: (val) {
-                                          setState(() {
-                                            _privacyChecked = val ?? false;
-                                          });
-                                        },
-                                        title: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(
-                                                'قرأت سياسة الخصوصية وأوافق عليها',
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(fontFamily: 'JannaR', fontSize: 3.7.w, color: scheme.onSurface, fontWeight: FontWeight.w500),
-                                              ),
-                                            ),
-                                            TextButton(
-                                              style: TextButton.styleFrom(
-                                                padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
-                                                foregroundColor: scheme.primary,
-                                              ),
-                                              onPressed: () => launchUrl(Uri.parse('https://ahmedsphinx.github.io/privacy-policy/privacy-policy.html'), mode: LaunchMode.externalApplication),
-                                              child: Text(
-                                                'عرض',
-                                                style: TextStyle(fontFamily: 'JannaR', fontSize: 3.7.w, color: scheme.primary, decoration: TextDecoration.underline),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(height: 2.5.h),
-                                    // زر الإرسال
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: ElevatedButton.icon(
-                                        label: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              _isSubmitted ? 'جاري الإرسال...' : 'إرسال الكود',
-                                              style: TextStyle(fontFamily: 'JannaR', fontSize: 4.5.w, color: Colors.white),
-                                            ),
-                                            SizedBox(width: 5),
-                                            /*     _isSubmitted
-                                                ? SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: scheme.onPrimary, strokeWidth: 2))
-                                                : */
-                                            Icon(Icons.send, color: Colors.white, semanticLabel: 'إرسال الكود'),
-                                          ],
-                                        ),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: _privacyChecked ? scheme.primary : scheme.primary.withOpacity(0.5),
-                                          padding: EdgeInsets.symmetric(vertical: 2.5.h),
-                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.w)),
-                                          elevation: 6,
-                                          shadowColor: scheme.primary.withOpacity(0.22),
-                                        ),
-                                        onPressed: _isSubmitted
-                                            ? null
-                                            : () async {
-                                                FocusScope.of(context).unfocus(); // Dismiss keyboard
-                                                if (!_privacyChecked) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يجب عليك قراءة والموافقة على سياسة الخصوصية أولاً'), backgroundColor: Colors.red));
-                                                  return;
-                                                }
-                                                if (phoneNumber.isEmpty || phoneNumber.length < 10) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يرجى إدخال رقم هاتف صحيح'), backgroundColor: Colors.red));
-                                                  return;
-                                                }
-                                                setState(() => _isSubmitted = true);
-                                                await Future.delayed(const Duration(milliseconds: 100)); // For UI feedback
-                                                _verifyPhone();
-                                              },
-                                      ),
-                                    ), // End of SizedBox for button
-                                    SizedBox(height: 2.5.h),
-                                    Text(
-                                      'سوف يصلك كود التحقق عبر رسالة نصية',
-                                      style: TextStyle(fontFamily: 'JannaR', fontSize: 3.5.w, color: scheme.onSurface.withOpacity(0.7)),
-                                    ),
-                                    SizedBox(height: 3.h),
-                                    // كود الدعوة
-                                    GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          _showRefField = !_showRefField;
-                                        });
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(vertical: 1.2.h, horizontal: 3.w),
-                                        decoration: BoxDecoration(
-                                          color: scheme.primary.withOpacity(0.10),
-                                          borderRadius: BorderRadius.circular(2.5.w),
-                                          border: Border.all(color: scheme.primary.withOpacity(0.22)),
-                                          boxShadow: [BoxShadow(color: scheme.primary.withOpacity(0.08), blurRadius: 6, offset: Offset(0, 2))],
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Icon(_showRefField ? Icons.expand_less : Icons.expand_more, color: scheme.primary, size: 24),
-                                            SizedBox(width: 1.5.w),
-                                            Expanded(
-                                              child: Text(
-                                                'هل تمت دعوتك من قبل؟ أدخل كود الدعوة هنا',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(fontFamily: 'JannaR', fontSize: 4.2.w, color: scheme.primary, fontWeight: FontWeight.bold),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    AnimatedCrossFade(
-                                      duration: const Duration(milliseconds: 350),
-                                      crossFadeState: _showRefField ? CrossFadeState.showFirst : CrossFadeState.showSecond,
-                                      firstChild: Column(
-                                        children: [
-                                          SizedBox(height: 2.h),
-                                          TextField(
-                                            controller: inviteCodeController,
-                                            textAlign: TextAlign.center,
-                                            style: TextStyle(color: scheme.onSurface, fontFamily: 'JannaR'),
-                                            decoration: InputDecoration(
-                                              labelText: 'كود الدعوة (اختياري)',
-                                              labelStyle: TextStyle(fontFamily: 'JannaR', fontSize: 4.w, color: scheme.primary),
-                                              border: OutlineInputBorder(borderRadius: BorderRadius.circular(2.5.w)),
-                                              focusedBorder: OutlineInputBorder(
-                                                borderRadius: BorderRadius.circular(2.5.w),
-                                                borderSide: BorderSide(color: scheme.primary, width: 2),
-                                              ),
-                                              prefixIcon: Icon(Icons.card_giftcard, color: scheme.primary),
-                                              filled: true,
-                                              fillColor: scheme.surface.withOpacity(0.95),
-                                              hintText: 'أدخل كود الدعوة إذا توفر لديك',
-                                              hintStyle: TextStyle(fontFamily: 'JannaR', fontSize: 3.5.w, color: scheme.onSurface.withOpacity(0.5)),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      secondChild: const SizedBox.shrink(),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            SizedBox(height: 5.h),
-                            Text(
-                              '© G.O.G | Gate of Games',
-                              style: TextStyle(fontFamily: 'JannaR', fontSize: 3.2.w, color: scheme.onSurface.withOpacity(0.5)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+  readPolicywidget() {
+    return Column(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: scheme!.surface.withOpacity(0.5),
+            borderRadius: BorderRadius.circular(2.w),
+            border: Border.all(color: scheme!.primary.withOpacity(0.12)),
+          ),
+          child: CheckboxListTile(
+            value: _privacyChecked,
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.symmetric(horizontal: 2.w),
+            activeColor: scheme!.primary,
+            checkboxShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(1.5.w)),
+            onChanged: (val) {
+              setState(() {
+                _privacyChecked = val ?? false;
+              });
+            },
+            title: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'قرأت سياسة الخصوصية وأوافق عليها',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontFamily: 'JannaR', fontSize: 3.7.w, color: scheme!.onSurface, fontWeight: FontWeight.w500),
+                  ),
                 ),
-              ),
-              if (_isCheckingCode || _isSubmitted)
-                Container(
-                  color: scheme.surface.withOpacity(0.15),
-                  child: Center(child: CircularProgressIndicator(color: scheme.primary)),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.5.h),
+                    foregroundColor: scheme!.primary,
+                  ),
+                  onPressed: () => launchUrl(Uri.parse('https://ahmedsphinx.github.io/privacy-policy/privacy-policy.html'), mode: LaunchMode.externalApplication),
+                  child: Text(
+                    'عرض',
+                    style: TextStyle(fontFamily: 'JannaR', fontSize: 3.7.w, color: scheme!.primary, decoration: TextDecoration.underline),
+                  ),
                 ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
+        SizedBox(height: 2.5.h),
+      ],
     );
+  }
+
+  refcodewidget() {
+    che(text) async {
+      if (text.isNotEmpty && text.length >= 10) {
+        final isValid = await isCodeValid(text.trim().toUpperCase());
+        if (!isValid) {
+          setState(() => _isCheckingCode = false);
+
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('كود الدعوة غير صحيح')));
+          return;
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('كود الدعوة صحيح'), backgroundColor: Colors.green));
+          setState(() => _isCheckingCode = true);
+        }
+      }
+      setState(() {});
+    }
+
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                'هل تمت دعوتك من قبل؟ أدخل كود الدعوة هنا 👇',
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontFamily: 'JannaR', fontSize: 4.2.w, color: scheme!.primary, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 2.h),
+        TextField(
+          controller: inviteCodeController,
+          textAlign: TextAlign.center,
+          onChanged: che,
+          onSubmitted: che,
+          style: TextStyle(color: scheme!.onSurface, fontFamily: 'JannaR'),
+          decoration: InputDecoration(
+            labelText: 'كود الدعوة (اختياري)',
+            labelStyle: TextStyle(fontFamily: 'JannaR', fontSize: 4.w, color: scheme!.primary),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(2.5.w)),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(2.5.w),
+              borderSide: BorderSide(color: scheme!.primary, width: 2),
+            ),
+            prefixIcon: Icon(Icons.card_giftcard, color: scheme!.primary),
+            filled: true,
+            fillColor: scheme!.surface.withOpacity(0.5),
+            hintText: 'أدخل كود الدعوة إذا توفر لديك',
+            hintStyle: TextStyle(fontFamily: 'JannaR', fontSize: 3.5.w, color: scheme!.onSurface.withOpacity(0.5)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  showRightPage(currentPage) {
+    switch (currentPage) {
+      case 1:
+        return phoneNumberFormWidget();
+      case 2:
+        return readPolicywidget();
+      case 3:
+        return refcodewidget();
+      case 4:
+        return Text(
+          "خطوة التحقق - إرسال الكود إلى رقمك",
+          style: TextStyle(fontFamily: 'JannaR', fontSize: 4.5.w, color: scheme!.primary, fontWeight: FontWeight.bold),
+        );
+
+      default:
+        return SizedBox.shrink();
+    }
+  }
+
+  showRightButton(currentPage) {
+    switch (currentPage) {
+      case 1:
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _isPhoneNumberValid ? scheme!.primary : scheme!.primary.withOpacity(0.5),
+              padding: EdgeInsets.symmetric(vertical: 2.5.h),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.w)),
+              elevation: 6,
+              shadowColor: scheme!.primary.withOpacity(0.22),
+            ),
+            onPressed: !_isPhoneNumberValid
+                ? null
+                : () async {
+                    if (!_isPhoneNumberValid) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يرجى إدخال رقم هاتف صحيح'), backgroundColor: Colors.red));
+                      return;
+                    }
+                    await scrollController.animateTo(100, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+                    if (!mounted) return;
+
+                    setState(() {
+                      _currentPage = 2;
+                    });
+                  },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'التالي',
+                  style: TextStyle(fontFamily: 'JannaR', fontSize: 4.5.w, color: Colors.white),
+                ),
+                SizedBox(width: 5),
+                Icon(Icons.navigate_next, color: Colors.white, semanticLabel: 'التالي'),
+              ],
+            ),
+          ),
+        );
+      case 2:
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _privacyChecked ? scheme!.primary : scheme!.primary.withOpacity(0.5),
+              padding: EdgeInsets.symmetric(vertical: 2.5.h),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.w)),
+              elevation: 6,
+              shadowColor: scheme!.primary.withOpacity(0.22),
+            ),
+            onPressed: !_privacyChecked
+                ? null
+                : () async {
+                    if (!_privacyChecked) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يجب عليك قراءة والموافقة على سياسة الخصوصية أولاً'), backgroundColor: Colors.red));
+                      return;
+                    }
+                    await scrollController.animateTo(200, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+                    if (!mounted) return;
+
+                    setState(() {
+                      _currentPage = 3;
+                    });
+                  },
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'التالي',
+                  style: TextStyle(fontFamily: 'JannaR', fontSize: 4.5.w, color: Colors.white),
+                ),
+                SizedBox(width: 5),
+                Icon(Icons.navigate_next, color: Colors.white, semanticLabel: 'التالي'),
+              ],
+            ),
+          ),
+        );
+      case 3:
+        return SizedBox(
+          width: double.infinity,
+          child: ElevatedButton.icon(
+            label: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'التالي',
+                  style: TextStyle(fontFamily: 'JannaR', fontSize: 4.5.w, color: Colors.white),
+                ),
+                SizedBox(width: 5),
+                Icon(Icons.navigate_next, color: Colors.white, semanticLabel: 'التالي'),
+              ],
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: !_isSkippingCode ? (_isCheckingCode ? scheme!.primary : scheme!.primary.withOpacity(0.5)) : scheme!.primary,
+              padding: EdgeInsets.symmetric(vertical: 2.5.h),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.w)),
+              elevation: 6,
+              shadowColor: scheme!.primary.withOpacity(0.22),
+            ),
+            onPressed: () async {
+              if (_isSkippingCode) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  setState(() {
+                    _currentPage = 4;
+                  });
+                });
+                return;
+              } else {
+                if (!_isCheckingCode) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يجب عليك قراءة والموافقة على سياسة الخصوصية أولاً'), backgroundColor: Colors.red));
+                  return;
+                }
+                await scrollController.animateTo(scrollController.position.maxScrollExtent, duration: const Duration(milliseconds: 300), curve: Curves.easeInOut);
+                if (!mounted) return;
+
+                setState(() {
+                  _currentPage = 4;
+                });
+              }
+            },
+          ),
+        );
+      case 4:
+        return Column(
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                label: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _isSubmitted ? 'جاري الإرسال...' : 'إرسال الكود',
+                      style: TextStyle(fontFamily: 'JannaR', fontSize: 4.5.w, color: Colors.white),
+                    ),
+                    SizedBox(width: 5),
+
+                    Icon(Icons.send, color: Colors.white, semanticLabel: 'إرسال الكود'),
+                  ],
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _privacyChecked ? scheme!.primary : scheme!.primary.withOpacity(0.5),
+                  padding: EdgeInsets.symmetric(vertical: 2.5.h),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.w)),
+                  elevation: 6,
+                  shadowColor: scheme!.primary.withOpacity(0.22),
+                ),
+                onPressed: _isSubmitted
+                    ? null
+                    : () async {
+                        setState(() => _isSubmitted = true);
+                        //  await Future.delayed(const Duration(milliseconds: 100)); // For UI feedback
+                        _verifyPhone();
+                      },
+              ),
+            ),
+            SizedBox(height: 2.5.h),
+            Text(
+              'سوف يصلك كود التحقق عبر رسالة نصية',
+              style: TextStyle(fontFamily: 'JannaR', fontSize: 3.5.w, color: scheme!.onSurface.withOpacity(0.7)),
+            ),
+          ],
+        );
+      default:
+        return SizedBox.shrink();
+    }
+  }
+
+  Widget _stepCircle(int step, String label, bool done) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            //   if (iss == 'middle') _stepLine(),
+            AnimatedContainer(
+              key: ValueKey('stepCircle_$step'),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: done
+                    ? LinearGradient(colors: [Colors.green.shade400, Colors.green.shade700], begin: Alignment.topLeft, end: Alignment.bottomRight)
+                    : LinearGradient(colors: [Colors.grey.shade200, Colors.grey.shade400], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                boxShadow: done ? [BoxShadow(color: Colors.green.withOpacity(0.18), blurRadius: 8, offset: Offset(0, 2))] : [],
+              ),
+              width: 30,
+              height: 30,
+              child: Center(
+                child: done
+                    ? Icon(Icons.check, color: Colors.white, size: 22)
+                    : Text(
+                        '$step',
+                        style: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 18),
+                      ),
+              ),
+            ),
+            // if (iss == 'middle') _stepLine(),
+          ],
+        ),
+        //  const SizedBox(height: 6),
+        Text(
+          label,
+          style: TextStyle(fontSize: 13, fontFamily: 'JannaR', color: done ? Colors.green.shade700 : Colors.grey[700], fontWeight: done ? FontWeight.bold : FontWeight.normal),
+        ),
+      ],
+    );
+  }
+
+  Widget _stepLine() {
+    return Container(height: 2, width: 40, color: Colors.black26, alignment: Alignment.topCenter, margin: EdgeInsets.symmetric(horizontal: 10));
   }
 }
