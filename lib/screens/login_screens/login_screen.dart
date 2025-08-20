@@ -1,4 +1,3 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -697,10 +696,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   ),
           ),
         ),
-        //  const SizedBox(height: 6),
+        const SizedBox(height: 6),
         Text(
           label,
-          style: TextStyle(fontSize: 2.w, fontFamily: 'JannaR', color: done ? Colors.green.shade700 : Colors.grey[700], fontWeight: done ? FontWeight.bold : FontWeight.normal),
+          style: TextStyle(fontSize: 2.w, fontFamily: 'JannaR', color: done ? Colors.green.shade700 : scheme!.onPrimary, fontWeight: done ? FontWeight.bold : FontWeight.normal),
         ),
       ],
     );
@@ -710,7 +709,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
-      children: [Container(height: 2, width: 6.w, color: Colors.black26, alignment: Alignment.topCenter, margin: EdgeInsets.symmetric(horizontal: 10))],
+      children: [Container(height: 2, width: 6.w, color: scheme!.onPrimary, alignment: Alignment.topCenter, margin: EdgeInsets.symmetric(horizontal: 10))],
     );
   }
 }

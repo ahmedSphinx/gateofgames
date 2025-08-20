@@ -14,9 +14,9 @@ class CountdownTimerWidget extends StatefulWidget {
     }
     if (dt != null) {
       if (handm) {
-        return '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}_${dt.year.toString().padLeft(2, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+        return '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')} - ${dt.year.toString().padLeft(2, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
       } else {
-        return '${dt.year.toString().padLeft(2, '0')}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+        return '${dt.year.toString().padLeft(2, '0')}-${dt.month.toString().padLeft(2, '0')} - ${dt.day.toString().padLeft(2, '0')}';
       }
     }
     return timestamp.toString();

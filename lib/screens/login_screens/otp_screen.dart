@@ -275,6 +275,8 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
   @override
   Widget build(BuildContext context) {
     scheme = Theme.of(context).colorScheme;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       body: MediaQuery(
         data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
@@ -294,17 +296,18 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
                       SizedBox(height: 3.h),
                       Text(
                         'G.O.G | Gate of Games',
-                        style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 6.w, color: Colors.deepPurple.shade700),
+                        style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 6.w, color: isDark ? Colors.white : Theme.of(context).colorScheme.secondary),
                       ),
                       SizedBox(height: 2.h),
                       Text(
-                        'أدخل رمز التحقق المرسل إلى رقمك المنتهي بـ ${widget.phone.substring(widget.phone.length - 3)}',
+                        'أدخل رمز التحقق المرسل إلى رقمك المنتهي بـ ${widget.phone.substring(widget.phone.length - 3)}********',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontFamily: 'JannaR', fontSize: 3.8.w, color: Colors.black87),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontFamily: 'JannaR', fontSize: 3.8.w, color: Theme.of(context).colorScheme.onPrimary),
                       ),
                       SizedBox(height: 4.h),
                       Card(
-                        color: Theme.of(context).colorScheme.background,
                         elevation: 6,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.w)),
                         margin: EdgeInsets.symmetric(horizontal: 4.w),

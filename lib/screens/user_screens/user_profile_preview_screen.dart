@@ -1,4 +1,3 @@
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gateofgames/global/constarcts.dart';
 import 'package:gateofgames/global/user_data.dart';
@@ -6,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/screens/user_screens/rate_products_screen.dart';
+import 'package:gateofgames/screens/user_screens/user_orders_preview.dart';
 import 'package:gateofgames/widgets/showdate.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -32,8 +32,8 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
         backgroundColor: colorScheme.background,
         body: ResponsiveSizer(
           builder: (context, orientation, screenType) {
-            Constarcts.myLoggingINS(orientation);
-            Constarcts.myLoggingINS(screenType);
+            //Constarcts.myLoggingINS(orientation);
+           // Constarcts.myLoggingINS(screenType);
             return SingleChildScrollView(
               child: Column(
                 children: [
@@ -48,7 +48,7 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                         elevation: 6,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                         margin: EdgeInsets.zero,
-                        color: colorScheme.surface,
+                        // color: colorScheme.surface,
                         child: Padding(
                           padding: EdgeInsets.symmetric(vertical: 18, horizontal: 18),
                           child: Column(
@@ -226,54 +226,53 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                       ),
                     ),
                   ),
-                  /*   Padding(
-                  padding:   EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                  child: Card(
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    child: Padding(
-                      padding:   EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          _profileStat('الطلبات', userData?['ordersCount']?.toString() ?? '--'),
-                          Container(width: 1, height: 32, color: Colors.grey[300]),
-                          _profileStat('المفضلة', favList.length.toString()),
-                          Container(width: 1, height: 32, color: Colors.grey[300]),
-                          _profileStat('آخر ظهور', userData?['lastSeen'] != null ? _formatDate(userData!['lastSeen']) : '--'),
-                        ],
-                      ),
-                    ),
-                  ),
-                */
+
                   // Requests (Orders) section
-                  Padding(
+                  Container(
+                    // color: Colors.red,
                     padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Divider(thickness: 1.1, color: Color(0xFFE0E0E0)),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            'طلباتك الأخيرة',
-                            style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 20, color: AppColors.primary),
-                          ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'طلباتك الأخيرة',
+                              style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 22, color: AppColors.primary),
+                            ),
+                            TextButton.icon(
+                              onPressed: () {
+                                Navigator.of(context).push(MaterialPageRoute(builder: (_) => UserOrdersPreview()));
+                              },
+                              icon: Icon(Icons.receipt_long, size: 20, color: colorScheme.onPrimary),
+                              label: Text(
+                                "عرض المزيد",
+                                style: TextStyle(fontFamily: 'JannaR', fontSize: 14, color: colorScheme.onPrimary),
+                              ),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.coins,
+                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(
-                    // height: 180,
+                  Container(
+                    //  color: Colors.amber,
                     child: StreamBuilder<QuerySnapshot>(
-                      stream: FirebaseFirestore.instance.collection('orders').where('userPhone', isEqualTo: userData?['phone']).orderBy('createdAt', descending: true).snapshots(),
+                      stream: FirebaseFirestore.instance.collection('orders').where('userPhone', isEqualTo: userData?['phone']).orderBy('createdAt', descending: true).limit(3).snapshots(),
                       builder: (context, snapshot) {
                         if (snapshot.connectionState == ConnectionState.waiting) {
                           return ListView.separated(
                             scrollDirection: Axis.vertical,
                             itemCount: 3,
                             shrinkWrap: true,
-                            physics: ScrollPhysics(),
+                            physics: NeverScrollableScrollPhysics(),
                             separatorBuilder: (context, i) => SizedBox(height: 10),
                             itemBuilder: (context, i) => Card(
                               elevation: 1,
@@ -292,8 +291,8 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                           scrollDirection: Axis.vertical,
                           itemCount: orders.length,
                           shrinkWrap: true,
-                          physics: ScrollPhysics(),
-                          separatorBuilder: (context, i) => SizedBox(height: 10),
+                          physics: NeverScrollableScrollPhysics(),
+                          separatorBuilder: (context, i) => SizedBox(height: 1),
                           itemBuilder: (context, i) {
                             final order = orders[i].data() as Map<String, dynamic>;
                             final products = order['products'] ?? [];
@@ -310,7 +309,7 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                                     ? 'تم تأكيد الدفع'
                                     : order['status'] == 'complete'
                                     ? 'تم تأكيد الشحن'
-                                    : '---';
+                                    : 'خطأ';
                                 Color chipColor = order['status'] == 'pending_review'
                                     ? Colors.orange[200]!
                                     : order['status'] == 'confirmed'
@@ -474,7 +473,7 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                                                         ],
                                                       ),
                                                       SizedBox(height: 8),
-                                                      if (order['isService'] && order['results'] != null)
+                                                      if ((order['isService'] ?? false) && order['results'] != null)
                                                         Container(
                                                           width: double.infinity,
                                                           padding: EdgeInsets.all(12),
@@ -536,18 +535,18 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                                     },
                                     child: MediaQuery(
                                       data: MediaQuery.of(context).copyWith(textScaleFactor: 1),
-                                      child: Card(
-                                        elevation: 2,
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                        child: Container(
-                                          width: 160,
-                                          padding: EdgeInsets.all(12),
-                                          decoration: BoxDecoration(
-                                            color: colorScheme.background,
-                                            borderRadius: BorderRadius.circular(16),
-                                            border: Border.all(color: chipColor.withOpacity(0.6), width: 1.5),
-                                            boxShadow: [BoxShadow(color: chipColor.withOpacity(0.18), blurRadius: 8, offset: Offset(0, 3))],
-                                          ),
+                                      child: Container(
+                                        width: 160,
+                                        //padding: EdgeInsets.all(12),
+                                        /* decoration: BoxDecoration(
+                                          //color: colorScheme.surface,
+                                          borderRadius: BorderRadius.circular(16),
+                                          border: Border.all(color: chipColor.withOpacity(0.6), width: 1.5),
+                                          //  boxShadow: [BoxShadow(color: chipColor.withOpacity(0.18), blurRadius: 8, offset: Offset(0, 3))],
+                                        ), */
+                                        child: Card(
+                                          elevation: 8,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                           child: ListTile(
                                             title: Text(
                                               productName,
@@ -560,7 +559,7 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                                             subtitle: Row(
                                               mainAxisAlignment: MainAxisAlignment.start,
                                               children: [
-                                                Icon(Icons.access_time, size: 16, color: Colors.black45),
+                                                Icon(Icons.access_time, size: 16, color: colorScheme.onPrimary),
                                                 SizedBox(width: 2),
                                                 Expanded(
                                                   child: Text(
@@ -574,7 +573,7 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                                                 ),
                                               ],
                                             ),
-                                            contentPadding: EdgeInsets.zero,
+                                            contentPadding: EdgeInsets.all(12),
                                             leading: ClipRRect(
                                               borderRadius: BorderRadius.circular(12),
                                               child: imageUrl != null
@@ -620,56 +619,6 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                                                             boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.12), blurRadius: 1.2.h, offset: Offset(0, 0.7.h))],
                                                           ),
 
-                                                          /* 
-
-
-
-
-Gathered your logo (G.O.G Gate of Games).
-Downloaded high-quality official images for the games you listed:
-PUBG, FC Sports, COD Mobile, eFootball, Valorant, Free Fire, Genshin Impact, Zooba, Honor of Kings.
-Downloaded official icons for Netflix and Spotify.
-Define the Color Palette & Style
-Selected a gaming-themed palette: dark background (black/purple gradient), neon blue and violet highlights.
-Chose bold, modern Arabic font for headlines (readable and attention-grabbing).
-Set Up the Layout
-Placed the logo at the top center.
-Created a large headline section with the Arabic text:
-"شحن جواهر و اشتراكات مدفوعة في ثواني"
-ensuring correct spelling and spacing.
-Added a subtext for the discount:
-"خصم 20٪ لأول 100 عميل" (with the % symbol close to the number).
-Add Game & Service Images
-Arranged the game covers/icons in a neat grid under the text.
-Placed Netflix and Spotify logos next to the games to show variety in services.
-Ensured all images have the same style (consistent lighting and size).
-Apply Graphic Effects
-Added glow effects around the headline and icons to match the gaming theme.
-Used soft drop shadows for the text and logo for better readability.
-Final Checks
-Verified Arabic spelling and grammar (no typos).
-Exported in high-resolution PNG for posting.
-
-Gathered your logo (G.O.G Gate of Games).
-Downloaded high-quality official images for the games you listed:
-PUBG, FC Sports, COD Mobile, eFootball, Valorant, Free Fire, Genshin Impact, Zooba, Honor of Kings.
-Downloaded official icons for Netflix and Spotify.
-Define the Color Palette & Style
-Selected a gaming-themed palette: dark background (black/purple gradient), neon blue and violet highlights.
-Chose bold, modern Arabic font for headlines (readable and attention-grabbing).
-Set Up the Layout
-Placed the logo at the top center.
-Created a large headline section with the Arabic text:
-"شحن جواهر و اشتراكات مدفوعة في ثواني"
-ensuring correct spelling and spacing.
-Added a subtext for the discount:
-"خصم 20٪ لأول 100 عميل" (with the % symbol close to the number).
-Add Game & Service Images
-Arranged the game covers/icons in a neat grid under the text.
-Placed Netflix and Spotify logos next to the games to show variety in services.
-Ensured all images have the same style (consistent lighting and size)
-
- */
                                                           child: Padding(
                                                             padding: EdgeInsets.symmetric(vertical: 0),
                                                             child: Center(
@@ -749,6 +698,7 @@ Ensured all images have the same style (consistent lighting and size)
                                                               statusText,
                                                               maxLines: 1,
                                                               overflow: TextOverflow.ellipsis,
+                                                              textAlign: TextAlign.center,
                                                               style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 13, color: Colors.white, letterSpacing: 1.2),
                                                             ),
                                                           ),

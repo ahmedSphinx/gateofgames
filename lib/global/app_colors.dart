@@ -15,10 +15,12 @@ class AppColors {
   static const Color backgroundLight = Color(0xFFBABABA);
   static const Color orangeBold = Color(0xFFFF7D53);
   static const Color offWhite = Color(0xFFF2F3F8);
+  static const Color wwhite = Color.fromARGB(255, 255, 255, 255);
   static const Color offWhite1 = Color(0xff2f2f2f99);
   static const Color offBlue = Color(0xFF0087FF);
   static const Color dark = Color(0xFF000000);
   static const Color lightGreen = Color(0xFF00F57B);
+  static const Color green = Colors.green;
   static const Color shadow = Color(0xFFB4DBC7);
 
   static Color backgroundColor(ThemeMode mode) {

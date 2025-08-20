@@ -1,9 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/screens/user_screens/user_profile_preview_screen.dart';
+import 'package:in_app_review/in_app_review.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../global/constarcts.dart';
@@ -181,6 +184,17 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
                   drawerTile(
                     icon: Icons.info_outline,
+                    iconColor: AppColors.green,
+                    label: 'تقييم التطبيق',
+                    tooltip: 'تقييم التطبيق',
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      RateService.requestAfterFirstFrame(iosAppStoreId: '');
+                    },
+                  ),
+                  Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
+                  drawerTile(
+                    icon: Icons.info_outline,
                     iconColor: AppColors.primary,
                     label: 'سياسة الخصوصيه',
                     tooltip: 'سياسة الخصوصيه',
@@ -274,5 +288,56 @@ class _CustomDrawerState extends State<CustomDrawer> {
         ),
       ),
     );
+  }
+}
+
+class RateService {
+  static const _askedKey = 'rate_asked_at';
+
+  static Future<bool> _alreadyAskedWithin(Duration d) async {
+    final prefs = await SharedPreferences.getInstance();
+    final ts = prefs.getInt(_askedKey);
+    if (ts == null) return false;
+    final last = DateTime.fromMillisecondsSinceEpoch(ts);
+    return DateTime.now().difference(last) < d;
+  }
+
+  static Future<void> _markAsked() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_askedKey, DateTime.now().millisecondsSinceEpoch);
+  }
+
+  static Future<void> requestReviewSafely({String? iosAppStoreId}) async {
+    final inAppReview = InAppReview.instance;
+
+    // لا تطلب كثير
+    if (await _alreadyAskedWithin(const Duration(days: 2))) return;
+
+    // في debug افتح المتجر فقط
+    if (kDebugMode) {
+      await inAppReview.openStoreListing(appStoreId: iosAppStoreId);
+      await _markAsked();
+      return;
+    }
+
+    try {
+      final available = await inAppReview.isAvailable();
+      if (available) {
+        await inAppReview.requestReview();
+      } else {
+        await inAppReview.openStoreListing(appStoreId: iosAppStoreId);
+      }
+      await _markAsked();
+    } catch (_) {
+      await inAppReview.openStoreListing(appStoreId: iosAppStoreId);
+      await _markAsked();
+    }
+  }
+
+  // استدعِ بعد أول frame
+  static void requestAfterFirstFrame({String? iosAppStoreId}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      requestReviewSafely(iosAppStoreId: iosAppStoreId);
+    });
   }
 }

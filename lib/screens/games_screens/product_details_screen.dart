@@ -783,6 +783,8 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                                       'status': 'primitive',
                                       'gameId': product['gameId'] ?? '',
                                       'serviceId': product['serviceId'] ?? '',
+                                      'isService': widget.isService,
+
                                       'createdAt': DateTime.now(),
                                     })
                                     .then((p) {
