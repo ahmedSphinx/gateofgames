@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -49,15 +51,16 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   final TextEditingController phoneController = TextEditingController();
   String phoneNumber = '';
   final TextEditingController inviteCodeController = TextEditingController();
-  bool _isSkippingCode = true;
   bool _isCheckingCode = false;
   bool _isSubmitted = false;
   bool _isPhoneNumberValid = false;
 
+  // Use a getter for _isSkippingCode
+
   Future<bool> isCodeValid(String code) async {
     ///setState(() => _isCheckingCode = true);
     final snapshot = await FirebaseFirestore.instance.collection('users').where('inviteCode', isEqualTo: code).limit(1).get();
-    //  setState(() => _isCheckingCode = false);
+    //setState(() => _isCheckingCode = false);
     if (snapshot.docs.isNotEmpty) {
       // Check if the invite code belongs to the same phone number
       if (snapshot.docs[0].id == phoneNumber) {
@@ -114,10 +117,11 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
   var _currentPage = 1;
   ColorScheme? scheme;
+  bool get _isSkippingCode => inviteCodeController.text.isEmpty;
   @override
   Widget build(BuildContext context) {
     scheme = Theme.of(context).colorScheme;
-    _isSkippingCode = inviteCodeController.text.isEmpty;
+
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
       child: Scaffold(
@@ -187,6 +191,15 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 textAlign: TextAlign.center,
                                 style: TextStyle(fontFamily: 'JannaR', fontSize: 3.8.w, color: scheme!.onSurface.withOpacity(0.85)),
                               ),
+                              /*  TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    /* _isSkippingCode =*/
+                                    inviteCodeController.clear();
+                                  });
+                                },
+                                child: Text('_isSkippingCode: $_isSkippingCode'),
+                              ), */
                               SizedBox(height: 2.h),
                               // Glassmorphism Card
                               Card(
@@ -200,12 +213,12 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                   child: Column(
                                     children: [
                                       /* Column(
-                                          children: [
-                                     
-                                            Divider(height: 2, color: scheme!.onSurface.withOpacity(0.30), thickness: 1),
-                                            SizedBox(height: 2.h),
-                                          ],
-                                        ), */
+children: [
+ 
+Divider(height: 2, color: scheme!.onSurface.withOpacity(0.30), thickness: 1),
+SizedBox(height: 2.h),
+],
+), */
                                       Container(
                                         color: Colors.transparent,
                                         height: 15.sw,
@@ -219,12 +232,13 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                             _stepLine(),
                                             _stepCircle(2, 'قراءة سياسة الخصوصية', _privacyChecked),
                                             _stepLine(),
-                                            _stepCircle(3, 'كود دعوه ( اختياري )', _currentPage >= 3 && (!_isSkippingCode ? _isCheckingCode : true)),
+                                            _stepCircle(3, 'كود دعوه ( اختياري )', _currentPage >= 3 && (!_isSkippingCode ? isCodeValidd : true)),
                                             _stepLine(),
                                             _stepCircle(4, 'ارسال الكود', _isSubmitted),
                                           ],
                                         ),
                                       ),
+
                                       if (_currentPage > 1)
                                         Row(
                                           children: [
@@ -291,7 +305,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                   ),
                 ),
               ),
-              if (_isSubmitted)
+              if (_isCheckingCode || _isSubmitted)
                 Container(
                   color: scheme!.surface.withOpacity(0.15),
                   child: Center(child: CircularProgressIndicator(color: scheme!.primary)),
@@ -420,23 +434,28 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     );
   }
 
-  refcodewidget() {
-    che(text) async {
-      if (text.isNotEmpty && text.length >= 10) {
-        final isValid = await isCodeValid(text.trim().toUpperCase());
-        if (!isValid) {
-          setState(() => _isCheckingCode = false);
+  var isCodeValidd = false;
 
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('كود الدعوة غير صحيح')));
-          return;
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('كود الدعوة صحيح'), backgroundColor: Colors.green));
-          setState(() => _isCheckingCode = true);
-        }
+  che(text, contex) async {
+    log('_isSkippingCoasaasasassasde: $_isSkippingCode');
+    if (text.isNotEmpty && text.length >= 10) {
+      isCodeValidd = await isCodeValid(text.trim().toUpperCase());
+      if (!isCodeValidd) {
+        setState(() => _isCheckingCode = true);
+
+        ScaffoldMessenger.of(contex).showSnackBar(SnackBar(content: Text('كود الدعوة غير صحيح')));
+        return;
+      } else {
+        ScaffoldMessenger.of(contex).showSnackBar(SnackBar(content: Text('كود الدعوة صحيح'), backgroundColor: Colors.green));
+        setState(() => _isCheckingCode = false);
       }
-      setState(() {});
     }
+    setState(() {});
+  }
 
+  refcodewidget() {
+    //_isCheckingCode = false;
+    /* ASDASDADD */
     return Column(
       children: [
         Row(
@@ -456,8 +475,8 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
         TextField(
           controller: inviteCodeController,
           textAlign: TextAlign.center,
-          onChanged: che,
-          onSubmitted: che,
+          onChanged: (text) => che(text, context),
+          onSubmitted: (text) => che(text, context),
           style: TextStyle(color: scheme!.onSurface, fontFamily: 'JannaR'),
           decoration: InputDecoration(
             labelText: 'كود الدعوة (اختياري)',
@@ -592,7 +611,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
               ],
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: !_isSkippingCode ? (_isCheckingCode ? scheme!.primary : scheme!.primary.withOpacity(0.5)) : scheme!.primary,
+              backgroundColor: !_isSkippingCode ? (isCodeValidd ? scheme!.primary : scheme!.primary.withOpacity(0.5)) : scheme!.primary,
               padding: EdgeInsets.symmetric(vertical: 2.5.h),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4.w)),
               elevation: 6,
@@ -607,7 +626,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                 });
                 return;
               } else {
-                if (!_isCheckingCode) {
+                if (!_isCheckingCode && !isCodeValidd) {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('يجب عليك قراءة والموافقة على سياسة الخصوصية أولاً'), backgroundColor: Colors.red));
                   return;
                 }
@@ -650,7 +669,7 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                     ? null
                     : () async {
                         setState(() => _isSubmitted = true);
-                        //  await Future.delayed(const Duration(milliseconds: 100)); // For UI feedback
+                        //await Future.delayed(const Duration(milliseconds: 100)); // For UI feedback
                         _verifyPhone();
                       },
               ),

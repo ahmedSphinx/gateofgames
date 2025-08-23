@@ -9,7 +9,6 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
-
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/global/theme_controller.dart';
 import 'package:gateofgames/screens/splash_screen.dart';
@@ -18,13 +17,13 @@ import 'firebase_options.dart';
 
 /* flutter build apk --release  
 flutter build appbundle --release
-flutter run --release --no-sound-null-safety
+flutter run --release --no-sound-null-safety 
   */
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  await MobileAds.instance.initialize();
+  //  await MobileAds.instance.initialize();
 
   MobileAds.instance.updateRequestConfiguration(RequestConfiguration(testDeviceIds: ['36662658E8101D5B96AF0552E385969A']));
   // Initialize Firebase Messaging
@@ -166,7 +165,7 @@ class _MyAppState extends State<MyApp> {
               elevation: 4,
               color: Colors.white,
               margin: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.5.h),
-              shadowColor: Colors.deepPurple.withOpacity(0.08),
+              shadowColor: AppColors.secColor.withOpacity(0.08),
             ),
             textTheme: TextTheme(
               bodyLarge: TextStyle(fontFamily: 'JannaR', color: AppColors.boldBlack, fontSize: 18.sp),

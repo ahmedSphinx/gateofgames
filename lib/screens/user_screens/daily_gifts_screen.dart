@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/widgets/ad_banner.dart';
 import 'package:gateofgames/widgets/interstitial_ad_widget.dart';
 
@@ -40,18 +40,30 @@ class _DailyGiftsScreenState extends State<DailyGiftsScreen> {
   @override
   void initState() {
     super.initState();
-    InterstitialAdWidget.interstitialAd.loadAd(
-      onAdClosed: () {
-        Constarcts.myLoggingF('onAdClosed');
-      },
-      onAdFailed: () {
-        Constarcts.myLoggingF('onAdFailed');
-      },
-    );
     checkStatus();
-    Future.delayed(const Duration(seconds: 5)).then((value) {
-      InterstitialAdWidget.interstitialAd.showAd();
-    });
+    _loadAndShowInterstitialAd();
+  }
+
+  Future<void> _loadAndShowInterstitialAd() async {
+    try {
+      bool isLoaded = await InterstitialAdWidget.interstitialAd.loadAd(
+        onAdClosed: () {
+          Constarcts.myLoggingF('onAdClosed');
+        },
+        onAdFailed: () {
+          Constarcts.myLoggingF('onAdFailed');
+        },
+      );
+
+      if (isLoaded) {
+        Constarcts.myLoggingF('Interstitial ad loaded successfully');
+        InterstitialAdWidget.interstitialAd.showAd();
+      } else {
+        Constarcts.myLoggingF('Interstitial ad failed to load');
+      }
+    } catch (e) {
+      Constarcts.myLoggingF('Error loading ad: $e');
+    }
   }
 
   void startCountdown() {

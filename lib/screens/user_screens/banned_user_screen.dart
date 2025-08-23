@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/main.dart';
 import 'package:gateofgames/screens/login_screens/login_screen.dart';
 

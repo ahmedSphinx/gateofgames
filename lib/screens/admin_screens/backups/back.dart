@@ -238,218 +238,213 @@ class _MyBackupsState extends State<MyBackups> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Firestore Backups', style: TextStyle(fontFamily: 'JannaR')),
-
+          foregroundColor: Colors.white,
           backgroundColor: Colors.green.shade700,
           actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(() {}), tooltip: 'Refresh')],
         ),
+        backgroundColor: Theme.of(context).colorScheme.background,
         body: Stack(
           children: [
             Opacity(
               opacity: _isLoading ? 0.5 : 1.0,
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16.0),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          ElevatedButton.icon(
-                            icon: const Icon(Icons.cloud_upload_outlined, color: Colors.white),
-                            label: const Text(
-                              'Backup',
-                              style: TextStyle(fontFamily: 'JannaR', fontSize: 16, color: Colors.white),
-                            ),
-                            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                            onPressed: _isLoading ? null : _runBackup,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.cloud_upload_outlined, color: Colors.white),
+                          label: const Text(
+                            'Backup',
+                            style: TextStyle(fontFamily: 'JannaR', fontSize: 16, color: Colors.white),
                           ),
-                          if (_isLoading)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 8.0),
-                              child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator()),
-                            ),
-                          ElevatedButton.icon(
-                            icon: const Icon(Icons.cloud_upload_outlined, color: Colors.white),
-                            label: const Text(
-                              'Backup Storage',
-                              style: TextStyle(fontFamily: 'JannaR', fontSize: 16, color: Colors.white),
-                            ),
-                            style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
-                            onPressed: _isLoading ? null : _runBackupStorage,
+                          style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                          onPressed: _isLoading ? null : _runBackup,
+                        ),
+
+                        ElevatedButton.icon(
+                          icon: const Icon(Icons.cloud_upload_outlined, color: Colors.white),
+                          label: const Text(
+                            'Backup Storage',
+                            style: TextStyle(fontFamily: 'JannaR', fontSize: 16, color: Colors.white),
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'النسخ الاحتياطية:',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 18),
-                      ),
-                      const SizedBox(height: 8),
-                      FutureBuilder(
-                        future: previewAllFirestoreBackups(),
-                        builder: (context, asyncSnapshot) {
-                          if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-                            return const Center(child: CircularProgressIndicator());
-                          }
-                          if (asyncSnapshot.hasError) {
-                            return Text('خطأ: ${asyncSnapshot.error}', style: const TextStyle(color: Colors.red));
-                          }
-                          if (!asyncSnapshot.hasData || asyncSnapshot.data == null || (asyncSnapshot.data as List).isEmpty) {
-                            return const Center(
-                              child: Text('لا توجد بيانات نسخ احتياطي متاحة', style: TextStyle(fontFamily: 'JannaR')),
-                            );
-                          }
-                          final backups = asyncSnapshot.data as List<File>;
-                          return ListView.separated(
-                            shrinkWrap: true,
-                            physics: ScrollPhysics(),
-                            itemCount: backups.length,
-                            separatorBuilder: (_, __) => const Divider(),
-                            itemBuilder: (context, i) {
-                              final backup = backups[i];
-                              final displayPath = backup.path.split('/').last;
-                              return Card(
-                                elevation: 2,
-                                child: ListTile(
-                                  leading: const Icon(Icons.save, color: Colors.green),
-                                  title: Text(displayPath, style: const TextStyle(fontFamily: 'JannaR')),
-                                  subtitle: Text('Size: ${(backup.lengthSync() / (1024 * 1024)).toStringAsFixed(2)} MB', style: const TextStyle(fontSize: 12)),
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(Icons.visibility, color: Colors.blue),
-                                        tooltip: 'Preview',
-                                        onPressed: () async {
-                                          try {
-                                            final jsonString = await backup.readAsString();
-                                            final decoded = json.decode(jsonString);
-                                            showDialog(
-                                              context: context,
-                                              builder: (context) => BackupPreviewDialog(backupData: decoded is Map<String, dynamic> ? decoded : Map<String, dynamic>.from(decoded), fileName: displayPath),
-                                            );
-                                          } catch (e) {
-                                            log('Error previewing backup: $e');
-                                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('خطأ في عرض النسخة الاحتياطية')));
-                                          }
-                                        },
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.share, color: Colors.orange),
-                                        tooltip: 'Share',
-                                        onPressed: () async {
-                                          await Share.shareXFiles([XFile(backup.path)], text: 'Firestore Backup');
-                                        },
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete, color: Colors.red),
-                                        tooltip: 'Delete',
-                                        onPressed: () async {
-                                          try {
-                                            await backup.delete();
-                                            setState(() {});
-                                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حذف النسخة الاحتياطية')));
-                                          } catch (e) {
-                                            log('Error deleting backup: $e');
-                                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('خطأ في حذف النسخة الاحتياطية')));
-                                          }
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
+                          style: ElevatedButton.styleFrom(backgroundColor: Colors.green),
+                          onPressed: _isLoading ? null : _runBackupStorage,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'النسخ الاحتياطية:',
+                      style: const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 18),
+                    ),
+                    const SizedBox(height: 8),
+                    FutureBuilder(
+                      future: previewAllFirestoreBackups(),
+                      builder: (context, asyncSnapshot) {
+                        if (asyncSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+                        if (asyncSnapshot.hasError) {
+                          return Text('خطأ: ${asyncSnapshot.error}', style: const TextStyle(color: Colors.red));
+                        }
+                        if (!asyncSnapshot.hasData || asyncSnapshot.data == null || (asyncSnapshot.data as List).isEmpty) {
+                          return const Center(
+                            child: Text('لا توجد بيانات نسخ احتياطي متاحة', style: TextStyle(fontFamily: 'JannaR')),
                           );
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'نسخ تخزين Storage:',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 18),
-                      ),
-                      const SizedBox(height: 8),
-                      FutureBuilder(
-                        future: previewAllStorageBackups(),
-                        builder: (context, asyncSnapshot) {
-                          if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-                            return const Center(child: CircularProgressIndicator());
-                          }
-                          if (asyncSnapshot.hasError) {
-                            return Text('خطأ: ${asyncSnapshot.error}', style: const TextStyle(color: Colors.red));
-                          }
-                          if (!asyncSnapshot.hasData || asyncSnapshot.data == null || (asyncSnapshot.data as List).isEmpty) {
-                            return const Center(
-                              child: Text('لا توجد نسخ تخزين متاحة', style: TextStyle(fontFamily: 'JannaR')),
-                            );
-                          }
-                          final backups = asyncSnapshot.data as List<File>;
-                          return ListView.separated(
-                            shrinkWrap: true,
-                            physics: ScrollPhysics(),
-                            itemCount: backups.length,
-                            separatorBuilder: (_, __) => const Divider(),
-                            itemBuilder: (context, i) {
-                              final backup = backups[i];
-                              final displayPath = backup.path.split('/').last;
-                              return Card(
-                                elevation: 2,
-                                child: ListTile(
-                                  leading: const Icon(Icons.cloud_download, color: Colors.blue),
-                                  title: Text(displayPath, style: const TextStyle(fontFamily: 'JannaR')),
-                                  subtitle: Text('Size: ${(backup.lengthSync() / (1024 * 1024)).toStringAsFixed(2)} MB', style: const TextStyle(fontSize: 12)),
-                                  trailing: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(Icons.visibility, color: Colors.blue),
-                                        tooltip: 'Preview',
-                                        onPressed: () async {
-                                          try {
-                                            final jsonString = await backup.readAsString();
-                                            final decoded = json.decode(jsonString);
-                                            showDialog(
-                                              context: context,
-                                              builder: (context) => BackupPreviewStorageDialog(backupData: decoded is Map<String, dynamic> ? decoded : Map<String, dynamic>.from(decoded), fileName: displayPath),
-                                            );
-                                          } catch (e) {
-                                            log('Error previewing storage backup: $e');
-                                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('خطأ في عرض نسخة التخزين')));
-                                          }
-                                        },
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.share, color: Colors.orange),
-                                        tooltip: 'Share',
-                                        onPressed: () async {
-                                          await Share.shareXFiles([XFile(backup.path)], text: 'Firebase Storage Backup');
-                                        },
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete, color: Colors.red),
-                                        tooltip: 'Delete',
-                                        onPressed: () async {
-                                          try {
-                                            await backup.delete();
-                                            setState(() {});
-                                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حذف نسخة التخزين')));
-                                          } catch (e) {
-                                            log('Error deleting storage backup: $e');
-                                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('خطأ في حذف نسخة التخزين')));
-                                          }
-                                        },
-                                      ),
-                                    ],
-                                  ),
+                        }
+                        final backups = asyncSnapshot.data as List<File>;
+                        return ListView.separated(
+                          shrinkWrap: true,
+                          physics: ScrollPhysics(),
+                          itemCount: backups.length,
+                          separatorBuilder: (_, __) => const Divider(),
+                          itemBuilder: (context, i) {
+                            final backup = backups[i];
+                            final displayPath = backup.path.split('/').last;
+                            return Card(
+                              elevation: 2,
+                              child: ListTile(
+                                leading: const Icon(Icons.save, color: Colors.green),
+                                title: Text(displayPath, style: const TextStyle(fontFamily: 'JannaR')),
+                                subtitle: Text('Size: ${(backup.lengthSync() / (1024 * 1024)).toStringAsFixed(2)} MB', style: const TextStyle(fontSize: 12)),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.visibility, color: Colors.blue),
+                                      tooltip: 'Preview',
+                                      onPressed: () async {
+                                        try {
+                                          final jsonString = await backup.readAsString();
+                                          final decoded = json.decode(jsonString);
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => BackupPreviewDialog(backupData: decoded is Map<String, dynamic> ? decoded : Map<String, dynamic>.from(decoded), fileName: displayPath),
+                                          );
+                                        } catch (e) {
+                                          log('Error previewing backup: $e');
+                                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('خطأ في عرض النسخة الاحتياطية')));
+                                        }
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.share, color: Colors.orange),
+                                      tooltip: 'Share',
+                                      onPressed: () async {
+                                        await Share.shareXFiles([XFile(backup.path)], text: 'Firestore Backup');
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.delete, color: Colors.red),
+                                      tooltip: 'Delete',
+                                      onPressed: () async {
+                                        try {
+                                          await backup.delete();
+                                          setState(() {});
+                                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حذف النسخة الاحتياطية')));
+                                        } catch (e) {
+                                          log('Error deleting backup: $e');
+                                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('خطأ في حذف النسخة الاحتياطية')));
+                                        }
+                                      },
+                                    ),
+                                  ],
                                 ),
-                              );
-                            },
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'نسخ تخزين Storage:',
+                      style: TextStyle(fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 18),
+                    ),
+                    const SizedBox(height: 8),
+                    FutureBuilder(
+                      future: previewAllStorageBackups(),
+                      builder: (context, asyncSnapshot) {
+                        if (asyncSnapshot.connectionState == ConnectionState.waiting) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+                        if (asyncSnapshot.hasError) {
+                          return Text('خطأ: ${asyncSnapshot.error}', style: const TextStyle(color: Colors.red));
+                        }
+                        if (!asyncSnapshot.hasData || asyncSnapshot.data == null || (asyncSnapshot.data as List).isEmpty) {
+                          return const Center(
+                            child: Text('لا توجد نسخ تخزين متاحة', style: TextStyle(fontFamily: 'JannaR')),
                           );
-                        },
-                      ),
-                    ],
-                  ),
+                        }
+                        final backups = asyncSnapshot.data as List<File>;
+                        return ListView.separated(
+                          shrinkWrap: true,
+                          physics: ScrollPhysics(),
+                          itemCount: backups.length,
+                          separatorBuilder: (_, __) => const Divider(),
+                          itemBuilder: (context, i) {
+                            final backup = backups[i];
+                            final displayPath = backup.path.split('/').last;
+                            return Card(
+                              elevation: 2,
+                              child: ListTile(
+                                leading: const Icon(Icons.cloud_download, color: Colors.blue),
+                                title: Text(displayPath, style: const TextStyle(fontFamily: 'JannaR')),
+                                subtitle: Text('Size: ${(backup.lengthSync() / (1024 * 1024)).toStringAsFixed(2)} MB', style: const TextStyle(fontSize: 12)),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.visibility, color: Colors.blue),
+                                      tooltip: 'Preview',
+                                      onPressed: () async {
+                                        try {
+                                          final jsonString = await backup.readAsString();
+                                          final decoded = json.decode(jsonString);
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => BackupPreviewStorageDialog(backupData: decoded is Map<String, dynamic> ? decoded : Map<String, dynamic>.from(decoded), fileName: displayPath),
+                                          );
+                                        } catch (e) {
+                                          log('Error previewing storage backup: $e');
+                                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('خطأ في عرض نسخة التخزين')));
+                                        }
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.share, color: Colors.orange),
+                                      tooltip: 'Share',
+                                      onPressed: () async {
+                                        await Share.shareXFiles([XFile(backup.path)], text: 'Firebase Storage Backup');
+                                      },
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(Icons.delete, color: Colors.red),
+                                      tooltip: 'Delete',
+                                      onPressed: () async {
+                                        try {
+                                          await backup.delete();
+                                          setState(() {});
+                                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حذف نسخة التخزين')));
+                                        } catch (e) {
+                                          log('Error deleting storage backup: $e');
+                                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('خطأ في حذف نسخة التخزين')));
+                                        }
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ),
             ),

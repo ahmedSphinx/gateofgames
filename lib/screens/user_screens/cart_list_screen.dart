@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gateofgames/global/app_colors.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gateofgames/screens/games_screens/payment_confirmation.dart';
@@ -29,7 +29,7 @@ class _CartListScreenState extends State<CartListScreen> {
                 backgroundColor: Colors.transparent,
                 flexibleSpace: Container(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [AppColors.primary, Colors.deepPurple.shade700], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    gradient: LinearGradient(colors: [AppColors.primary, AppColors.secColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
                     borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
                   ),
                 ),

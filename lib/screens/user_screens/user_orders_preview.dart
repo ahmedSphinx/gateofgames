@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gateofgames/global/app_colors.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/screens/user_screens/rate_products_screen.dart';
 import 'package:gateofgames/widgets/showdate.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -26,7 +26,7 @@ class _UserOrdersPreviewState extends State<UserOrdersPreview> {
           automaticallyImplyLeading: true,
           flexibleSpace: Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [AppColors.primary, Colors.deepPurple.shade700], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: LinearGradient(colors: [AppColors.primary, AppColors.secColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
             ),
           ),
           backgroundColor: Colors.transparent,

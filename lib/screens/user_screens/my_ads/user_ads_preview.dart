@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/global/constarcts.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/screens/user_screens/my_ads/ads_packages_perview_screen.dart';
 import 'package:gateofgames/widgets/showdate.dart';
 import 'package:intl/intl.dart';

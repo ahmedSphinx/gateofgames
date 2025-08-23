@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/global/app_colors.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/main.dart';
 import 'package:gateofgames/screens/admin_screens/admin_special_requests_screen.dart';
 import 'package:gateofgames/screens/admin_screens/manage_games_screen.dart';

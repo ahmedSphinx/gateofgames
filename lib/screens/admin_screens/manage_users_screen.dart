@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/global/constarcts.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/screens/admin_screens/review_orders_page.dart';
 
 class ManageUsersPage extends StatefulWidget {
@@ -21,7 +21,7 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
   bool _isLoading = false;
   bool _hasMore = true;
   DocumentSnapshot? _lastUser;
-  static const int _perPage = 10;
+  static const int _perPage = 100;
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -285,7 +285,7 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
     );
   }
 
-  void showUserDataDialog(user) {
+  void showUserDataDialog(DocumentSnapshot user) {
     Constarcts.myLoggingF(user);
     showDialog(
       context: context,
@@ -344,13 +344,13 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                       );
                     },
                     child: CircleAvatar(
-                      radius: 40,
+                      radius: 60,
                       backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.5),
                       child: ClipOval(
                         child: CachedNetworkImage(
                           imageUrl: user['profile'],
-                          width: 80,
-                          height: 80,
+                          width: 100,
+                          height: 100,
                           fit: BoxFit.cover,
                           placeholder: (context, url) => CircularProgressIndicator(strokeWidth: 2, color: Theme.of(context).colorScheme.primary),
                           errorWidget: (context, url, error) => Icon(Icons.person, color: Theme.of(context).colorScheme.onSurface, size: 32),
@@ -372,7 +372,7 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                       'الاسم',
                       style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                     ),
-                    subtitle: Text(
+                    subtitle: SelectableText(
                       user['name'] ?? '-',
                       style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                     ),
@@ -383,19 +383,19 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                       'رقم الهاتف',
                       style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                     ),
-                    subtitle: Text(
+                    subtitle: SelectableText(
                       user['phone'] ?? '-',
                       style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                     ),
                   ),
-                  if (user['birthday'] != null)
+                  if ((user.data() as Map<String, dynamic>?)?.containsKey('birthday') == true && user['birthday'] != null)
                     ListTile(
                       leading: Icon(Icons.cake, color: colorScheme.primary),
                       title: Text(
                         'تاريخ الميلاد',
                         style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                       ),
-                      subtitle: Text(
+                      subtitle: SelectableText(
                         (user['birthday'] as Timestamp).toDate().toString().split(' ')[0],
                         style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                       ),
@@ -480,20 +480,32 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                       style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                     ),
                   ),
-                  ListTile(
-                    leading: Icon(Icons.shopping_cart, color: colorScheme.primary),
-                    title: Text(
-                      'عدد الطلبات',
-                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                    ),
-                    subtitle: SelectableText(
-                      '${user['ordersCount'] ?? 0}',
-                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                    ),
-                    onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => ReviewOrdersPage(userPhone: user.id, user: user.data()),
+                  Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 8.0),
+                      leading: Icon(Icons.shopping_cart, color: colorScheme.primary),
+                      title: Text(
+                        'عدد الطلبات',
+                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                      ),
+                      subtitle: SelectableText(
+                        '${user['ordersCount'] ?? 0}',
+                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                      ),
+                      trailing: IconButton(
+                        icon: Icon(Icons.arrow_forward_ios_outlined, color: colorScheme.primary),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ReviewOrdersPage(userPhone: user.id, user: user.data() as Map<String, dynamic>?),
+                          ),
+                        ),
+                      ),
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ReviewOrdersPage(userPhone: user.id, user: user.data() as Map<String, dynamic>?),
+                        ),
                       ),
                     ),
                   ),
@@ -580,135 +592,149 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                   Divider(color: colorScheme.primary.withOpacity(0.2)),
                   // --- Lists ---
                   if (user['favList'] != null && user['favList'] is List && (user['favList'] as List).isNotEmpty)
-                    ExpansionTile(
-                      leading: Icon(Icons.favorite, color: Colors.pink),
-                      title: Text(
-                        'المفضلات ${user['favList']?.length ?? 0}',
-                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                      ),
-                      children: <Widget>[
-                        FutureBuilder(
-                          future: FirebaseFirestore.instance.collection('products').where(FieldPath.documentId, whereIn: user['favList']).get(),
-                          builder: (context, asyncSnapshot) {
-                            if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-                              return CircularProgressIndicator();
-                            } else if (asyncSnapshot.hasError) {
-                              return Text('Error: ${asyncSnapshot.error}', style: TextStyle(color: colorScheme.error));
-                            } else {
-                              if (asyncSnapshot.connectionState == ConnectionState.waiting && asyncSnapshot.data == null) {
-                                return Text(
-                                  'لا توجد منتجات مفضلة',
-                                  style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    Card(
+                      child: ExpansionTile(
+                        childrenPadding: const EdgeInsets.all(8.0),
+                        leading: Icon(Icons.favorite_border_outlined, color: Colors.pink),
+                        title: Text(
+                          'المفضلات ${user['favList']?.length ?? 0}',
+                          style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                        ),
+                        children: <Widget>[
+                          FutureBuilder(
+                            future: FirebaseFirestore.instance.collection('products').where(FieldPath.documentId, whereIn: user['favList']).get(),
+                            builder: (context, asyncSnapshot) {
+                              if (asyncSnapshot.connectionState == ConnectionState.waiting) {
+                                return CircularProgressIndicator();
+                              } else if (asyncSnapshot.hasError) {
+                                return Text('Error: ${asyncSnapshot.error}', style: TextStyle(color: colorScheme.error));
+                              } else {
+                                if (asyncSnapshot.connectionState == ConnectionState.waiting && asyncSnapshot.data == null) {
+                                  return Text(
+                                    'لا توجد منتجات مفضلة',
+                                    style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                  );
+                                }
+                                final products = asyncSnapshot.data?.docs ?? [];
+                                return Column(
+                                  children: [
+                                    ...products.map(
+                                      (doc) => ListTile(
+                                        trailing: Icon(Icons.favorite, color: Colors.pink),
+
+                                        leading: CachedNetworkImage(imageUrl: (doc['imageUrl'] ?? ''), width: 40, height: 40, fit: BoxFit.cover),
+                                        title: SelectableText(
+                                          doc['name'],
+                                          style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 );
                               }
-                              final products = asyncSnapshot.data?.docs ?? [];
-                              return Column(
-                                children: [
-                                  ...products.map(
-                                    (doc) => ListTile(
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  if (user['cartList'] != null && user['cartList'] is List && (user['cartList'] as List).isNotEmpty)
+                    Card(
+                      child: ExpansionTile(
+                        childrenPadding: const EdgeInsets.all(8.0),
+                        leading: Icon(Icons.shopping_cart, color: Colors.blue),
+                        title: Text(
+                          'عربة الشراء ${user['cartList']?.length ?? 0}',
+                          style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                        ),
+                        children: <Widget>[
+                          FutureBuilder(
+                            future: (user['cartList'] != null && (user['cartList'] as List).isNotEmpty)
+                                ? FirebaseFirestore.instance.collection('products').where(FieldPath.documentId, whereIn: (user['cartList'] as List).map((item) => item['productId']).toList()).get()
+                                : Future.value(null),
+                            builder: (context, asyncSnapshot) {
+                              if (asyncSnapshot.connectionState == ConnectionState.waiting) {
+                                return CircularProgressIndicator();
+                              } else if (asyncSnapshot.hasError) {
+                                Constarcts.myLoggingINS({'error': asyncSnapshot.error});
+                                return Text('Error: ${asyncSnapshot.error}', style: TextStyle(color: colorScheme.error));
+                              } else {
+                                if (asyncSnapshot.data == null || (asyncSnapshot.data?.docs ?? []).isEmpty) {
+                                  return Text(
+                                    'لا توجد منتجات في عربة الشراء',
+                                    style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                  );
+                                }
+                                final products = asyncSnapshot.data!.docs;
+                                final cartList = user['cartList'] as List;
+                                return Column(
+                                  children: products.map<Widget>((doc) {
+                                    final cartItem = cartList.firstWhere((item) => item['productId'] == doc.id, orElse: () => null);
+                                    final qty = cartItem != null ? cartItem['qty'] ?? 1 : 1;
+                                    return ListTile(
                                       leading: CachedNetworkImage(imageUrl: (doc['imageUrl'] ?? ''), width: 40, height: 40, fit: BoxFit.cover),
                                       title: SelectableText(
                                         doc['name'],
                                         style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                                       ),
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-
-                  if (user['cartList'] != null && user['cartList'] is List && (user['cartList'] as List).isNotEmpty)
-                    ExpansionTile(
-                      leading: Icon(Icons.shopping_cart, color: Colors.blue),
-                      title: Text(
-                        'عربة الشراء ${user['cartList']?.length ?? 0}',
-                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                      ),
-                      children: <Widget>[
-                        FutureBuilder(
-                          future: (user['cartList'] != null && (user['cartList'] as List).isNotEmpty)
-                              ? FirebaseFirestore.instance.collection('products').where(FieldPath.documentId, whereIn: (user['cartList'] as List).map((item) => item['productId']).toList()).get()
-                              : Future.value(null),
-                          builder: (context, asyncSnapshot) {
-                            if (asyncSnapshot.connectionState == ConnectionState.waiting) {
-                              return CircularProgressIndicator();
-                            } else if (asyncSnapshot.hasError) {
-                              Constarcts.myLoggingINS({'error': asyncSnapshot.error});
-                              return Text('Error: ${asyncSnapshot.error}', style: TextStyle(color: colorScheme.error));
-                            } else {
-                              if (asyncSnapshot.data == null || (asyncSnapshot.data?.docs ?? []).isEmpty) {
-                                return Text(
-                                  'لا توجد منتجات في عربة الشراء',
-                                  style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                      subtitle: Text(
+                                        'الكمية: $qty',
+                                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                      ),
+                                    );
+                                  }).toList(),
                                 );
                               }
-                              final products = asyncSnapshot.data!.docs;
-                              final cartList = user['cartList'] as List;
-                              return Column(
-                                children: products.map<Widget>((doc) {
-                                  final cartItem = cartList.firstWhere((item) => item['productId'] == doc.id, orElse: () => null);
-                                  final qty = cartItem != null ? cartItem['qty'] ?? 1 : 1;
-                                  return ListTile(
-                                    leading: CachedNetworkImage(imageUrl: (doc['imageUrl'] ?? ''), width: 40, height: 40, fit: BoxFit.cover),
-                                    title: SelectableText(
-                                      doc['name'],
-                                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                                    ),
-                                    subtitle: Text(
-                                      'الكمية: $qty',
-                                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                                    ),
-                                  );
-                                }).toList(),
-                              );
-                            }
-                          },
-                        ),
-                      ],
+                            },
+                          ),
+                        ],
+                      ),
                     ),
 
                   if (user['invitedUsers'] != null && user['invitedUsers'] is List && (user['invitedUsers'] as List).isNotEmpty)
-                    ExpansionTile(
-                      leading: Icon(Icons.group_add, color: colorScheme.primary),
-                      title: Text(
-                        'المستخدمون المدعوون${(user['invitedUsers'] as List).isNotEmpty ? (user['invitedUsers']).length.toString() : ''}',
-                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                      ),
-                      children: [
-                        ...((user['invitedUsers'] as List)
-                            .map<Widget>(
-                              (invitedUser) => ListTile(
-                                dense: true,
-                                leading: Icon(Icons.person, color: colorScheme.primary),
-                                title: Text(
-                                  invitedUser.toString(),
-                                  textDirection: TextDirection.ltr,
-                                  style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                    Card(
+                      child: ExpansionTile(
+                        childrenPadding: const EdgeInsets.all(8.0),
+                        leading: Icon(Icons.group_add, color: colorScheme.primary),
+                        title: Text(
+                          'المستخدمون المدعوون${(user['invitedUsers'] as List).isNotEmpty ? (user['invitedUsers']).length.toString() : ''}',
+                          style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                        ),
+                        children: [
+                          ...((user['invitedUsers'] as List)
+                              .map<Widget>(
+                                (invitedUser) => ListTile(
+                                  dense: true,
+                                  leading: Icon(Icons.person, color: colorScheme.primary),
+                                  title: SelectableText(
+                                    invitedUser.toString(),
+                                    textDirection: TextDirection.ltr,
+                                    style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                  ),
                                 ),
-                              ),
-                            )
-                            .toList()),
-                      ],
+                              )
+                              .toList()),
+                        ],
+                      ),
                     ),
                   if (user['claimedDays'] != null && user['claimedDays'] is Map && (user['claimedDays'] as Map).isNotEmpty)
-                    ExpansionTile(
-                      leading: Icon(Icons.calendar_view_day, color: colorScheme.primary),
-                      title: Text(
-                        'أيام المكافآت المستلمة',
-                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                      ),
-                      children: [
-                        ...(user['claimedDays'] as Map).entries.map(
-                          (e) => Text(
-                            ("${e.key}: ${e.value ? '✔' : '✗'}"),
-                            style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
-                          ),
+                    Card(
+                      child: ExpansionTile(
+                        childrenPadding: const EdgeInsets.all(8.0),
+                        leading: Icon(Icons.calendar_view_day, color: colorScheme.primary),
+                        title: Text(
+                          'أيام المكافآت المستلمة',
+                          style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                         ),
-                      ],
+                        children: [
+                          ...(user['claimedDays'] as Map).entries.map(
+                            (e) => Text(
+                              ("${e.key}: ${e.value ? '✔' : '✗'}"),
+                              style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),

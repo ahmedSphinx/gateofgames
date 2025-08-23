@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -45,79 +47,314 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
           ),
         ),
         backgroundColor: Theme.of(context).colorScheme.background,
-        body: StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance.collection('games').snapshots(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-              return const Center(
-                child: Text('لا توجد ألعاب', style: TextStyle(fontFamily: 'JannaR')),
-              );
-            }
-            final games = snapshot.data!.docs;
-            return ListView.builder(
-              itemCount: games.length,
-              itemBuilder: (context, index) {
-                final game = games[index];
-                return Card(
-                  child: ListTile(
-                    leading: (game['imageUrl'] != null && game['imageUrl'].toString().isNotEmpty)
-                        ? ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: CachedNetworkImage(
-                              imageUrl: game['imageUrl'],
-                              width: 48,
-                              height: 48,
-                              fit: BoxFit.cover,
-                              placeholder: (context, url) => Container(
-                                width: 48,
-                                height: 48,
-                                color: Colors.grey[200],
-                                child: const Center(child: CircularProgressIndicator()),
-                              ),
-                              errorWidget: (context, url, error) => Container(
-                                width: 48,
-                                height: 48,
-                                color: Colors.grey[200],
-                                child: const Icon(Icons.broken_image, color: Colors.grey, size: 24),
-                              ),
-                            ),
-                          )
-                        : Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(color: Colors.grey[200], borderRadius: BorderRadius.circular(8)),
-                            child: const Icon(Icons.videogame_asset, size: 28, color: Colors.grey),
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance.collection('games').snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return const Center(
+                      child: Text('لا توجد ألعاب', style: TextStyle(fontFamily: 'JannaR')),
+                    );
+                  }
+                  final games = snapshot.data!.docs;
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: games.length,
+                    itemBuilder: (context, index) {
+                      final game = games[index];
+                      return Card(
+                        child: ListTile(
+                          leading: imagewidget(game.data() as Map<String, dynamic>),
+                          title: Text(game['name'] ?? '', style: const TextStyle(fontFamily: 'JannaR')),
+                          subtitle: Text(
+                            'عدد المنتجات: ${game['productsCount']}',
+                            style: const TextStyle(fontFamily: 'JannaR', fontSize: 12, color: Colors.grey),
                           ),
-                    title: Text(game['name'] ?? '', style: const TextStyle(fontFamily: 'JannaR')),
-                    subtitle: Text(
-                      'عدد المنتجات: ${game['productsCount']}',
-                      style: const TextStyle(fontFamily: 'JannaR', fontSize: 12, color: Colors.grey),
-                    ),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.edit, color: AppColors.primary),
-                          onPressed: () {
+                          onTap: () {
                             var gamedata = game.data() as Map<String, dynamic>;
                             gamedata['id'] = game.id;
                             Navigator.push(context, MaterialPageRoute(builder: (context) => GamesProductEdittPage(productsGame: gamedata)));
                           },
-                          tooltip: 'تعديل',
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.edit, color: AppColors.primary),
+                                onPressed: () {
+                                  var gamedata = game.data() as Map<String, dynamic>;
+                                  gamedata['id'] = game.id;
+                                  Navigator.push(context, MaterialPageRoute(builder: (context) => GamesProductEdittPage(productsGame: gamedata)));
+                                },
+                                tooltip: 'تعديل',
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+
+              const SizedBox(height: 24),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    Divider(thickness: 1.5, color: Colors.grey[300]),
+                    Row(
+                      children: const [
+                        Icon(Icons.category, color: AppColors.primary),
+                        SizedBox(width: 8),
+                        Text(
+                          'منتجات بالتصنيف المحدد',
+                          style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 18),
                         ),
                       ],
                     ),
-                  ),
-                );
-              },
-            );
-          },
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance.collection('products').where('category', isNull: true).snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(
+                        child: Text(
+                          'لا توجد منتجات بالتصنيف المحدد',
+                          style: TextStyle(fontFamily: 'JannaR', color: Colors.grey),
+                        ),
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: snapshot.data!.docs.length,
+                    separatorBuilder: (_, __) => Divider(height: 1, color: Colors.grey[200]),
+                    itemBuilder: (context, index) {
+                      final productDoc = snapshot.data!.docs[index];
+                      final product = productDoc.data() as Map<String, dynamic>;
+                      product['id'] = productDoc.id;
+
+                      return Card(
+                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        elevation: 2,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        child: ListTile(
+                          leading: imagewidget(product),
+                          title: Text(
+                            product['name'] ?? '',
+                            style: const TextStyle(fontFamily: 'JannaR', fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: TextButton.icon(
+                            icon: const Icon(Icons.info_outline, color: Colors.green, size: 18),
+                            onPressed: () async {
+                              QuerySnapshot gamesSnap = await FirebaseFirestore.instance.collection('games').where(FieldPath.documentId, isEqualTo: product['gameId']).get();
+                              Map<String, dynamic>? game;
+                              List? gameCategoriesList;
+                              if (gamesSnap.docs.isNotEmpty) {
+                                game = gamesSnap.docs.first.data() as Map<String, dynamic>;
+                                game['id'] = gamesSnap.docs.first.id;
+                                gameCategoriesList = game['categories'] as List?;
+                              }
+                              String? selectedCategory = product['category'] ?? (gameCategoriesList?.isNotEmpty == true ? gameCategoriesList!.first : null);
+
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return AlertDialog(
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                    title: const Text('تفاصيل المنتج', style: TextStyle(fontFamily: 'JannaR')),
+                                    content: SingleChildScrollView(
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'اسم المنتج: ${product['name'] ?? 'غير محدد'}\n'
+                                            'السعر: ${product['price'] ?? 'غير محدد'} ${product['currency'] ?? ''}\n'
+                                            'الوصف: ${product['description'] ?? 'غير محدد'}',
+                                            style: const TextStyle(fontFamily: 'JannaR'),
+                                          ),
+                                          if (game != null)
+                                            ListTile(
+                                              leading: imagewidget(game),
+                                              title: Text('gameId: ${product['gameId'] ?? 'غير محدد'}', style: const TextStyle(fontFamily: 'JannaR')),
+                                            ),
+                                          const SizedBox(height: 8),
+                                          if (gameCategoriesList != null && gameCategoriesList.isNotEmpty)
+                                            Padding(
+                                              padding: const EdgeInsets.symmetric(vertical: 8),
+                                              child: StatefulBuilder(
+                                                builder: (context, setStateDialog) {
+                                                  return DropdownButtonFormField<String>(
+                                                    value: selectedCategory,
+                                                    isExpanded: true,
+                                                    decoration: InputDecoration(
+                                                      labelText: 'التصنيف',
+                                                      filled: true,
+                                                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                                                    ),
+                                                    items: gameCategoriesList!
+                                                        .map(
+                                                          (cat) => DropdownMenuItem<String>(
+                                                            value: cat,
+                                                            child: Text(cat, style: const TextStyle(fontFamily: 'JannaR')),
+                                                          ),
+                                                        )
+                                                        .toList(),
+                                                    onChanged: (val) async {
+                                                      await FirebaseFirestore.instance.collection('products').doc(product['id']).update({'category': val});
+                                                      setStateDialog(() {
+                                                        selectedCategory = val;
+                                                      });
+                                                    },
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: const Text('إغلاق', style: TextStyle(fontFamily: 'JannaR')),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                            },
+                            label: Text(
+                              'game: ${product['gameId'] ?? 'غير محدد'}',
+                              style: const TextStyle(fontFamily: 'JannaR', fontSize: 12, color: Colors.green),
+                            ),
+                          ),
+                          trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 18),
+                          onTap: () {},
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  children: [
+                    Divider(thickness: 1.5, color: Colors.grey[300]),
+                    Row(
+                      children: const [
+                        Icon(Icons.remove_circle_outline, color: Colors.redAccent),
+                        SizedBox(width: 8),
+                        Text(
+                          'منتجات بدون لعبة',
+                          style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 18),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              StreamBuilder<QuerySnapshot>(
+                stream: FirebaseFirestore.instance.collection('products').where('gameId', isNull: true).snapshots(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                    return const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 16),
+                      child: Center(
+                        child: Text(
+                          'لا توجد منتجات بدون لعبة',
+                          style: TextStyle(fontFamily: 'JannaR', color: Colors.grey),
+                        ),
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: snapshot.data!.docs.length,
+                    separatorBuilder: (_, __) => Divider(height: 1, color: Colors.grey[200]),
+                    itemBuilder: (context, index) {
+                      final product = snapshot.data!.docs[index].data() as Map<String, dynamic>;
+                      return Card(
+                        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        elevation: 2,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        child: ListTile(
+                          leading: imagewidget(product),
+                          title: Text(
+                            product['name'] ?? '',
+                            style: const TextStyle(fontFamily: 'JannaR', fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                          subtitle: Text(
+                            'عدد المنتجات: ${product['category'] ?? product['serviceId'] ?? 'غير محدد'}',
+                            style: const TextStyle(fontFamily: 'JannaR', fontSize: 12, color: Colors.grey),
+                          ),
+                          trailing: Icon(Icons.arrow_forward_ios, color: Colors.grey[400], size: 18),
+                          onTap: () {},
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget imagewidget(Map<String, dynamic> product) {
+    return (product['imageUrl'] != null && product['imageUrl'].toString().isNotEmpty)
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: CachedNetworkImage(
+              imageUrl: product['imageUrl'],
+              width: 48,
+              height: 48,
+              fit: BoxFit.cover,
+              placeholder: (context, url) => Container(
+                width: 48,
+                height: 48,
+                color: Colors.grey[200],
+                child: const Center(child: CircularProgressIndicator()),
+              ),
+              errorWidget: (context, url, error) => Container(
+                width: 48,
+                height: 48,
+                color: Colors.grey[200],
+                child: const Icon(Icons.broken_image, color: Colors.grey, size: 24),
+              ),
+            ),
+          )
+        : Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(color: Colors.grey[200], borderRadius: BorderRadius.circular(8)),
+            child: const Icon(Icons.videogame_asset, size: 28, color: Colors.grey),
+          );
   }
 }
 

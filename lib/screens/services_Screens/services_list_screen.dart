@@ -186,42 +186,51 @@ class _ServicesListScreenState extends State<ServicesListScreen> {
                             style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 20.sp, color: colorScheme.onSurface),
                           ),
                           SizedBox(height: 1.h),
-                          FutureBuilder<QuerySnapshot>(
-                            future: FirebaseFirestore.instance.collection('products').where('serviceId', isEqualTo: services[index].id).orderBy('price').limit(1).get(),
-                            builder: (context, priceSnapshot) {
-                              if (priceSnapshot.connectionState == ConnectionState.waiting) {
-                                return SizedBox();
-                              }
-                              if (priceSnapshot.hasError) {
-                                return Text(
-                                  'خطأ',
-                                  style: TextStyle(fontFamily: 'JannaR', color: colorScheme.error, fontSize: 13.sp),
-                                );
-                              }
-                              final priceDocs = priceSnapshot.data?.docs ?? [];
-                              if (priceDocs.isNotEmpty) {
-                                final productData = priceDocs.first.data() as Map<String, dynamic>;
-                                if (productData['offerOn'] == true) {
-                                  return Text(
-                                    'ابتداءً من ${productData['offerPrice']} ${productData['currency'] ?? ''}  فقط. ',
-                                    textAlign: TextAlign.end,
-                                    style: TextStyle(fontFamily: 'JannaR', color: Colors.green, fontWeight: FontWeight.bold, fontSize: 18.sp),
-                                  );
-                                }
-                                return Text(
-                                  'ابتداءً من ${productData['price']} ${productData['currency'] ?? ''}',
-                                  textAlign: TextAlign.end,
-                                  style: TextStyle(fontFamily: 'JannaR', color: Colors.green, fontWeight: FontWeight.bold, fontSize: 18.sp),
-                                );
-                              } else {
-                                return const SizedBox.shrink();
-                              }
-                            },
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Text(
+                                'ابتداءً من ',
+                                style: TextStyle(fontFamily: 'JannaR', color: Colors.green, fontWeight: FontWeight.bold, fontSize: 18.sp),
+                              ),
+                              FutureBuilder<QuerySnapshot>(
+                                future: FirebaseFirestore.instance.collection('products').where('serviceId', isEqualTo: services[index].id).orderBy('price').limit(1).get(),
+                                builder: (context, priceSnapshot) {
+                                  if (priceSnapshot.connectionState == ConnectionState.waiting) {
+                                    return SizedBox();
+                                  }
+                                  if (priceSnapshot.hasError) {
+                                    return Text(
+                                      'خطأ',
+                                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.error, fontSize: 13.sp),
+                                    );
+                                  }
+                                  final priceDocs = priceSnapshot.data?.docs ?? [];
+                                  if (priceDocs.isNotEmpty) {
+                                    final productData = priceDocs.first.data() as Map<String, dynamic>;
+                                    if (productData['offerOn'] == true) {
+                                      return Text(
+                                        '${productData['offerPrice']} ${productData['currency'] ?? ''}  فقط. ',
+                                        textAlign: TextAlign.end,
+                                        style: TextStyle(fontFamily: 'JannaR', color: Colors.green, fontWeight: FontWeight.bold, fontSize: 18.sp),
+                                      );
+                                    }
+                                    return Text(
+                                      '${productData['price']} ${productData['currency'] ?? ''}',
+                                      textAlign: TextAlign.end,
+                                      style: TextStyle(fontFamily: 'JannaR', color: Colors.green, fontWeight: FontWeight.bold, fontSize: 18.sp),
+                                    );
+                                  } else {
+                                    return const SizedBox.shrink();
+                                  }
+                                },
+                              ),
+                            ],
                           ),
                           SizedBox(height: 5),
                           SizedBox(
                             width: double.infinity,
-                            height: 40,
+                            // height: 40,
                             child: InkWell(
                               onTap: () {
                                 Navigator.push(

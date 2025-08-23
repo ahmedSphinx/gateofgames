@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:gateofgames/screens/admin_screens/backups/back.dart';
 import 'package:gateofgames/global/app_colors.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/main.dart';
 import 'package:gateofgames/screens/admin_screens/admin_special_requests_screen.dart';
 import 'package:gateofgames/screens/admin_screens/manager_dashboard.dart';
@@ -338,7 +338,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
             child: DefaultTextStyle(
               style: Theme.of(context).textTheme.bodyMedium ?? TextStyle(fontFamily: 'JannaR', fontSize: 16.sp),
               child: RefreshIndicator(
-                onRefresh: () => getdaraCounts(),
+                onRefresh: () => getdaraCounts().then((_) {
+                  setState(() {});
+                }),
                 child: SingleChildScrollView(
                   padding: EdgeInsets.all(2.w),
                   child: Column(
@@ -443,11 +445,11 @@ class _AdminDashboardState extends State<AdminDashboard> {
                                                 .catchError((error) {
                                                   log('Error fetching products: $error');
                                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('خطأ في تحميل المنتجات')));
-                                                }); */
+                                                });AppColors.secColor */
                                 },
                                 child: Ink(
                                   decoration: BoxDecoration(
-                                    gradient: LinearGradient(colors: [AppColors.primary, Colors.deepPurple]),
+                                    gradient: LinearGradient(colors: [AppColors.primary, AppColors.secColor]),
                                     borderRadius: BorderRadius.circular(4.w),
                                     boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.12), blurRadius: 2.h, offset: Offset(0, 1.h))],
                                   ),
@@ -545,10 +547,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
                           SizedBox(height: 3.h), */
                           _dashboardButton('مراجعة الطلبات', Icons.shopify_outlined, AppColors.primary, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ReviewOrdersPage()))),
                           _dashboardButton('الطلبات الخاصه', Icons.shopping_bag_outlined, Colors.lime, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AdminSpecialRequestsScreen()))),
-                          _dashboardButton('إدارة الألعاب', Icons.abc, AppColors.lightGreen, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageGamesPage()))),
-                          _dashboardButton('إدارة المنتجات', Icons.abc, AppColors.offWhite1, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageProductsPage()))),
+                          _dashboardButton('إدارة الألعاب', Icons.games_outlined, AppColors.lightGreen, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageGamesPage()))),
+                          _dashboardButton('إدارة المنتجات', Icons.category_outlined, AppColors.offWhite1, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageProductsPage()))),
                           _dashboardButton('إدارة الخدمات', Icons.miscellaneous_services, Colors.yellow[800]!, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageServicesPage()))),
-                          _dashboardButton('إدارة المستخدمين', Icons.people, AppColors.orangeBold, () => Navigator.push(context, MaterialPageRoute(builder: (context) =>   ManageUsersPage(usersc: usersCount)))),
+                          _dashboardButton('إدارة المستخدمين', Icons.people, AppColors.orangeBold, () => Navigator.push(context, MaterialPageRoute(builder: (context) => ManageUsersPage(usersc: usersCount)))),
                           _dashboardButton('البلاغات', Icons.report, AppColors.red, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageReportsPage()))),
                           _dashboardButton('سجلات تواجد ', Icons.timeline, AppColors.boldBlack, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const UserOnlineLogPage()))),
                           _dashboardButton('إدارة الروابط', Icons.link, AppColors.primary, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const UrlsManager()))),

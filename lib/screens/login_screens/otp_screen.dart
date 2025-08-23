@@ -1,7 +1,7 @@
 import 'dart:math' as rrr;
 import 'dart:async';
 
-import 'package:gateofgames/global/user_data.dart' as user_data;
+import 'package:gateofgames/global/app_data.dart' as user_data;
 import 'package:gateofgames/main.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +74,9 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
   }
 
   String generateInviteCode(String name) {
-    final prefix = name.trim().toUpperCase().substring(0, 3);
+    //    final prefix = name.trim().toUpperCase().substring(0, 3);
+
+    final prefix = name.trim().toUpperCase().padRight(3, 'X').substring(0, 3);
     final timestamp = DateTime.now().millisecondsSinceEpoch.toString().substring(9); // آخر أرقام من الوقت
     final random = rrr.Random().nextInt(900) + 100;
     return '$prefix$timestamp$random'; // مثال: AHM523123
@@ -146,7 +148,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.deepPurple.shade700,
+                          backgroundColor: AppColors.secColor,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                         ),
                         child: const Text(
@@ -207,7 +209,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
             'role': 'user',
             'token': '',
             'profile': pp,
-            'lastSeen': Timestamp.fromDate(DateTime(1999, 1, 1, 1, 1, 1, 1, 1)),
+            'lastSeen': Timestamp.now(),
             'favList': [],
             'cartList': [],
             'ordersCount': 0,
@@ -365,7 +367,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
                                           style: TextStyle(fontFamily: 'JannaR', fontSize: 4.w, color: Colors.white),
                                         ),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: resendSeconds > 0 ? Colors.grey[100] : Colors.deepPurple.shade700,
+                                    backgroundColor: resendSeconds > 0 ? Colors.grey[100] : AppColors.secColor,
                                     padding: EdgeInsets.symmetric(vertical: 2.h),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3.5.w)),
                                     elevation: 2,

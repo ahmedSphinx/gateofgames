@@ -22,7 +22,7 @@ class _ManageServiceProductsPageState extends State<ManageServiceProductsPage> {
           automaticallyImplyLeading: true,
           flexibleSpace: Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [AppColors.primary, Colors.deepPurple.shade700], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: LinearGradient(colors: [AppColors.primary,AppColors.secColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
             ),
           ),
           backgroundColor: Colors.transparent,

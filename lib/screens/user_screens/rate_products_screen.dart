@@ -1,7 +1,6 @@
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gateofgames/global/app_colors.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:flutter_rating_stars/flutter_rating_stars.dart';
@@ -86,7 +85,7 @@ class _RateProductsScreenState extends State<RateProductsScreen> {
           automaticallyImplyLeading: false,
           flexibleSpace: Container(
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [AppColors.primary, Colors.deepPurple.shade700], begin: Alignment.topLeft, end: Alignment.bottomRight),
+              gradient: LinearGradient(colors: [AppColors.primary, AppColors.secColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
             ),
           ),
           backgroundColor: Colors.transparent,
@@ -188,7 +187,7 @@ class _RateProductsScreenState extends State<RateProductsScreen> {
                                           children: [
                                             Text(
                                               product['name'],
-                                              style: TextStyle(fontSize: 2.4.h, fontWeight: FontWeight.bold, color: Colors.deepPurple.shade700, fontFamily: 'JannaR'),
+                                              style: TextStyle(fontSize: 2.4.h, fontWeight: FontWeight.bold, color: AppColors.secColor, fontFamily: 'JannaR'),
                                             ),
                                             SizedBox(height: 2.h),
                                             Center(

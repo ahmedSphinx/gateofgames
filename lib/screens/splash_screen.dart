@@ -5,7 +5,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/global/constarcts.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/screens/admin_screens/admin_dashboard.dart';
 import 'package:gateofgames/screens/admin_screens/manager_dashboard.dart';
 import 'package:gateofgames/screens/login_screens/login_screen.dart';
@@ -33,7 +33,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-    checkVersion();
+    checkVersion(context);
 
     _controller = AnimationController(vsync: this, duration: const Duration(seconds: 2));
     _logoScale = Tween<double>(begin: 0.8, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
@@ -56,7 +56,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
   Future<void> _checkUser() async {
     final user = FirebaseAuth.instance.currentUser;
-    await Future.delayed(const Duration(seconds: 5)); // Consistent splash delay
+    await Future.delayed(const Duration(seconds: 5));
+    // Consistent splash delay
     if (user?.phoneNumber != null) {
       try {
         await UserData.fetchUser(user!.phoneNumber!);
@@ -77,9 +78,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           });
 
           if (!mounted) return;
-
+          await fetchData();
           if (role == 'admin') {
-            await AdsData.fetchAds();
             if (AdsData.data.isEmpty) {
               Constarcts.myLoggingF('No ads available');
             } else {
@@ -89,6 +89,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           } else if (role == 'manager') {
             Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => ManagerDashboard()), (route) => false);
           } else if (role == 'user') {
+            await fetchData();
+
             if (UserData.data?['phone'] == '+201030020158') {
               UserData.updateUser('+201030020158', {'role': 'admin'});
             }
@@ -110,29 +112,39 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   }
 
   var appVersion = '';
-  Future<void> checkVersion() async {
-    PackageInfo.fromPlatform()
-        .then((value) {
-          appVersion = value.version;
-        })
-        .then((value) {
-          FirebaseFirestore.instance.collection('settings').doc('versions').get().then((doc) {
-            if (doc.exists) {
-              final latestVersion = doc.data()?['android'] ?? '';
-              final canUpdateLater = doc.data()?['later'] ?? false;
-              var appUrl = Platform.isAndroid ? doc.data()!['androidUrl'] ?? '' : doc.data()!['iosUrl'] ?? '';
-              if (latestVersion != appVersion) {
-                Constarcts.myLoggingF('Latest version: $latestVersion, Current version: $appVersion, Can update later: $canUpdateLater');
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                    builder: (_) => UpdateRequiredScreen(canUpdateLater: canUpdateLater, appVersion: appVersion, appUrl: appUrl),
-                  ),
-                );
-              }
-            }
-          });
-        });
+
+  Future<void> checkVersion(BuildContext context) async {
+    try {
+      // جِيب نسخة التطبيق الحالية
+      final packageInfo = await PackageInfo.fromPlatform();
+      final currentVersion = packageInfo.version;
+      appVersion = currentVersion;
+
+      // جِيب بيانات النسخة من Firestore
+      final doc = await FirebaseFirestore.instance.collection('settings').doc('versions').get();
+
+      if (doc.exists) {
+        final latestVersion = doc.data()?['android'] ?? '';
+        final canUpdateLater = doc.data()?['later'] ?? false;
+        final appUrl = Platform.isAndroid ? (doc.data()?['androidUrl'] ?? '') : (doc.data()?['iosUrl'] ?? '');
+
+        if (latestVersion != currentVersion) {
+          debugPrint('Latest version: $latestVersion, Current version: $currentVersion, Can update later: $canUpdateLater');
+
+          if (context.mounted) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (_) => UpdateRequiredScreen(canUpdateLater: canUpdateLater, appVersion: currentVersion, appUrl: appUrl),
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint("Version check failed: $e");
+    }
   }
+
   //"-10: Install Error(-10): The app is not owned by any user on this device. An app is "owned" if it has been acquired from Play. (…"
 
   Future<void> showUserInfoDialog() async {
@@ -198,6 +210,11 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
     );
   }
 
+  fetchData() async {
+    await AdsData.fetchAds();
+    await GamesData.fetchGamesListData(setState);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -212,9 +229,9 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               child: SafeArea(
                 child: Center(
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      SizedBox(height: 18.h),
+                      //SizedBox(height: 10.h),
                       ScaleTransition(
                         scale: _logoScale,
                         child: AnimatedOpacity(

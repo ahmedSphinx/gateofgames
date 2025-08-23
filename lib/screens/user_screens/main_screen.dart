@@ -1,10 +1,11 @@
+import 'dart:developer';
 
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
 import 'package:flutter/services.dart';
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/global/constarcts.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/screens/user_screens/cart_list_screen.dart';
 import 'package:gateofgames/screens/games_screens/games_list_screen.dart';
 import 'package:gateofgames/screens/user_screens/confirem_special_Order.dart';
@@ -69,7 +70,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   fetchData() async {
     await AdsData.fetchAds();
-    await GamesData.fetchGamesListData();
+    await GamesData.fetchGamesListData(setState).then((_) {
+      if (mounted) {
+        setState(() {});
+      }
+    });
   }
 
   void _onTabTapped(int index) {
@@ -88,6 +93,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     controller!.dispose();
+    /*   GamesData.gamesListData = [];
+    WidgetsBinding.instance.removeObserver(this);
+   */
     super.dispose();
   }
 
@@ -101,6 +109,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
       child: ResponsiveSizer(
         builder: (context, orientation, screenType) {
+          log('orientation : $orientation');
+          log('screenType : $screenType');
           return DefaultTextStyle(
             style: TextStyle(fontFamily: 'JannaR', fontSize: 16.sp, color: colorScheme.onBackground),
             child: Scaffold(
@@ -108,14 +118,14 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               backgroundColor: colorScheme.background,
 
               appBar: PreferredSize(
-                preferredSize: Size.fromHeight(9.sh),
+                preferredSize: Size.fromHeight(screenType == ScreenType.tablet && orientation == Orientation.landscape ? 15.h : 10.h),
                 child: MediaQuery(
                   data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
                   child: AppBar(
                     automaticallyImplyLeading: false,
                     flexibleSpace: Container(
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [const Color(0xFF4980FF), const Color(0xFF512DA8)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                        gradient: LinearGradient(colors: [AppColors.primary, AppColors.secColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
                       ),
                     ),
                     backgroundColor: Colors.transparent,
@@ -154,38 +164,6 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                             },
                           ),
                         ),
-                        /*    Semantics(
-                          label: 'سلة المشتريات',
-                          button: true,
-                          child: IconButton(
-                            icon: Icon(Icons.remove, size: 6.w, color: Colors.white, semanticLabel: 'سلة المشتريات'),
-                            tooltip: 'سلة المشتريات',
-                            onPressed: () {
-                              // tutorialCoachMarkTargetsDone.clear();
-                              tutorialCoachMarkTargetsDone.remove(Constarcts.keyBottomCoins);
-                              setState(() {});
-
-                              // Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartListScreen(isNeedAppBar: true)));
-                            },
-                          ),
-                        ),
-
-                        Semantics(
-                          label: 'سلة المشتريات',
-                          button: true,
-                          child: IconButton(
-                            icon: Icon(Icons.remove_circle, size: 6.w, color: Colors.red, semanticLabel: 'سلة المشتريات'),
-                            tooltip: 'سلة المشتريات',
-                            onPressed: () {
-                              tutorialCoachMarkTargetsDone.clear();
-                              //  tutorialCoachMarkTargetsDone.remove(Constarcts.keyBottomCoins);
-                              setState(() {});
-
-                              // Navigator.of(context).push(MaterialPageRoute(builder: (_) => CartListScreen(isNeedAppBar: true)));
-                            },
-                          ),
-                        ),
-                     */
                       ],
                     ),
                   ),
@@ -209,7 +187,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                 data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [AppColors.primary, Colors.deepPurple.shade700], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                    gradient: LinearGradient(colors: [AppColors.primary, AppColors.secColor /* AppColors.secColor */], begin: Alignment.topLeft, end: Alignment.bottomRight),
                     boxShadow: [BoxShadow(color: Colors.deepPurple.withOpacity(0.18), blurRadius: 16, offset: const Offset(0, -4))],
                     borderRadius: BorderRadius.only(topLeft: Radius.circular(7.w), topRight: Radius.circular(7.w)),
                   ),
@@ -241,7 +219,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         color: Colors.transparent,
                         backgroundColor: Colors.transparent,
                         buttonBackgroundColor: isDark ? colorScheme.background : Colors.white,
-                        height: 10.sh,
+                        height: screenType == ScreenType.tablet && orientation == Orientation.landscape ? 25.h : 10.h,
                         items: [
                           CurvedNavigationBarItem(
                             child: AnimatedContainer(

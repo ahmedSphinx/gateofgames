@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gateofgames/global/app_colors.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/screens/games_screens/game_products_list.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/screens/user_screens/my_ads/ads_packages_perview_screen.dart';
@@ -15,20 +15,32 @@ class GamesListScreen extends StatefulWidget {
 
 class _GamesListScreenState extends State<GamesListScreen> {
   List<Map<String, dynamic>>? gamesListData = [];
-  bool isLoading = true;
+  bool isLoading = false;
   String? errorMsg;
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration(seconds: 1)).then((_) {
+    gett().then((_) {
       if (mounted) {
-        setState(() {
-          gamesListData = GamesData.gamesListData;
-          isLoading = GamesData.isLoading;
-          errorMsg = GamesData.errorMsg;
-        });
+        setState(() {});
       }
     });
+  }
+
+  Future<void> gett() async {
+    isLoading = GamesData.isLoading;
+    gamesListData = GamesData.gamesListData;
+    errorMsg = GamesData.errorMsg;
+    if (mounted) {
+      setState(() {
+        gamesListData = GamesData.gamesListData;
+        isLoading = GamesData.isLoading;
+        errorMsg = GamesData.errorMsg;
+      });
+    }
+    gamesListData = GamesData.gamesListData;
+    isLoading = GamesData.isLoading;
+    errorMsg = GamesData.errorMsg;
   }
 
   @override
@@ -95,7 +107,9 @@ class _GamesListScreenState extends State<GamesListScreen> {
               Builder(
                 builder: (context) {
                   if (isLoading) {
-                    return Center(child: CircularProgressIndicator());
+                    return Center(
+                      child: Padding(padding: const EdgeInsets.all(22.0), child: CircularProgressIndicator()),
+                    );
                   }
                   if (errorMsg != null) {
                     return Center(
@@ -215,30 +229,28 @@ class _GameCardState extends State<_GameCard> {
                                 Expanded(
                                   flex: 75,
                                   child: widget.game['imageUrl'] != null
-                                      ? ClipRRect(
-                                          borderRadius: BorderRadius.circular(18),
-                                          child: Stack(
-                                            children: [
-                                              Positioned.fill(
-                                                child: Container(
-                                                  decoration: BoxDecoration(
-                                                    borderRadius: BorderRadius.circular(18),
-                                                    gradient: LinearGradient(
-                                                      begin: Alignment.topCenter,
-                                                      end: Alignment.bottomCenter,
-                                                      colors: [Colors.transparent, widget.isDark ? Colors.black.withOpacity(0.10) : Colors.red.withOpacity(0.08)],
+                                      ? Center(
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(18),
+                                            child: Stack(
+                                              children: [
+                                                Positioned.fill(
+                                                  child: Container(
+                                                    decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.circular(18),
+                                                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.primary, AppColors.secColor.withOpacity(0.08)]),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              FadeInImage(
-                                                placeholder: AssetImage('assets/images/placeholder.png'),
-                                                image: CachedNetworkImageProvider(widget.game['imageUrl'].toString()),
-                                                width: double.infinity,
-                                                fit: BoxFit.fitWidth,
-                                                imageSemanticLabel: widget.game['name'] ?? 'صورة لعبة',
-                                              ),
-                                            ],
+                                                FadeInImage(
+                                                  placeholder: AssetImage('assets/images/placeholder.png'),
+                                                  image: CachedNetworkImageProvider(widget.game['imageUrl'].toString()),
+                                                  width: double.infinity,
+                                                  fit: BoxFit.fitWidth,
+                                                  imageSemanticLabel: widget.game['name'] ?? 'صورة لعبة',
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         )
                                       : Center(
@@ -247,9 +259,9 @@ class _GameCardState extends State<_GameCard> {
                                 ),
 
                                 /* 
-                                
-                                
-                                name
+
+
+name
 ""
 (string)
 pubg
@@ -261,15 +273,15 @@ freefire
 gensh in bak
 zooba 
 honer of
-                                pubg
-                                FC sports
-                                cod mobile
-                                efootball
-                                valorant
-                                freefire
-                                gensh in bak
-                                zooba 
-                                honer of kings
+pubg
+FC sports
+cod mobile
+efootball
+valorant
+freefire
+gensh in bak
+zooba 
+honer of kings
 ""
 (string)
 
@@ -332,8 +344,8 @@ url
 name
 "freefire"
 
-                                
-                                 */
+
+ */
                                 const SizedBox(height: 10),
                                 Expanded(
                                   flex: 25,

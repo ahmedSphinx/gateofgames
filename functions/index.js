@@ -14,34 +14,6 @@ const logger = require("firebase-functions/logger");
 // Helper Functions
 // ──────────────────────────────────────────────
 
-/* exports.sendStatusChangeNotification = onDocumentUpdated({ document: "special_requests/{requestId}" }, async (event) => {
-    const before = event.data.before.exists ? event.data.before.data() : {};
-    const after = event.data.after.exists ? event.data.after.data() : {};
-
-    if (before.status === after.status) return;
-
-    // Use userPhone as in the rest of the file
-    const userPhone = after.userPhone || after.userId;
-    const token = await getUserToken(userPhone);
-
-    // Arabic status names
-    const statusNames = {
-        pending: "قيد المراجعة",
-        approved: "مقبول",
-        rejected: "مرفوض",
-        waiting_payment: "بانتظار الدفع",
-        paid: "مدفوع"
-    };
-    const statusText = statusNames[after.status] || after.status;
-
-    // Notification theme
-    const title = "تم تحديث حالة طلبك ✨";
-    const body = `الحالة الجديدة: ${statusText}`;
-
-    await sendNotification(token, title, body);
-}); */
-
-
 exports.sendDailyReminder = onSchedule("every 24 hours", async () => {
     const usersSnap = await admin.firestore().collection("users").get();
     const now = new Date();
@@ -146,8 +118,8 @@ exports.sendInactivityReminders = onSchedule("every 73 hours", async () => {
     if (tokens.length) {
         const message = {
             notification: {
-                title: "مشتاقين ليك",
-                body: "فاتك كتير! افتح التطبيق وشوف الجديد",
+                title: "مشتاقين ليك 🫂",
+                body: "فاتك كتير! افتح التطبيق وشوف الجديد 🔥",
             },
             tokens: tokens,
         };
@@ -263,7 +235,7 @@ exports.notifySpecialOrderStatusChange = onDocumentUpdated({ document: "special_
 });
 
 
-
+/* firebase deploy --only functions:notifyAdminsOnNewAd */
 
 exports.notifyAdminsOnNewReportChats = onDocumentCreated("reports/{phone}/reports/{messageId}", async (event) => {
     const newmessage = event.data?.data();
@@ -318,5 +290,34 @@ exports.notifyUserOnAdminReplyInReportChat = onDocumentCreated("reports/{phone}/
                 await sendNotification(token, 'رد جديد من الدعم الفني', newmessage.message ? `${newmessage.message}` : 'تم إرسال رد جديد من الدعم الفني');
             }
         }
+    }
+});
+
+
+exports.notifyAdminsOnNewAd = onDocumentCreated("ads/{adId}", async (event) => {
+    const newAd = event.data?.data();
+    if (!newAd) {
+        logger.warn("No ad data found in the document.");
+        return;
+    }
+
+    const userPhone = newAd.phone || "بدون رقم";
+
+    const adminsSnapshot = await admin.firestore()
+        .collection("users")
+        .where("role", "==", "admin")
+        .get();
+
+    const tokens = adminsSnapshot.docs
+        .map(doc => doc.data().token)
+        .filter(Boolean);
+
+    logger.info("New ad created", {
+        phone: userPhone,
+        tokensCount: tokens.length,
+    });
+
+    if (tokens.length) {
+        await sendMulticast(tokens, "إعلان جديد", `تم تسجيل إعلان جديد برقم ${userPhone}`);
     }
 });

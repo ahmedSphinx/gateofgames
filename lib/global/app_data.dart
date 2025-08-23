@@ -73,7 +73,7 @@ class GamesData {
   static bool isLoading = true;
   static String? errorMsg;
 
-  static Future<void> fetchGamesListData() async {
+  static Future<void> fetchGamesListData(sett) async {
     isLoading = true;
     errorMsg = null;
     try {
@@ -81,19 +81,23 @@ class GamesData {
       if (doc.docs.isEmpty) {
         errorMsg = 'لا توجد بيانات متاحة لهذه اللعبة';
         isLoading = false;
+        sett(() {});
         return;
       }
       gamesListData = doc.docs.map((e) => {...e.data(), 'id': e.id}).toList();
       Constarcts.myLoggingINS(gamesListData);
       if (gamesListData!.isEmpty) {
         errorMsg = 'لا توجد بيانات متاحة';
+        sett(() {});
       }
-      Constarcts.myLoggingINS('GamesData: ${gamesListData!.length} games loaded');
+      Constarcts.myLoggingF('GamesData: ${gamesListData!.length} games loaded');
       isLoading = false;
+      sett(() {});
     } catch (e) {
       Constarcts.myLoggingF('Error fetching games list data: $e');
       errorMsg = 'حدث خطأ في تحميل الالعاب';
       isLoading = false;
+      sett(() {});
     }
   }
 }

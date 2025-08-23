@@ -3,9 +3,10 @@ import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:gateofgames/global/app_colors.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
-import 'user_data.dart';
+import 'app_data.dart';
 
 class Constarcts {
   // This class contains constants used throughout the application.
@@ -22,7 +23,7 @@ class Constarcts {
   static GlobalKey keyBottomNavigationSERVICES = GlobalKey();
   static GlobalKey keyBottomNavigationFAVORITES = GlobalKey();
   static GlobalKey keyBottomNavigationPROFILE = GlobalKey();
-  static void myLoggingF( message) {
+  static void myLoggingF(message) {
     if (kDebugMode) {
       log('DEBUG LOG: $message'); // Or use debugPrint for better handling of large outputs
     }
@@ -34,14 +35,10 @@ class Constarcts {
     }
   }
 
+  static final Set tutorialCoachMarkTargetsDone = <Key>{};
+  static TutorialCoachMark? tutorialCoachMark;
 
-
-
-
- static final Set tutorialCoachMarkTargetsDone = <Key>{};
- static TutorialCoachMark? tutorialCoachMark;
-
- static Future<void> createTutorial() async {
+  static Future<void> createTutorial() async {
     // _scaffoldkey.currentState!.closeDrawer();
     final targets = _createTargets();
     Constarcts.myLoggingF('targets: ${targets.length}');
@@ -105,7 +102,7 @@ class Constarcts {
     }
   }
 
- static List<TargetFocus> _createTargets() {
+  static List<TargetFocus> _createTargets() {
     List<TargetFocus> targets = [];
     if (!tutorialCoachMarkTargetsDone.contains(Constarcts.keyBottomNavigationGAMES)) {
       targets.add(
@@ -230,7 +227,7 @@ class Constarcts {
                 return Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.deepPurple.shade700.withOpacity(0.95),
+                    color: AppColors.secColor.withOpacity(0.95),
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 16, offset: const Offset(0, 8))],
                   ),
@@ -275,13 +272,9 @@ class Constarcts {
     return targets;
   }
 
- static showTutorial(context) {
+  static showTutorial(context) {
     if (tutorialCoachMark != null && _createTargets().isNotEmpty) {
       tutorialCoachMark!.show(context: context);
     }
   }
-
-
-
-  
 }

@@ -93,12 +93,14 @@ class _ProductEditPageState extends State<ProductEditPage> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: colorScheme.primary,
           title: Text(
+            
             // ignore: prefer_interpolation_to_compose_strings
             (widget.product == null ? ('إضافة منتج ') : 'تعديل منتج ') + gamedata['name'].toString(),
             style: const TextStyle(fontFamily: 'JannaR', color: Colors.white),
@@ -182,7 +184,7 @@ class _ProductEditPageState extends State<ProductEditPage> {
                 ),
               ),
               const SizedBox(height: 18),
-              if (selectedGameId != null && gameCategoriesList != null && gameCategoriesList!.isNotEmpty)
+              if (gameCategoriesList != null && gameCategoriesList!.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: DropdownButtonFormField<String>(
@@ -489,7 +491,7 @@ class _ProductEditPageState extends State<ProductEditPage> {
                               'feesOn': feesOn,
                               'inputs': inputs.isNotEmpty ? inputs : ['EMAIL', 'ID'],
                               'offerOn': offerOn,
-                              'gameId': selectedGameId,
+                              'gameId': widget.productsGame != null ? widget.productsGame!['id'] : 'selectedGameId',
                               'category': selectedCategory,
                               'isService': false,
                               'createdAt': Timestamp.now(),

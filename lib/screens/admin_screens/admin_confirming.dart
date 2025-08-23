@@ -4,7 +4,7 @@ import 'package:gateofgames/global/app_colors.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -738,11 +738,11 @@ class _AdminConfirmingState extends State<AdminConfirming> {
                             // بيانات الحسابات لكل منتج
                             Row(
                               children: [
-                                Icon(Icons.info_outline, color: Colors.deepPurple, size: 22, semanticLabel: 'معلومات الحسابات'),
+                                Icon(Icons.info_outline, color: AppColors.secColor, size: 22, semanticLabel: 'معلومات الحسابات'),
                                 const SizedBox(width: 8),
                                 Text(
                                   'بيانات الحسابات',
-                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurple),
+                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.secColor),
                                 ),
                               ],
                             ),

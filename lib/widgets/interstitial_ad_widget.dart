@@ -8,7 +8,7 @@ class InterstitialAdWidget {
   bool _isAdLoaded = false;
   static InterstitialAdWidget interstitialAd = InterstitialAdWidget();
 
-  Future<void> loadAd({required VoidCallback? onAdClosed, VoidCallback? onAdFailed}) async {
+  Future<bool> loadAd({required VoidCallback? onAdClosed, VoidCallback? onAdFailed}) async {
     if (!kIsWeb && !kDebugMode) {
       await InterstitialAd.load(
         adUnitId: 'ca-app-pub-9581240783433571/7099804319',
@@ -45,6 +45,10 @@ class InterstitialAdWidget {
           },
         ),
       );
+      return _isAdLoaded;
+    } else {
+      Constarcts.myLoggingF('Interstitial ad not loaded on web or debug mode');
+      return false; // لا يتم تحميل الإعلان في وضع الويب أو وضع التصحيح
     }
   }
 

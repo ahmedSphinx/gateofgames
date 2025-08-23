@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:gateofgames/global/constarcts.dart';
-import 'package:gateofgames/global/user_data.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gateofgames/global/app_colors.dart';
@@ -33,7 +33,7 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
         body: ResponsiveSizer(
           builder: (context, orientation, screenType) {
             //Constarcts.myLoggingINS(orientation);
-           // Constarcts.myLoggingINS(screenType);
+            // Constarcts.myLoggingINS(screenType);
             return SingleChildScrollView(
               child: Column(
                 children: [
@@ -190,12 +190,14 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                                               Icon(Icons.edit, size: 18),
                                               SizedBox(width: 6),
                                               Expanded(
-                                                child: Text(
-                                                  'تعديل الملف الشخصي',
-                                                  maxLines: 10,
+                                                child: Center(
+                                                  child: Text(
+                                                    'تعديل الملف الشخصي',
+                                                    maxLines: 10,
 
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                                  ),
                                                 ),
                                               ),
                                             ],
@@ -885,13 +887,14 @@ void showEditProfileSheet(BuildContext context, void Function(void Function()) p
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      icon: Icon(Icons.save, color: colorScheme.onPrimary),
+                      icon: Icon(Icons.save),
                       label: Text(
                         'حفظ التعديلات',
-                        style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onPrimary, fontWeight: FontWeight.bold, fontSize: 16),
+                        style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 16),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: colorScheme.primary,
+                        foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                         padding: EdgeInsets.symmetric(vertical: 14),
                       ),
