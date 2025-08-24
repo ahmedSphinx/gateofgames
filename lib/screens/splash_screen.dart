@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 import 'package:gateofgames/global/app_colors.dart';
-import 'package:gateofgames/global/constarcts.dart';
+import 'package:gateofgames/global/constants.dart';
 import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/screens/admin_screens/admin_dashboard.dart';
 import 'package:gateofgames/screens/admin_screens/manager_dashboard.dart';

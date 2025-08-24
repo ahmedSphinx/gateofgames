@@ -5,7 +5,7 @@ import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/screens/games_screens/payment_confirmation.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
-import '../../global/constarcts.dart';
+import '../../global/constants.dart';
 
 class ConfirmSpecialOrderScreen extends StatefulWidget {
   final String orderId;

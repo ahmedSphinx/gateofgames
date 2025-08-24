@@ -325,7 +325,7 @@ class _CartListScreenState extends State<CartListScreen> {
                                       }
                                       products.add({'productId': pid, 'qty': qty, 'accountInfoList': accountInfoList});
                                     }
-                                    final orderData = {'userPhone': userPhone, 'products': products, 'status': 'delivered', 'createdAt': DateTime.now()};
+                                    final orderData = {'userPhone': userPhone, 'products': products, 'status': 'primitive', 'createdAt': DateTime.now()};
                                     final orderRef = await FirebaseFirestore.instance.collection('orders').add(orderData);
                                     await FirebaseFirestore.instance.collection('users').doc(userPhone).update({'cartList': []});
                                     setState(() {

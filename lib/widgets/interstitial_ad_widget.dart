@@ -1,7 +1,7 @@
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:flutter/foundation.dart';
 
-import '../global/constarcts.dart';
+import '../global/constants.dart';
 
 class InterstitialAdWidget {
   InterstitialAd? _interstitialAd;

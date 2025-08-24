@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:gateofgames/global/constarcts.dart';
+import 'package:gateofgames/global/constants.dart';
 import 'package:gateofgames/global/app_data.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -106,71 +106,7 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
                                                 'عرض كود الدعوة',
                                                 style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 14, color: colorScheme.primary),
                                               ),
-                                              onPressed: () {
-                                                showModalBottomSheet(
-                                                  context: context,
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-                                                  builder: (ctx) {
-                                                    return MediaQuery(
-                                                      data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
-                                                      child: Container(
-                                                        width: double.infinity,
-                                                        padding: EdgeInsets.all(24.0),
-                                                        child: Column(
-                                                          mainAxisSize: MainAxisSize.min,
-                                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                                          children: [
-                                                            Icon(Icons.card_giftcard, color: colorScheme.primary, size: 36),
-                                                            SizedBox(height: 12),
-                                                            Text(
-                                                              'كود الدعوة الخاص بك',
-                                                              style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 18, color: colorScheme.primary),
-                                                            ),
-                                                            SizedBox(height: 16),
-                                                            Container(
-                                                              padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-                                                              decoration: BoxDecoration(
-                                                                color: colorScheme.surfaceVariant,
-                                                                borderRadius: BorderRadius.circular(12),
-                                                                border: Border.all(color: colorScheme.primary.withOpacity(0.2)),
-                                                              ),
-                                                              child: Row(
-                                                                mainAxisSize: MainAxisSize.min,
-                                                                children: [
-                                                                  SelectableText(
-                                                                    userData['inviteCode'],
-                                                                    style: TextStyle(fontFamily: 'JannaR', fontSize: 20, color: colorScheme.onSurface, fontWeight: FontWeight.bold, letterSpacing: 2),
-                                                                  ),
-                                                                  SizedBox(width: 10),
-                                                                  IconButton(
-                                                                    icon: Icon(Icons.copy, color: colorScheme.primary),
-                                                                    tooltip: 'نسخ',
-                                                                    onPressed: () {
-                                                                      Clipboard.setData(ClipboardData(text: userData['inviteCode']));
-                                                                      Navigator.pop(ctx);
-                                                                      ScaffoldMessenger.of(context).showSnackBar(
-                                                                        SnackBar(
-                                                                          content: Text('تم نسخ كود الدعوة!', style: TextStyle(fontFamily: 'JannaR')),
-                                                                        ),
-                                                                      );
-                                                                    },
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                            SizedBox(height: 18),
-                                                            Text(
-                                                              'يمكنك مشاركة هذا الكود مع أصدقائك لدعوتهم للتطبيق',
-                                                              style: TextStyle(fontFamily: 'JannaR', fontSize: 14, color: colorScheme.onSurface.withOpacity(0.7)),
-                                                            ),
-                                                            SizedBox(height: 8),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    );
-                                                  },
-                                                );
-                                              },
+                                              onPressed: () => previewUserInviteCode(context, colorScheme, userData),
                                             ),
                                           ),
                                         SizedBox(height: 10),
@@ -735,6 +671,72 @@ class _UserProfileReviewScreenState extends State<UserProfileReviewScreen> {
           },
         ),
       ),
+    );
+  }
+
+  Future<dynamic> previewUserInviteCode(BuildContext context, ColorScheme colorScheme, Map<String, dynamic> userData) {
+    return showModalBottomSheet(
+      context: context,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) {
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(Icons.card_giftcard, color: colorScheme.primary, size: 36),
+                SizedBox(height: 12),
+                Text(
+                  'كود الدعوة الخاص بك',
+                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 18, color: colorScheme.primary),
+                ),
+                SizedBox(height: 16),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: colorScheme.surfaceVariant,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: colorScheme.primary.withOpacity(0.2)),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SelectableText(
+                        userData['inviteCode'],
+                        style: TextStyle(fontFamily: 'JannaR', fontSize: 20, color: colorScheme.onSurface, fontWeight: FontWeight.bold, letterSpacing: 2),
+                      ),
+                      SizedBox(width: 10),
+                      IconButton(
+                        icon: Icon(Icons.copy, color: colorScheme.primary),
+                        tooltip: 'نسخ',
+                        onPressed: () {
+                          Clipboard.setData(ClipboardData(text: userData['inviteCode']));
+                          Navigator.pop(ctx);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('تم نسخ كود الدعوة!', style: TextStyle(fontFamily: 'JannaR')),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 18),
+                Text(
+                  'يمكنك مشاركة هذا الكود مع أصدقائك لدعوتهم للتطبيق',
+                  style: TextStyle(fontFamily: 'JannaR', fontSize: 14, color: colorScheme.onSurface.withOpacity(0.7)),
+                ),
+                SizedBox(height: 8),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

@@ -10,7 +10,7 @@ import 'package:gateofgames/global/app_data.dart';
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
-import '../../global/constarcts.dart';
+import '../../global/constants.dart';
 
 class OrderConfirmationScreen extends StatefulWidget {
   final String paymentId;

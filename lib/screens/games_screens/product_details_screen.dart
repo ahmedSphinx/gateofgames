@@ -13,7 +13,7 @@ import 'package:gateofgames/screens/games_screens/payment_confirmation.dart';
 import 'package:gateofgames/widgets/ad_banner.dart';
 import 'package:gateofgames/widgets/showdate.dart';
 
-import '../../global/constarcts.dart';
+import '../../global/constants.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final String productId;

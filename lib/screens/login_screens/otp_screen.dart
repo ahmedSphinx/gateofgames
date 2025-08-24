@@ -10,7 +10,7 @@ import 'package:sms_autofill/sms_autofill.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../global/app_colors.dart';
-import '../../global/constarcts.dart';
+import '../../global/constants.dart';
 
 class OtpScreen extends StatefulWidget {
   final String verificationId;

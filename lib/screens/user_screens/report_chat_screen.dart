@@ -9,7 +9,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import '../../global/app_colors.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
-import '../../global/constarcts.dart';
+import '../../global/constants.dart';
 
 class ReportChatScreen extends StatefulWidget {
   const ReportChatScreen({super.key});

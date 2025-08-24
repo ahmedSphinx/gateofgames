@@ -3,7 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/widgets/user_ads_banner_widget.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:gateofgames/screens/services_Screens/services_products_list.dart';
+import 'package:gateofgames/screens/services_screens/services_products_list.dart';
 
 class ServicesListScreen extends StatefulWidget {
   const ServicesListScreen({super.key});

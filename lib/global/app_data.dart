@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:gateofgames/global/constarcts.dart';
+import 'package:gateofgames/global/constants.dart';
 
 class UserData {
   static Map<String, dynamic>? data;

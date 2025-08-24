@@ -9,7 +9,7 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../global/constarcts.dart';
+import '../global/constants.dart';
 import '../global/app_data.dart';
 import '../main.dart';
 import '../screens/user_screens/daily_gifts_screen.dart';

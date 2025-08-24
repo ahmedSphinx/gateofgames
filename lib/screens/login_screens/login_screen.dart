@@ -6,7 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:intl_phone_number_input/intl_phone_number_input.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../global/constarcts.dart';
+import '../../global/constants.dart';
 import 'otp_screen.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'dart:ui';

@@ -6,7 +6,7 @@ import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/widgets/ad_banner.dart';
 import 'package:gateofgames/widgets/interstitial_ad_widget.dart';
 
-import '../../global/constarcts.dart';
+import '../../global/constants.dart';
 
 class DailyGiftsScreen extends StatefulWidget {
   const DailyGiftsScreen({super.key});

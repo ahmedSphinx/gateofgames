@@ -1,6 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:gateofgames/global/constarcts.dart';
+import 'package:gateofgames/global/constants.dart';
 import 'package:gateofgames/screens/admin_screens/admin_confirming.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/global/app_colors.dart';
@@ -326,7 +326,10 @@ class _ReviewOrdersPageState extends State<ReviewOrdersPage> {
                                       ? 'تم تأكيد الشحن'
                                       : order['status'] == 'notConfirmed'
                                       ? '❌ خطأ في الدفع'
-                                      : '---'}',
+                                      : order['status'] == 'primitive'
+                                      ? 'بدائي'
+                                      /* FIRST20158 */
+                                      : '-sdfs--'}',
                                   style: TextStyle(
                                     fontFamily: 'JannaR',
                                     fontWeight: FontWeight.bold,
