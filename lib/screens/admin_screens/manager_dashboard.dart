@@ -148,6 +148,7 @@ class _ManagerDashboardState extends State<ManagerDashboard> with WidgetsBinding
               gradient: LinearGradient(colors: [AppColors.primary.withOpacity(0.10), Colors.white], begin: Alignment.topCenter, end: Alignment.bottomCenter),
             ),
             child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [

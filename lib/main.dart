@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/global/constants.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -16,6 +18,7 @@ import 'package:gateofgames/screens/user_screens/no_internet_screen.dart';
 import 'firebase_options.dart';
 
 /* flutter build apk --release  
+flutter clean
 flutter build appbundle --release
 flutter run --release --no-sound-null-safety 
   */
@@ -48,7 +51,15 @@ Future<void> _initPushNotifications() async {
   await flutterLocalNotificationsPlugin.initialize(initializationSettings);
 
   FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-    Constarcts.myLoggingF('Received a foreground message: [32m${message.notification?.title}[0m');
+    Constarcts.myLoggingF('Receiveddf${UserData.data!['phone']!.toString()} a foreground message: [32m${message.notification?.title}[0m');
+    FirebaseFirestore.instance.collection('usersNotifications').add({
+      'title': message.notification?.title,
+      'body': message.notification?.body,
+      'data': message.data,
+      'userId': UserData.data!['phone']!.toString(),
+      'userName': UserData.data!['name']!.toString(),
+      'createdAt': FieldValue.serverTimestamp(),
+    });
     RemoteNotification? notification = message.notification;
     AndroidNotification? android = message.notification?.android;
     if (notification != null && android != null) {
@@ -78,8 +89,37 @@ Future<void> _initPushNotifications() async {
 
 @pragma('vm:entry-point')
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // Optionally show a local notification for background messages
-  Constarcts.myLoggingF('Handling a background message: \x1B[34m[34m[34m${message.messageId}\x1B[0m');
+  Constarcts.myLoggingF('Receiveddf${UserData.data!['phone']!.toString()} a foreground message: [32m${message.notification?.title}[0m');
+  FirebaseFirestore.instance.collection('usersNotifications').add({
+    'title': message.notification?.title,
+    'body': message.notification?.body,
+    'data': message.data,
+    'userId': UserData.data!['phone']!.toString(),
+    'userName': UserData.data!['name']!.toString(),
+
+    'createdAt': FieldValue.serverTimestamp(),
+  });
+  RemoteNotification? notification = message.notification;
+  AndroidNotification? android = message.notification?.android;
+  if (notification != null && android != null) {
+    await flutterLocalNotificationsPlugin.show(
+      notification.hashCode,
+      notification.title,
+      notification.body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'default_channel',
+          'Default',
+          channelDescription: 'Default channel for notifications',
+          importance: Importance.max,
+          priority: Priority.high,
+          icon: '@mipmap/ic_launcher',
+          // You can add more customization here
+        ),
+      ),
+      payload: message.data['payload'],
+    );
+  }
 }
 
 class MyApp extends StatefulWidget {

@@ -477,7 +477,7 @@ class _ProductEditPageState extends State<ProductEditPage> {
                               uploading = true;
                             });
                             if (pickedImage != null) {
-                              final ref = FirebaseStorage.instance.ref().child('products/${DateTime.now().millisecondsSinceEpoch}_${pickedImage!.name}');
+                              final ref = FirebaseStorage.instance.ref().child('products/${DateTime.now().millisecondsSinceEpoch}');
                               await ref.putFile(File(pickedImage!.path));
                               imageUrl = await ref.getDownloadURL();
                             }

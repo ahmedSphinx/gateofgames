@@ -1,15 +1,17 @@
 import 'dart:developer';
+import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:gateofgames/global/app_colors.dart';
+import 'package:flutter/material.dart';
 import 'package:intl_phone_number_input/intl_phone_number_input.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import 'package:gateofgames/global/app_colors.dart';
+
 import '../../global/constants.dart';
 import 'otp_screen.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
-import 'dart:ui';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -21,7 +23,6 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _logoScale;
-  late Animation<double> _titleOpacity;
 
   @override
   void initState() {
@@ -29,7 +30,6 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
 
     _controller = AnimationController(vsync: this, duration: const Duration(seconds: 2));
     _logoScale = Tween<double>(begin: 0.8, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.elasticOut));
-    _titleOpacity = Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: _controller, curve: Curves.easeIn));
     _controller.forward();
   }
 

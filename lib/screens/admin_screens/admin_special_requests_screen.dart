@@ -20,356 +20,408 @@ class _AdminSpecialRequestsScreenState extends State<AdminSpecialRequestsScreen>
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
       child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.background,
         appBar: AppBar(
+          //forceMaterialTransparency: true,
+          //excludeHeaderSemantics: true,
           title: const Text(
             "طلبات خاصة",
             style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 20, color: Colors.white),
           ),
-          backgroundColor: Colors.deepPurple,
+          backgroundColor: Theme.of(context).colorScheme.secondary,
           elevation: 4,
           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(18))),
           centerTitle: true,
         ),
-        body: MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Colors.deepPurple.shade50, Colors.white], begin: Alignment.topLeft, end: Alignment.bottomRight),
-            ),
-            child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance.collection('special_requests').orderBy('createdAt', descending: true).snapshots(),
-              builder: (context, snapshot) {
-                if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-                final requests = snapshot.data!.docs;
-                if (requests.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'لا توجد طلبات خاصة بعد',
-                      style: TextStyle(fontFamily: 'JannaR', fontSize: 18, color: Colors.deepPurple),
+        body: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [Colors.deepPurple.shade50, Colors.white], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          ),
+          child: StreamBuilder<QuerySnapshot>(
+            stream: FirebaseFirestore.instance.collection('special_requests').orderBy('createdAt', descending: true).snapshots(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
+              final requests = snapshot.data!.docs;
+              if (requests.isEmpty) {
+                return Center(
+                  child: Text(
+                    'لا توجد طلبات خاصة بعد',
+                    style: TextStyle(fontFamily: 'JannaR', fontSize: 18, color: Colors.deepPurple),
+                  ),
+                );
+              }
+              /*return ListView.builder(
+                itemCount: requests.length,
+                itemBuilder: (BuildContext context, int index) {
+                  return ListTile(
+                    title: Text(requests[index]['userPhone'] ?? ''),
+                    subtitle: Text(
+                      requests[index]['imageUrl'] ?? '',
+                      style: TextStyle(fontFamily: 'JannaR', fontSize: 16, color: Colors.deepPurple),
                     ),
                   );
-                }
-                var userF = {};
-                return ListView.separated(
-                  itemCount: requests.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                  itemBuilder: (context, index) {
-                    final doc = requests[index];
-                    final data = doc.data() as Map<String, dynamic>;
-                    return Card(
-                      elevation: 5,
-                      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                },
+              );
+              */ // تجميع الطلبات حسب الحالة
+              final Map<String, List<QueryDocumentSnapshot>> grouped = {};
+              for (var doc in requests) {
+                final status = (doc['status'] ?? 'pending') as String;
+                grouped.putIfAbsent(status, () => []).add(doc);
+              }
+              final statusOrder = ['pending', 'waiting_payment', 'paid', 'complete', 'rejected', 'primitive'];
+              final statusTitles = {'pending': 'قيد المراجعة', 'waiting_payment': 'بانتظار الدفع', 'paid': 'مدفوع', 'complete': 'مكتمل', 'rejected': 'مرفوض', 'primitive': 'بدائي'};
+              final statusIcons = {'pending': Icons.hourglass_top, 'waiting_payment': Icons.payments, 'paid': Icons.verified, 'complete': Icons.check_circle, 'rejected': Icons.cancel, 'primitive': Icons.access_time};
+              final statusColors = {'pending': Colors.orange, 'waiting_payment': Colors.blue, 'paid': Colors.teal, 'complete': Colors.green, 'rejected': Colors.red, 'primitive': Colors.grey};
+              return ListView(
+                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                children: [
+                  for (final status in statusOrder)
+                    if (grouped[status]?.isNotEmpty ?? false)
+                      ExpansionTile(
+                        //  initiallyExpanded: status == 'pending',
+                        leading: CircleAvatar(
+                          backgroundColor: statusColors[status],
+                          child: Icon(statusIcons[status], color: Colors.white),
+                        ),
+                        title: Row(
                           children: [
-                            ElevatedButton.icon(
-                              icon: Icon(Icons.delete, color: Colors.white, size: 2.2.h),
-                              label: Text(
-                                'حذف',
-                                style: TextStyle(fontFamily: 'JannaR', color: Colors.white, fontSize: 2.1.h),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.red,
-                                padding: EdgeInsets.symmetric(horizontal: 2.2.w, vertical: 1.2.h),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(1.5.w)),
-                                elevation: 2,
-                              ),
-                              onPressed: () async {
-                                final confirm = await showDialog<bool>(
-                                  context: context,
-                                  builder: (context) => MediaQuery(
-                                    data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
-                                    child: AlertDialog(
-                                      title: Text(
-                                        'تأكيد الحذف',
-                                        style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                      ),
-                                      content: Text('هل أنت متأكد أنك تريد حذف هذا الطلب؟', style: TextStyle(fontFamily: 'JannaR')),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () => Navigator.of(context).pop(false),
-                                          child: Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
-                                        ),
-                                        TextButton(
-                                          onPressed: () => Navigator.of(context).pop(true),
-                                          child: Text(
-                                            'حذف',
-                                            style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                );
-                                if (confirm == true) {
-                                  await FirebaseFirestore.instance.collection('special_requests').doc(doc.id).delete();
-                                }
-                              },
+                            Text(
+                              statusTitles[status] ?? status,
+                              style: const TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 17),
                             ),
-
-                            // User Info
-                            FutureBuilder<DocumentSnapshot>(
-                              future: FirebaseFirestore.instance.collection('users').doc(data['userPhone']).get(),
-                              builder: (context, userSnapshot) {
-                                if (userSnapshot.hasData && userSnapshot.data != null && userSnapshot.data!.exists) {
-                                  final userData = userSnapshot.data?.data() as Map<String, dynamic>?;
-                                  userF = userData ?? {'profile': ''};
-                                  final userAvatar = userData!['profile'];
-                                  return ListTile(
-                                    leading: userAvatar != null
-                                        ? CircleAvatar(backgroundImage: CachedNetworkImageProvider(userAvatar), radius: 2.5.h)
-                                        : CircleAvatar(
-                                            radius: 2.5.h,
-                                            child: Icon(Icons.person, size: 2.5.h),
-                                          ),
-                                    contentPadding: EdgeInsets.zero,
-                                    title: Text(
-                                      userData['name'] ?? 'بدون اسم',
-                                      style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 16),
-                                    ),
-                                    subtitle: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          userData['phone'] ?? '',
-                                          textDirection: TextDirection.rtl,
-                                          style: TextStyle(fontFamily: 'JannaR', fontSize: 14),
-                                        ),
-                                        Text(
-                                          'حالة المستخدم: ${_statusText(userF['specialOrderStatus'] ?? '')}',
-                                          style: TextStyle(fontFamily: 'JannaR', fontSize: 14, color: _statusColor(userF['specialOrderStatus'] ?? '')),
-                                        ),
-                                      ],
-                                    ),
-                                    trailing: IconButton(
-                                      icon: Icon(Icons.phone, color: Colors.deepPurple, size: 28),
-                                      onPressed: () {
-                                        final phoneNumber = userData['phone'] ?? '';
-                                        if (phoneNumber.isNotEmpty) {
-                                          launch('tel:$phoneNumber');
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+                              decoration: BoxDecoration(color: statusColors[status], borderRadius: BorderRadius.circular(12)),
+                              child: Text(
+                                '${grouped[status]!.length}',
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                        children: [
+                          ...grouped[status]!.map((doc) {
+                            final data = doc.data() as Map<String, dynamic>;
+                            return Card(
+                              color: statusColors[status]!.withOpacity(0.4),
+                              elevation: 5,
+                              margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // بيانات المستخدم
+                                    FutureBuilder<DocumentSnapshot>(
+                                      future: data['userPhone'] != null && data['userPhone'].toString().isNotEmpty ? FirebaseFirestore.instance.collection('users').doc(data['userPhone']).get() : Future.value(null),
+                                      builder: (context, userSnapshot) {
+                                        if (userSnapshot.connectionState == ConnectionState.waiting) {
+                                          return const Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 12),
+                                            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                          );
                                         }
+                                        final userData = userSnapshot.data?.data() as Map<String, dynamic>?;
+                                        return Card(
+                                          elevation: 0,
+                                          color: Colors.deepPurple.shade50,
+                                          margin: const EdgeInsets.symmetric(vertical: 8),
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(12.0),
+                                            child: Row(
+                                              children: [
+                                                if (userData != null && userData['profile'] != null && userData['profile'].toString().isNotEmpty)
+                                                  CircleAvatar(backgroundImage: CachedNetworkImageProvider(userData['profile']), radius: 22)
+                                                else
+                                                  CircleAvatar(
+                                                    backgroundColor: Colors.deepPurple[100],
+                                                    radius: 22,
+                                                    child: Icon(Icons.person, color: Colors.deepPurple, size: 22),
+                                                  ),
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                                    children: [
+                                                      Text(
+                                                        userData != null && userData['name'] != null ? userData['name'] : 'اسم غير متوفر',
+                                                        style: const TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurple),
+                                                      ),
+                                                      const SizedBox(height: 2),
+                                                      Row(
+                                                        children: [
+                                                          Icon(Icons.phone, color: Colors.grey[700], size: 16),
+                                                          const SizedBox(width: 4),
+                                                          Text(
+                                                            userData != null && userData['phone'] != null ? userData['phone'] : (data['userPhone'] ?? ''),
+                                                            style: TextStyle(fontFamily: 'JannaR', fontSize: 14, color: Colors.grey[700]),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                if ((userData != null && userData['phone'] != null && userData['phone'].toString().isNotEmpty) || (data['userPhone'] != null && data['userPhone'].toString().isNotEmpty))
+                                                  IconButton(
+                                                    icon: const Icon(Icons.phone, color: Colors.deepPurple, size: 28),
+                                                    tooltip: 'اتصال',
+                                                    onPressed: () {
+                                                      final phoneNumber = userData != null && userData['phone'] != null && userData['phone'].toString().isNotEmpty ? userData['phone'] : data['userPhone'] ?? '';
+                                                      if (phoneNumber.isNotEmpty) {
+                                                        launch('tel:$phoneNumber');
+                                                      }
+                                                    },
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
                                       },
                                     ),
-                                  );
-                                }
-                                return SizedBox();
-                              },
-                            ),
-                            const Divider(height: 24, thickness: 1),
-                            // Offer Name
-                            Row(
-                              children: [
-                                Icon(Icons.local_offer, color: Colors.amber, size: 22),
-                                SizedBox(width: 6),
-                                Text(
-                                  'اسم العرض: ',
-                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 16),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    data['offerName'] ?? '',
-                                    style: TextStyle(fontFamily: 'JannaR', fontSize: 16, color: Colors.deepPurple),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            // Status
-                            Row(
-                              children: [
-                                Icon(Icons.info_outline, color: Colors.blueGrey, size: 20),
-                                SizedBox(width: 6),
-                                Text(
-                                  'الحالة: ',
-                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                ),
-                                Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(color: _statusColor(data['status']), borderRadius: BorderRadius.circular(8)),
-                                  child: Text(
-                                    _statusText(data['status']),
-                                    style: TextStyle(fontFamily: 'JannaR', color: Colors.white, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            // Description
-                            Text(
-                              'الوصف:',
-                              style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                            ),
-                            Container(
-                              width: double.infinity,
-                              margin: EdgeInsets.symmetric(vertical: 4),
-                              padding: EdgeInsets.all(10),
-                              decoration: BoxDecoration(color: Colors.deepPurple.shade50, borderRadius: BorderRadius.circular(8)),
-                              child: Text(data['details'] ?? '', style: TextStyle(fontFamily: 'JannaR', fontSize: 15)),
-                            ),
-                            const SizedBox(height: 8),
-                            // Image
-                            if (data['imageUrl'] != null)
-                              GestureDetector(
-                                onTap: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (context) {
-                                      return MediaQuery(
-                                        data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
-                                        child: Dialog(
-                                          backgroundColor: Colors.transparent,
-                                          child: InteractiveViewer(
-                                            child: ClipRRect(
-                                              borderRadius: BorderRadius.circular(16),
-                                              child: CachedNetworkImage(
-                                                imageUrl: data['imageUrl'],
-                                                fit: BoxFit.contain,
-                                                placeholder: (context, url) => Container(
-                                                  height: 300,
-                                                  width: 300,
-                                                  color: Colors.grey[200],
-                                                  child: const Center(child: CircularProgressIndicator()),
-                                                ),
-                                                errorWidget: (context, url, error) => Container(
-                                                  height: 300,
-                                                  width: 300,
-                                                  color: Colors.grey[200],
-                                                  child: const Icon(Icons.error, color: Colors.red),
+
+                                    // رقم الطلب وتاريخ الإنشاء
+                                    Row(
+                                      children: [
+                                        Icon(statusIcons[status], color: statusColors[status], size: 22),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'رقم الطلب: ',
+                                          style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                        ),
+                                        Text(
+                                          doc.id.substring(0, 6),
+                                          style: TextStyle(fontFamily: 'JannaR', color: Colors.grey[700]),
+                                        ),
+                                        const Spacer(),
+                                        Icon(Icons.access_time, color: Colors.grey, size: 18),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          data['createdAt'] != null && data['createdAt'] is Timestamp ? _formatDate(data['createdAt']) : '',
+                                          style: TextStyle(fontFamily: 'JannaR', color: Colors.grey[700], fontSize: 13),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.delete, color: Colors.red),
+                                          tooltip: 'حذف',
+                                          onPressed: () async {
+                                            final confirm = await showDialog<bool>(
+                                              context: context,
+                                              builder: (context) => MediaQuery(
+                                                data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                                child: AlertDialog(
+                                                  title: const Text(
+                                                    'تأكيد الحذف',
+                                                    style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                                  ),
+                                                  content: const Text('هل أنت متأكد أنك تريد حذف هذا الطلب؟', style: TextStyle(fontFamily: 'JannaR')),
+                                                  actions: [
+                                                    TextButton(
+                                                      onPressed: () => Navigator.of(context).pop(false),
+                                                      child: const Text('إلغاء', style: TextStyle(fontFamily: 'JannaR')),
+                                                    ),
+                                                    TextButton(
+                                                      onPressed: () => Navigator.of(context).pop(true),
+                                                      child: const Text(
+                                                        'حذف',
+                                                        style: TextStyle(fontFamily: 'JannaR', color: Colors.red),
+                                                      ),
+                                                    ),
+                                                  ],
                                                 ),
                                               ),
+                                            );
+                                            if (confirm == true) {
+                                              await FirebaseFirestore.instance.collection('special_requests').doc(doc.id).delete();
+                                            }
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                    const Divider(height: 18, thickness: 1),
+                                    Row(
+                                      children: [
+                                        Icon(Icons.local_offer, color: Colors.amber, size: 22),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'اسم العرض: ',
+                                          style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            data['offerName'] ?? '',
+                                            style: const TextStyle(fontFamily: 'JannaR', fontSize: 16, color: Colors.deepPurple),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        Icon(Icons.info_outline, color: Colors.blueGrey, size: 20),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'الحالة: ',
+                                          style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                        ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                          decoration: BoxDecoration(color: statusColors[status], borderRadius: BorderRadius.circular(8)),
+                                          child: Text(
+                                            statusTitles[status] ?? status,
+                                            style: const TextStyle(fontFamily: 'JannaR', color: Colors.white, fontWeight: FontWeight.bold),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'الوصف:',
+                                      style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                    ),
+                                    Container(
+                                      width: double.infinity,
+                                      margin: const EdgeInsets.symmetric(vertical: 4),
+                                      padding: const EdgeInsets.all(10),
+                                      decoration: BoxDecoration(color: Colors.deepPurple.shade50, borderRadius: BorderRadius.circular(8)),
+                                      child: Text(data['details'] ?? '', style: const TextStyle(fontFamily: 'JannaR', fontSize: 15)),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    if (data['imageUrl'] != null)
+                                      GestureDetector(
+                                        onTap: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) {
+                                              return MediaQuery(
+                                                data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                                                child: Dialog(
+                                                  backgroundColor: Colors.transparent,
+                                                  child: InteractiveViewer(
+                                                    child: ClipRRect(
+                                                      borderRadius: BorderRadius.circular(16),
+                                                      child: CachedNetworkImage(
+                                                        imageUrl: data['imageUrl'],
+                                                        fit: BoxFit.contain,
+                                                        placeholder: (context, url) => Container(
+                                                          height: 300,
+                                                          width: 300,
+                                                          color: Colors.grey[200],
+                                                          child: const Center(child: CircularProgressIndicator()),
+                                                        ),
+                                                        errorWidget: (context, url, error) => Container(
+                                                          height: 300,
+                                                          width: 300,
+                                                          color: Colors.grey[200],
+                                                          child: const Icon(Icons.error, color: Colors.red),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          );
+                                        },
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(16),
+                                          child: CachedNetworkImage(
+                                            imageUrl: data['imageUrl'],
+                                            fit: BoxFit.contain,
+                                            height: 200,
+                                            placeholder: (context, url) => Container(
+                                              height: 100,
+                                              width: 100,
+                                              color: Colors.grey[200],
+                                              child: const Center(child: CircularProgressIndicator()),
+                                            ),
+                                            errorWidget: (context, url, error) => Container(
+                                              height: 300,
+                                              width: 300,
+                                              color: Colors.grey[200],
+                                              child: const Icon(Icons.error, color: Colors.red),
                                             ),
                                           ),
                                         ),
-                                      );
-                                    },
-                                  );
-                                },
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: CachedNetworkImage(
-                                    imageUrl: data['imageUrl'],
-                                    fit: BoxFit.contain,
-                                    height: 200,
-                                    placeholder: (context, url) => Container(
-                                      height: 100,
-                                      width: 100,
-                                      color: Colors.grey[200],
-                                      child: const Center(child: CircularProgressIndicator()),
+                                      ),
+                                    if (data['imageUrl'] == null)
+                                      Row(
+                                        children: [
+                                          const Icon(Icons.image_not_supported, color: Colors.grey, size: 22),
+                                          const SizedBox(width: 6),
+                                          const Text(
+                                            'لا يوجد صورة',
+                                            style: TextStyle(fontFamily: 'JannaR', color: Colors.grey),
+                                          ),
+                                        ],
+                                      ),
+                                    const SizedBox(height: 12),
+                                    // تغيير الحالة
+                                    Row(
+                                      children: [
+                                        const Icon(Icons.edit, color: Colors.deepPurple, size: 20),
+                                        const SizedBox(width: 8),
+                                        const Text(
+                                          'تغيير الحالة:',
+                                          style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        DropdownButton<String>(
+                                          value: data['status'],
+                                          items: [
+                                            DropdownMenuItem(
+                                              value: 'pending',
+                                              child: Text('قيد المراجعة', style: TextStyle(fontFamily: 'JannaR')),
+                                            ),
+                                            DropdownMenuItem(
+                                              value: 'rejected',
+                                              child: Text('مرفوض', style: TextStyle(fontFamily: 'JannaR')),
+                                            ),
+                                            DropdownMenuItem(
+                                              value: 'waiting_payment',
+                                              child: Text('بانتظار الدفع', style: TextStyle(fontFamily: 'JannaR')),
+                                            ),
+                                            DropdownMenuItem(
+                                              value: 'paid',
+                                              child: Text('مدفوع', style: TextStyle(fontFamily: 'JannaR')),
+                                            ),
+                                            DropdownMenuItem(
+                                              value: 'complete',
+                                              child: Text('مكتمل', style: TextStyle(fontFamily: 'JannaR')),
+                                            ),
+                                          ],
+                                          onChanged: (newStatus) {
+                                            if (newStatus != null) {
+                                              FirebaseFirestore.instance.collection('special_requests').doc(doc.id).update({'status': newStatus});
+                                            }
+                                          },
+                                        ),
+                                      ],
                                     ),
-                                    errorWidget: (context, url, error) => Container(
-                                      height: 300,
-                                      width: 300,
-                                      color: Colors.grey[200],
-                                      child: const Icon(Icons.error, color: Colors.red),
+                                    // بيانات المستخدم وتاريخ الإنشاء
+                                    Row(
+                                      children: [
+                                        Icon(Icons.access_time, color: Colors.grey, size: 18),
+                                        const SizedBox(width: 3),
+                                        Text(
+                                          data['createdAt'] != null && data['createdAt'] is Timestamp ? _formatDate(data['createdAt']) : '',
+                                          style: TextStyle(fontFamily: 'JannaR', color: Colors.grey[700], fontSize: 13),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                ),
-                              ),
-                            if (data['imageUrl'] == null)
-                              Row(
-                                children: [
-                                  Icon(Icons.image_not_supported, color: Colors.grey, size: 22),
-                                  SizedBox(width: 6),
-                                  Text(
-                                    'لا يوجد صورة',
-                                    style: TextStyle(fontFamily: 'JannaR', color: Colors.grey),
-                                  ),
-                                ],
-                              ),
-                            const SizedBox(height: 12),
-                            // Status Dropdown
-                            Row(
-                              children: [
-                                Icon(Icons.edit, color: Colors.deepPurple, size: 20),
-                                SizedBox(width: 8),
-                                Text(
-                                  'تغيير الحالة:',
-                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                ),
-                                SizedBox(width: 8),
-                                DropdownButton<String>(
-                                  value: data['status'],
-                                  items: [
-                                    DropdownMenuItem(
-                                      value: 'pending',
-                                      child: Text('قيد المراجعة', style: TextStyle(fontFamily: 'JannaR')),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'rejected',
-                                      child: Text('مرفوض', style: TextStyle(fontFamily: 'JannaR')),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'waiting_payment',
-                                      child: Text('بانتظار الدفع', style: TextStyle(fontFamily: 'JannaR')),
-                                    ),
-
-                                    DropdownMenuItem(
-                                      value: 'paid',
-                                      child: Text('مدفوع', style: TextStyle(fontFamily: 'JannaR')),
-                                    ),
-                                    DropdownMenuItem(
-                                      value: 'complete',
-                                      child: Text('مكتمل', style: TextStyle(fontFamily: 'JannaR')),
-                                    ),
+                                    const SizedBox(height: 8),
+                                    // ...يمكنك إضافة المزيد من الحقول أو الأزرار هنا حسب الحاجة...
                                   ],
-                                  onChanged: (newStatus) {
-                                    if (newStatus != null) {
-                                      FirebaseFirestore.instance.collection('special_requests').doc(doc.id).update({'status': newStatus});
-                                    }
-                                  },
-                                ),
-                              ],
-                            ),
-                            // Payment input
-                            if (!(data['status'] == 'paid') && !(data['status'] == 'complete') && !(data['status'] == 'rejected') && !(data['status'] == 'pending'))
-                              Padding(
-                                padding: const EdgeInsets.only(top: 8.0),
-                                child: TextField(
-                                  controller: TextEditingController(text: data['totalPrice'] != null ? data['totalPrice'].toString() : ''),
-                                  decoration: InputDecoration(labelText: 'المبلغ المطلوب', border: OutlineInputBorder(), icon: Text('ج٫م'), counterText: 'ج٫م'),
-                                  keyboardType: TextInputType.number,
-                                  onSubmitted: (value) {
-                                    final newPayment = int.tryParse(value);
-                                    if (newPayment != null) {
-                                      FirebaseFirestore.instance.collection('special_requests').doc(doc.id).update({'totalPrice': newPayment});
-                                      setState(() {});
-                                    }
-                                  },
                                 ),
                               ),
-                            if (data['transferImage'] != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 12),
-                                child: _TransferImageExpansionTile(imageUrl: data['transferImage']),
-                              ),
-                            if (data['status'] == 'complete')
-                              Center(
-                                child: Text(
-                                  'تم تأكيد الشحن',
-                                  style: TextStyle(fontFamily: 'JannaR', color: Colors.green, fontSize: 30),
-                                ),
-                              ),
-                            if (data['status'] == 'paid') _buildCostPriceInputRow(data, requests[index].id, data['userPhone'] ?? ''),
-
-                            if (data['status'] == 'rejected')
-                              Center(
-                                child: Text(
-                                  'تم رفض الطلب',
-                                  style: TextStyle(fontFamily: 'JannaR', color: Colors.red, fontSize: 30),
-                                ),
-                              ),
-                          ],
-                        ),
+                            );
+                          }).toList(),
+                        ],
                       ),
-                    );
-                  },
-                );
-              },
-            ),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -442,42 +494,9 @@ class _AdminSpecialRequestsScreenState extends State<AdminSpecialRequestsScreen>
     );
   }
 
-  Color _statusColor(String? status) {
-    switch (status) {
-      case 'pending':
-        return Colors.orange;
-      case 'approved':
-        return Colors.green;
-      case 'rejected':
-        return Colors.red;
-      case 'waiting_payment':
-        return Colors.blue;
-      case 'paid':
-        return Colors.teal;
-      case 'completed':
-        return Colors.green;
-      default:
-        return Colors.grey;
-    }
-  }
-
-  String _statusText(String? status) {
-    switch (status) {
-      case 'pending':
-        return 'قيد المراجعة';
-      case 'approved':
-        return 'مقبول';
-      case 'rejected':
-        return 'مرفوض';
-      case 'waiting_payment':
-        return 'بانتظار الدفع';
-      case 'paid':
-        return 'مدفوع';
-      case 'completed':
-        return 'مكتمل';
-      default:
-        return status ?? '';
-    }
+  String _formatDate(Timestamp ts) {
+    final dt = ts.toDate();
+    return '${dt.day}/${dt.month}/${dt.year} - ${dt.hour}:${dt.minute.toString().padLeft(2, '0')}';
   }
 }
 

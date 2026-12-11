@@ -148,7 +148,7 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
                       final productDoc = snapshot.data!.docs[index];
                       final product = productDoc.data() as Map<String, dynamic>;
                       product['id'] = productDoc.id;
-
+                      log('Product Data: $product');
                       return Card(
                         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         elevation: 2,
@@ -297,6 +297,7 @@ class _ManageProductsPageState extends State<ManageProductsPage> {
                     itemBuilder: (context, index) {
                       final product = snapshot.data!.docs[index].data() as Map<String, dynamic>;
                       return Card(
+                        color: Colors.pink[400],
                         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                         elevation: 2,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

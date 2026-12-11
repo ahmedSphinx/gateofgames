@@ -47,7 +47,7 @@ class BannedUserScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'انت معاقب',
+                    'انت معاقب 🖕',
                     style: TextStyle(color: colorScheme.error, fontWeight: FontWeight.bold, fontSize: 32, fontFamily: 'JannaR', letterSpacing: 1.2),
                     textAlign: TextAlign.center,
                   ),

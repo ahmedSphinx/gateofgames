@@ -36,7 +36,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   void initState() {
     super.initState();
     fetchProduct().then((_) {
-      updateUserProductView(userPhone: UserData.data!['phone']!, productId: widget.productId);
+      updateUserProductView(userPhone: UserData.data!['phone']!, productId: widget.productId, name: product?['name'] ?? 'unknown', gameId: product?['gameId'] ?? 'unknown');
     });
     InterstitialAdWidget.interstitialAd.showAd();
   }
@@ -71,415 +71,423 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           key: _scaffoldKey,
           backgroundColor: colorScheme.background,
           body: SafeArea(
-            child: Stack(
-              children: [
-                isLoading
-                    ? const Center(child: CircularProgressIndicator(key: Key('loadingIndicator')))
-                    : errorMsg != null
-                    ? Center(
-                        child: Text(
-                          errorMsg!,
-                          key: Key('errorMsg'),
-                          style: TextStyle(color: colorScheme.error),
-                        ),
-                      )
-                    : product == null
-                    ? Center(
-                        child: Text(
-                          'تعذر تحميل بيانات المنتج',
-                          key: Key('noProductMsg'),
-                          style: TextStyle(color: colorScheme.onBackground),
-                        ),
-                      )
-                    : MediaQuery(
-                        data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
-                        child: Directionality(
-                          textDirection: TextDirection.rtl,
-                          child: SingleChildScrollView(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.h),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Center(
-                                    child: Container(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(3.h),
-                                        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 3.h, offset: Offset(0, 3.h))],
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(3.h),
-                                        child: AspectRatio(
-                                          aspectRatio: 1.5,
-                                          child: CachedNetworkImage(
-                                            imageUrl: product!['imageUrl'],
-                                            fit: BoxFit.contain,
-                                            placeholder: (context, url) => Container(alignment: Alignment.center, child: CircularProgressIndicator()),
-                                            errorWidget: (context, url, error) => Container(
-                                              color: colorScheme.surface,
-                                              child: Icon(Icons.broken_image, size: 8.h, color: colorScheme.onSurface.withOpacity(0.5)),
-                                            ),
-                                          ),
+            child: isLoading
+                ? const Center(child: CircularProgressIndicator(key: Key('loadingIndicator')))
+                : errorMsg != null
+                ? Center(
+                    child: Text(
+                      errorMsg!,
+                      key: Key('errorMsg'),
+                      style: TextStyle(color: colorScheme.error),
+                    ),
+                  )
+                : product == null
+                ? Center(
+                    child: Text(
+                      'تعذر تحميل بيانات المنتج',
+                      key: Key('noProductMsg'),
+                      style: TextStyle(color: colorScheme.onBackground),
+                    ),
+                  )
+                : MediaQuery(
+                    data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
+                    child: SingleChildScrollView(
+                      padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.h),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+
+                            children: [
+                              Center(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(3.h),
+                                    boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 3.h, offset: Offset(0, 3.h))],
+                                  ),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(3.h),
+                                    child: AspectRatio(
+                                      aspectRatio: 1.5,
+                                      child: CachedNetworkImage(
+                                        imageUrl: product!['imageUrl'],
+                                        fit: BoxFit.fitHeight,
+                                        placeholder: (context, url) => Container(alignment: Alignment.center, child: CircularProgressIndicator()),
+                                        errorWidget: (context, url, error) => Container(
+                                          color: colorScheme.surface,
+                                          child: Icon(Icons.broken_image, size: 8.h, color: colorScheme.onSurface.withOpacity(0.5)),
                                         ),
                                       ),
                                     ),
                                   ),
-                                  SizedBox(height: 2.5.h),
-                                  Container(
-                                    padding: EdgeInsets.all(3.h),
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(3.h),
-                                      color: colorScheme.surface,
-                                      boxShadow: [BoxShadow(color: colorScheme.shadow.withOpacity(0.08), blurRadius: 2.2.h, offset: Offset(0, 1.2.h))],
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                ),
+                              ),
+                              SizedBox(height: 2.h),
+                              Container(
+                                padding: EdgeInsets.all(3.h),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(3.h),
+                                  color: colorScheme.surface,
+                                  boxShadow: [BoxShadow(color: colorScheme.shadow.withOpacity(0.08), blurRadius: 2.2.h, offset: Offset(0, 1.2.h))],
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            product!['isActive']
-                                                ? Row(
-                                                    children: [
-                                                      Icon(Icons.check_circle, color: Colors.green, size: 2.6.h),
-                                                      SizedBox(width: 1.h),
-                                                      Text(
-                                                        'مـتـوفـر',
-                                                        key: Key('isActive'),
-                                                        style: TextStyle(fontSize: 2.4.h, color: Colors.green, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                                      ),
-                                                    ],
-                                                  )
-                                                : Row(
-                                                    children: [
-                                                      Icon(Icons.cancel, color: colorScheme.error, size: 2.6.h),
-                                                      SizedBox(width: 1.h),
-                                                      Text(
-                                                        'غـيـر مـتوفر',
-
-                                                        key: Key('isActive'),
-                                                        style: TextStyle(fontSize: 2.2.h, color: colorScheme.error, fontFamily: 'JannaR', fontWeight: FontWeight.w700),
-                                                      ),
-                                                    ],
-                                                  ),
-                                            Row(children: [favButton(widget.productId), shareButton(widget.productId)]),
-                                          ],
-                                        ),
-                                        SizedBox(height: 2.2.h),
-                                        if (product!['offerOn'] == true)
-                                          Column(
-                                            crossAxisAlignment: CrossAxisAlignment.center,
-                                            children: [
-                                              Row(
+                                        product!['isActive']
+                                            ? Row(
                                                 children: [
+                                                  Icon(Icons.check_circle, color: Colors.green, size: 2.6.h),
+                                                  SizedBox(width: 1.h),
                                                   Text(
-                                                    '${product!['offerPrice'] ?? '-'}',
-                                                    style: TextStyle(fontSize: 3.4.h, color: Colors.green[700], fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                                    'مـتـوفـر',
+                                                    key: Key('isActive'),
+                                                    style: TextStyle(fontSize: 2.4.h, color: Colors.green, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
                                                   ),
+                                                ],
+                                              )
+                                            : Row(
+                                                children: [
+                                                  Icon(Icons.cancel, color: colorScheme.error, size: 2.6.h),
+                                                  SizedBox(width: 1.h),
                                                   Text(
-                                                    ' ${product!['currency'] ?? ''}',
-                                                    style: TextStyle(fontSize: 2.4.h, color: colorScheme.onSurface, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                                    'غـيـر مـتوفر',
+
+                                                    key: Key('isActive'),
+                                                    style: TextStyle(fontSize: 2.2.h, color: colorScheme.error, fontFamily: 'JannaR', fontWeight: FontWeight.w700),
                                                   ),
-                                                  SizedBox(width: 1.2.h),
-                                                  Container(
-                                                    padding: EdgeInsets.symmetric(horizontal: 1.4.h, vertical: 0.5.h),
-                                                    decoration: BoxDecoration(color: colorScheme.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(1.h)),
-                                                    child: Row(
-                                                      children: [
-                                                        Icon(Icons.local_offer, color: colorScheme.secondary, size: 14),
-                                                        const SizedBox(width: 3),
-                                                        Builder(
-                                                          builder: (context) {
-                                                            final price = product!['price'];
-                                                            final offerPrice = product!['offerPrice'];
-                                                            if (price is num && offerPrice is num && price > 0 && offerPrice < price) {
-                                                              final discount = ((price - offerPrice) / price * 100).round();
-                                                              if (discount >= 20) {
-                                                                return Text(
-                                                                  '$discount% خصم',
-                                                                  style: TextStyle(color: colorScheme.secondary, fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 1.6.h),
-                                                                );
-                                                              } else {
-                                                                return Text(
-                                                                  'عرض',
-                                                                  style: TextStyle(color: colorScheme.secondary, fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 1.6.h),
-                                                                );
-                                                              }
-                                                            }
+                                                ],
+                                              ),
+                                        Row(children: [favButton(widget.productId), shareButton(widget.productId)]),
+                                      ],
+                                    ),
+                                    SizedBox(height: 2.2.h),
+                                    if (product!['offerOn'] == true)
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Text(
+                                                '${product!['offerPrice'] ?? '-'}',
+                                                style: TextStyle(fontSize: 3.4.h, color: Colors.green[700], fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                              ),
+                                              Text(
+                                                ' ${product!['currency'] ?? ''}',
+                                                style: TextStyle(fontSize: 2.4.h, color: colorScheme.onSurface, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                              ),
+                                              SizedBox(width: 1.2.h),
+                                              Container(
+                                                padding: EdgeInsets.symmetric(horizontal: 1.4.h, vertical: 0.5.h),
+                                                decoration: BoxDecoration(color: colorScheme.secondary.withOpacity(0.15), borderRadius: BorderRadius.circular(1.h)),
+                                                child: Row(
+                                                  children: [
+                                                    Icon(Icons.local_offer, color: colorScheme.secondary, size: 14),
+                                                    const SizedBox(width: 3),
+                                                    Builder(
+                                                      builder: (context) {
+                                                        final price = product!['price'];
+                                                        final offerPrice = product!['offerPrice'];
+                                                        if (price is num && offerPrice is num && price > 0 && offerPrice < price) {
+                                                          final discount = ((price - offerPrice) / price * 100).round();
+                                                          if (discount >= 20) {
+                                                            return Text(
+                                                              '$discount% خصم',
+                                                              style: TextStyle(color: colorScheme.secondary, fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 1.6.h),
+                                                            );
+                                                          } else {
                                                             return Text(
                                                               'عرض',
                                                               style: TextStyle(color: colorScheme.secondary, fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 1.6.h),
                                                             );
-                                                          },
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              SizedBox(
-                                                width: 100.w,
-                                                child: Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  children: [
-                                                    Text(
-                                                      '${product!['price'] ?? '-'} ${product!['currency'] ?? ''}',
-                                                      style: TextStyle(
-                                                        fontSize: 2.h,
-                                                        decoration: TextDecoration.lineThrough,
-                                                        decorationColor: colorScheme.onSurface,
-                                                        decorationThickness: 2,
-                                                        color: colorScheme.error,
-                                                        fontFamily: 'JannaR',
-                                                        fontWeight: FontWeight.bold,
-                                                      ),
-                                                    ),
-                                                    Builder(
-                                                      builder: (context) {
-                                                        final expiry = product!['offerExpiry'];
-                                                        if (expiry != null && expiry is Timestamp) {
-                                                          final expiryDate = expiry.toDate();
-                                                          return CountdownTimerWidget(expiryDate: expiryDate, expiryDateColor: Colors.green, type: '');
-                                                        } else {
-                                                          return SizedBox();
+                                                          }
                                                         }
+                                                        return Text(
+                                                          'عرض',
+                                                          style: TextStyle(color: colorScheme.secondary, fontWeight: FontWeight.bold, fontFamily: 'JannaR', fontSize: 1.6.h),
+                                                        );
                                                       },
                                                     ),
                                                   ],
                                                 ),
                                               ),
                                             ],
-                                          )
-                                        else
-                                          Text(
-                                            '${product!['price'] ?? '-'} ${product!['currency'] ?? ''}',
-                                            style: TextStyle(fontSize: 2.8.h, color: colorScheme.onSurface, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
                                           ),
-                                        SizedBox(height: 2.4.h),
-                                        Text(
-                                          product!['name'] ?? 'بدون اسم',
-                                          key: const Key('productName'),
-                                          style: TextStyle(fontSize: 3.2.h, fontWeight: FontWeight.bold, color: colorScheme.onSurface, fontFamily: 'JannaR'),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                        SizedBox(height: 1.6.h),
-                                        Divider(color: colorScheme.outline.withOpacity(0.2)),
-                                        SizedBox(height: 1.6.h),
-                                        Row(
-                                          children: [
-                                            Text(
-                                              'الوصف',
-                                              key: const Key('productDescriptionTitle'),
-                                              style: TextStyle(fontSize: 2.5.h, color: colorScheme.primary, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                            ),
-                                          ],
-                                        ),
-                                        SizedBox(height: 1.8.h),
-                                        Text(
-                                          product!['description'] ?? 'aa',
-                                          key: const Key('productDescription'),
-                                          style: TextStyle(fontSize: 2.2.h, color: colorScheme.onSurface, fontFamily: 'JannaR'),
-                                        ),
-                                        SizedBox(height: 1.6.h),
-
-                                        StreamBuilder(
-                                          stream: FirebaseFirestore.instance.collection('products').doc(widget.productId).collection('ratings').snapshots(),
-                                          key: const Key('productReviewsStream'),
-                                          builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
-                                            if (snapshot.connectionState == ConnectionState.waiting) {
-                                              return const Center(child: CircularProgressIndicator());
-                                            }
-                                            if (snapshot.hasError) {
-                                              return const Center(
-                                                child: Text('تعذر تحميل التقييمات', style: TextStyle(fontFamily: 'JannaR')),
-                                              );
-                                            }
-                                            if (snapshot.data == null || snapshot.data!.docs.isEmpty) {
-                                              return SizedBox.shrink();
-                                            }
-                                            final reviews = snapshot.data!.docs;
-                                            final reviewsToShow = showAllReviews || reviews.length <= 3 ? reviews : reviews.take(3).toList();
-                                            return Column(
+                                          SizedBox(
+                                            width: 100.w,
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Divider(color: colorScheme.outline.withOpacity(0.2)),
-                                                SizedBox(height: 1.6.h),
-                                                Row(
-                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                  children: [
-                                                    Text(
-                                                      'التقيمات',
-                                                      key: const Key('productReviewsTitle'),
-                                                      style: TextStyle(fontSize: 2.5.h, color: AppColors.primary, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                                    ),
-                                                    if (reviews.length > 3)
-                                                      TextButton(
-                                                        onPressed: () {
-                                                          setState(() {
-                                                            showAllReviews = !showAllReviews;
-                                                          });
-                                                        },
-                                                        child: Text(
-                                                          showAllReviews ? 'إخفاء التقييمات' : 'عرض جميع التقييمات',
-                                                          style: TextStyle(fontFamily: 'JannaR', color: AppColors.primary, fontWeight: FontWeight.bold),
-                                                        ),
-                                                      ),
-                                                  ],
+                                                Text(
+                                                  '${product!['price'] ?? '-'} ${product!['currency'] ?? ''}',
+                                                  style: TextStyle(
+                                                    fontSize: 2.h,
+                                                    decoration: TextDecoration.lineThrough,
+                                                    decorationColor: colorScheme.onSurface,
+                                                    decorationThickness: 2,
+                                                    color: colorScheme.error,
+                                                    fontFamily: 'JannaR',
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
                                                 ),
-                                                SizedBox(height: 1.8.h),
-
-                                                ListView.builder(
-                                                  shrinkWrap: true,
-                                                  physics: const NeverScrollableScrollPhysics(),
-                                                  itemCount: reviewsToShow.length,
-                                                  itemBuilder: (context, index) {
-                                                    final review = reviewsToShow[index];
-                                                    final userPhone = review['userPhone'] ?? '';
-                                                    return FutureBuilder<DocumentSnapshot>(
-                                                      future: FirebaseFirestore.instance.collection('users').doc(userPhone).get(),
-                                                      builder: (context, userSnapshot) {
-                                                        if (userSnapshot.connectionState == ConnectionState.waiting) {
-                                                          return const ListTile(
-                                                            title: Text('جاري تحميل بيانات المستخدم...', style: TextStyle(fontFamily: 'JannaR')),
-                                                          );
-                                                        }
-                                                        if (userSnapshot.hasError || !userSnapshot.hasData || !userSnapshot.data!.exists) {
-                                                          return ListTile(
-                                                            title: Row(
-                                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                              children: [
-                                                                Text(userPhone, style: TextStyle(fontFamily: 'JannaR')),
-                                                                RatingStars(value: review['rating'] ?? 0),
-                                                              ],
-                                                            ),
-                                                            subtitle: Text(review['feedback'] ?? '', style: TextStyle(fontFamily: 'JannaR')),
-                                                          );
-                                                        }
-                                                        final userData = userSnapshot.data!.data() as Map<String, dynamic>?;
-                                                        final userName = userData?['name'] ?? userPhone;
-                                                        final userAvatar = userData?['profile'];
-                                                        return ListTile(
-                                                          leading: userAvatar != null
-                                                              ? CircleAvatar(backgroundImage: CachedNetworkImageProvider(userAvatar), radius: 2.5.h)
-                                                              : CircleAvatar(
-                                                                  radius: 2.5.h,
-                                                                  child: Icon(Icons.person, size: 2.5.h),
-                                                                ),
-                                                          title: Row(
-                                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                            children: [
-                                                              Expanded(
-                                                                child: Column(
-                                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                                  children: [
-                                                                    Text(
-                                                                      userName,
-                                                                      style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
-                                                                      overflow: TextOverflow.ellipsis,
-                                                                    ),
-                                                                    Text(
-                                                                      userPhone,
-                                                                      style: TextStyle(fontFamily: 'JannaR', fontSize: 1.6.h, color: Colors.grey),
-                                                                      overflow: TextOverflow.ellipsis,
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                              SizedBox(width: 8),
-                                                              RatingStars(value: review['rating'] ?? 0),
-                                                            ],
-                                                          ),
-                                                          subtitle: Text(review['feedback'] ?? '', style: TextStyle(fontFamily: 'JannaR')),
-                                                        );
-                                                      },
-                                                    );
+                                                Builder(
+                                                  builder: (context) {
+                                                    final expiry = product!['offerExpiry'];
+                                                    if (expiry != null && expiry is Timestamp) {
+                                                      final expiryDate = expiry.toDate();
+                                                      return CountdownTimerWidget(expiryDate: expiryDate, expiryDateColor: Colors.green, type: '');
+                                                    } else {
+                                                      return SizedBox();
+                                                    }
                                                   },
                                                 ),
                                               ],
-                                            );
-                                          },
-                                        ),
-                                        if (product!['reviews'] != null && product!['reviews'].toString().trim().isNotEmpty) ...[
-                                          Text(
-                                            product!['reviews'],
-                                            key: const Key('productReviews'),
-                                            style: TextStyle(fontSize: 2.2.h, color: AppColors.boldBlackMOre, fontFamily: 'JannaR'),
+                                            ),
                                           ),
                                         ],
-                                      ],
+                                      )
+                                    else
+                                      Text(
+                                        '${product!['price'] ?? '-'} ${product!['currency'] ?? ''}',
+                                        style: TextStyle(fontSize: 2.8.h, color: colorScheme.onSurface, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                      ),
+                                    SizedBox(height: 2.4.h),
+                                    Text(
+                                      product!['name'] ?? 'بدون اسم',
+                                      key: const Key('productName'),
+                                      style: TextStyle(fontSize: 3.2.h, fontWeight: FontWeight.bold, color: colorScheme.onSurface, fontFamily: 'JannaR'),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                  ),
-                                  SizedBox(height: 1.8.h),
-                                  Row(
-                                    children: [
-                                      if (false)
-                                        // ignore: dead_code
-                                        if (product!['isActive'])
-                                          if (!widget.isService || !product!['isActive'])
-                                            Container(
-                                              height: 6.2.h,
-                                              width: 6.2.h,
-                                              margin: EdgeInsets.only(left: 1.2.h),
-                                              child: ElevatedButton(
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor: cartList.contains(widget.productId) ? AppColors.offWhite : AppColors.primary,
-                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(1.8.h)),
-                                                  padding: EdgeInsets.zero,
-                                                  elevation: 3,
-                                                ),
-                                                onPressed: product!['isActive'] == true
-                                                    ? () async {
-                                                        await _addToCart(widget.productId);
-                                                      }
-                                                    : null,
-                                                child: cartList.contains(widget.productId)
-                                                    ? Icon(Icons.remove_shopping_cart_outlined, color: AppColors.primary, size: 3.2.h)
-                                                    : Icon(Icons.add_shopping_cart_outlined, color: Colors.white, size: 3.2.h),
+                                    SizedBox(height: 1.6.h),
+                                    if (product!['description'] != null && product!['description'].toString().isNotEmpty)
+                                      Column(
+                                        children: [
+                                          Divider(color: colorScheme.outline.withOpacity(0.2)),
+                                          SizedBox(height: 1.6.h),
+                                          Row(
+                                            children: [
+                                              Text(
+                                                'الوصف',
+                                                key: const Key('productDescriptionTitle'),
+                                                style: TextStyle(fontSize: 2.5.h, color: colorScheme.primary, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
                                               ),
+                                            ],
+                                          ),
+                                          SizedBox(height: 1.8.h),
+                                          Text(
+                                            product!['description'] ?? 'aa',
+                                            key: const Key('productDescription'),
+                                            style: TextStyle(fontSize: 2.2.h, color: colorScheme.onSurface, fontFamily: 'JannaR'),
+                                          ),
+                                          SizedBox(height: 1.6.h),
+                                        ],
+                                      ),
+                                    StreamBuilder(
+                                      stream: FirebaseFirestore.instance.collection('products').doc(widget.productId).collection('ratings').snapshots(),
+                                      key: const Key('productReviewsStream'),
+                                      builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
+                                        if (snapshot.connectionState == ConnectionState.waiting) {
+                                          return const Center(child: CircularProgressIndicator());
+                                        }
+                                        if (snapshot.hasError) {
+                                          return const Center(
+                                            child: Text('تعذر تحميل التقييمات', style: TextStyle(fontFamily: 'JannaR')),
+                                          );
+                                        }
+                                        if (snapshot.data == null || snapshot.data!.docs.isEmpty) {
+                                          return SizedBox.shrink();
+                                        }
+                                        final reviews = snapshot.data!.docs;
+                                        final reviewsToShow = showAllReviews || reviews.length <= 3 ? reviews : reviews.take(3).toList();
+                                        return Column(
+                                          children: [
+                                            Divider(color: colorScheme.outline.withOpacity(0.2)),
+                                            SizedBox(height: 1.6.h),
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(
+                                                  'التقيمات',
+                                                  key: const Key('productReviewsTitle'),
+                                                  style: TextStyle(fontSize: 2.5.h, color: AppColors.primary, fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                                ),
+                                                if (reviews.length > 3)
+                                                  TextButton(
+                                                    onPressed: () {
+                                                      setState(() {
+                                                        showAllReviews = !showAllReviews;
+                                                      });
+                                                    },
+                                                    child: Text(
+                                                      showAllReviews ? 'إخفاء التقييمات' : 'عرض جميع التقييمات',
+                                                      style: TextStyle(fontFamily: 'JannaR', color: AppColors.primary, fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ),
+                                              ],
                                             ),
+                                            SizedBox(height: 1.8.h),
 
-                                      Expanded(
-                                        child: SizedBox(
-                                          // height: 6.2.h,
+                                            ListView.builder(
+                                              shrinkWrap: true,
+                                              physics: const NeverScrollableScrollPhysics(),
+                                              itemCount: reviewsToShow.length,
+                                              itemBuilder: (context, index) {
+                                                final review = reviewsToShow[index];
+                                                final userPhone = review['userPhone'] ?? '';
+                                                return FutureBuilder<DocumentSnapshot>(
+                                                  future: FirebaseFirestore.instance.collection('users').doc(userPhone).get(),
+                                                  builder: (context, userSnapshot) {
+                                                    if (userSnapshot.connectionState == ConnectionState.waiting) {
+                                                      return const ListTile(
+                                                        title: Text('جاري تحميل بيانات المستخدم...', style: TextStyle(fontFamily: 'JannaR')),
+                                                      );
+                                                    }
+                                                    if (userSnapshot.hasError || !userSnapshot.hasData || !userSnapshot.data!.exists) {
+                                                      return ListTile(
+                                                        title: Row(
+                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                          children: [
+                                                            Text(userPhone, style: TextStyle(fontFamily: 'JannaR')),
+                                                            RatingStars(value: review['rating'] ?? 0),
+                                                          ],
+                                                        ),
+                                                        subtitle: Text(review['feedback'] ?? '', style: TextStyle(fontFamily: 'JannaR')),
+                                                      );
+                                                    }
+                                                    final userData = userSnapshot.data!.data() as Map<String, dynamic>?;
+                                                    final userName = userData?['name'] ?? userPhone;
+                                                    final userAvatar = userData?['profile'];
+                                                    return ListTile(
+                                                      leading: userAvatar != null
+                                                          ? CircleAvatar(backgroundImage: CachedNetworkImageProvider(userAvatar), radius: 2.5.h)
+                                                          : CircleAvatar(
+                                                              radius: 2.5.h,
+                                                              child: Icon(Icons.person, size: 2.5.h),
+                                                            ),
+                                                      title: Row(
+                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                        children: [
+                                                          Expanded(
+                                                            child: Column(
+                                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                                              children: [
+                                                                Text(
+                                                                  userName,
+                                                                  style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                                Text(
+                                                                  userPhone,
+                                                                  style: TextStyle(fontFamily: 'JannaR', fontSize: 1.6.h, color: Colors.grey),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          SizedBox(width: 8),
+                                                          RatingStars(value: review['rating'] ?? 0),
+                                                        ],
+                                                      ),
+                                                      subtitle: Text(review['feedback'] ?? '', style: TextStyle(fontFamily: 'JannaR')),
+                                                    );
+                                                  },
+                                                );
+                                              },
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    ),
+                                    if (product!['reviews'] != null && product!['reviews'].toString().trim().isNotEmpty) ...[
+                                      Text(
+                                        product!['reviews'],
+                                        key: const Key('productReviews'),
+                                        style: TextStyle(fontSize: 2.2.h, color: AppColors.boldBlackMOre, fontFamily: 'JannaR'),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                              SizedBox(height: 1.8.h),
+                            ],
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Row(
+                                children: [
+                                  if (false)
+                                    // ignore: dead_code
+                                    if (product!['isActive'])
+                                      if (!widget.isService || !product!['isActive'])
+                                        Container(
+                                          height: 6.2.h,
+                                          width: 6.2.h,
+                                          margin: EdgeInsets.only(left: 1.2.h),
                                           child: ElevatedButton(
-                                            key: const Key('buyNowButton'),
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppColors.primary,
+                                              backgroundColor: cartList.contains(widget.productId) ? AppColors.offWhite : AppColors.primary,
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(1.8.h)),
-                                              padding: EdgeInsets.symmetric(vertical: 1.2.h),
+                                              padding: EdgeInsets.zero,
                                               elevation: 3,
                                             ),
                                             onPressed: product!['isActive'] == true
-                                                ? () {
-                                                    _showBuyModalBottomSheet(context, product!);
+                                                ? () async {
+                                                    await _addToCart(widget.productId);
                                                   }
                                                 : null,
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                Icon(Icons.shopping_bag, color: Colors.white, size: 2.4.h),
-                                                SizedBox(width: 1.w),
-                                                Text(
-                                                  'شراء الآن',
-                                                  style: TextStyle(fontSize: 2.7.h, color: Colors.white, fontFamily: 'JannaR'),
-                                                ),
-                                              ],
-                                            ),
+                                            child: cartList.contains(widget.productId)
+                                                ? Icon(Icons.remove_shopping_cart_outlined, color: AppColors.primary, size: 3.2.h)
+                                                : Icon(Icons.add_shopping_cart_outlined, color: Colors.white, size: 3.2.h),
                                           ),
                                         ),
+
+                                  Expanded(
+                                    child: SizedBox(
+                                      // height: 6.2.h,
+                                      child: ElevatedButton(
+                                        key: const Key('buyNowButton'),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors.primary,
+                                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(1.8.h)),
+                                          padding: EdgeInsets.symmetric(vertical: 1.2.h),
+                                          elevation: 3,
+                                        ),
+                                        onPressed: product!['isActive'] == true
+                                            ? () {
+                                                _showBuyModalBottomSheet(context, product!);
+                                              }
+                                            : null,
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Icon(Icons.shopping_bag, color: Colors.white, size: 2.4.h),
+                                            SizedBox(width: 1.w),
+                                            Text(
+                                              'شراء الآن',
+                                              style: TextStyle(fontSize: 2.7.h, color: Colors.white, fontFamily: 'JannaR'),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ],
+                                    ),
                                   ),
-                                  SizedBox(height: 3.2.h),
-                                  SizedBox(height: 3.2.h),
                                 ],
                               ),
-                            ),
+                              //   SizedBox(height: 3.2.h),
+                              BannerAdWidget(),
+                            ],
                           ),
-                        ),
+                        ],
                       ),
-                Positioned(left: 0, right: 0, bottom: 0, child: BannerAdWidget()),
-              ],
-            ),
+                    ),
+                  ),
           ),
         );
       },
@@ -830,7 +838,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     return IconButton(
       key: Key('favButton_\u007f$productId'),
-      style: ElevatedButton.styleFrom(backgroundColor: colorScheme.surfaceVariant),
+      style: ElevatedButton.styleFrom(backgroundColor: colorScheme.background),
       icon: Icon(
         (UserData.data != null && (UserData.data!['favList'] as List).contains(productId)) ? Icons.favorite : Icons.favorite_border,
         color: (UserData.data != null && (UserData.data!['favList'] as List).contains(productId)) ? colorScheme.error : colorScheme.onSurface.withOpacity(0.7),
@@ -940,7 +948,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     }
   }
 
-  Future<void> updateUserProductView({required String userPhone, required String productId}) async {
+  Future<void> updateUserProductView({required String userPhone, required String productId, required String name, required String gameId}) async {
     final userRef = FirebaseFirestore.instance.collection('users').doc(userPhone);
     final productRef = FirebaseFirestore.instance.collection('products').doc(productId);
     final now = Timestamp.now();
@@ -951,7 +959,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
       updatedViews[productId]['count'] += 1;
       updatedViews[productId]['lastViewed'] = now;
     } else {
-      updatedViews[productId] = {'count': 1, 'lastViewed': now};
+      updatedViews[productId] = {'count': 1, 'lastViewed': now, 'name': name, 'gameId': gameId};
     }
     await userRef.update({'views': updatedViews});
     await FirebaseFirestore.instance.runTransaction((tx) async {

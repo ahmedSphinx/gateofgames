@@ -9,7 +9,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.company.gateofgames</string>
+	<string>com.company.ios.gateofgames</string>
 	<key>PROJECT_ID</key>
 	<string>elbabastore-73a2a</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +25,8 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:852092317635:ios:b7bcf025acd3086370d776</string>
+	<string>1:852092317635:ios:09acd1d0ca8a6d2170d776</string>
+	<key>DATABASE_URL</key>
+	<string>https://elbabastore-73a2a-default-rtdb.firebaseio.com</string>
 </dict>
 </plist>

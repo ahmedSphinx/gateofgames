@@ -2,15 +2,15 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:gateofgames/global/constants.dart';
 
 class UserData {
-  static Map<String, dynamic>? data;
-  static String? phone;
+  static Map<String, dynamic>? data = {};
+  static String? phone = '1';
 
   static Future<void> fetchUser(String phone) async {
     final doc = await FirebaseFirestore.instance.collection('users').doc(phone).get();
     if (doc.exists) {
       data = doc.data();
       phone = doc.id.toString();
-      Constarcts.myLoggingINS(data);
+      Constarcts.myLoggingF(data);
     }
   }
 
@@ -21,7 +21,7 @@ class UserData {
 
 class AdsData {
   static List<Map<String, dynamic>> _cache = [];
-  static DateTime? _lastFetched;
+  //static DateTime? _lastFetched;
 
   static List<Map<String, dynamic>> get data => _cache;
 
@@ -38,7 +38,7 @@ class AdsData {
         return map;
       }).toList();
 
-      _lastFetched = DateTime.now();
+    //  _lastFetched = DateTime.now();
     }
   }
 

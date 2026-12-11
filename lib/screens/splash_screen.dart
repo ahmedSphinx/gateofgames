@@ -2,6 +2,7 @@ import 'dart:io' show Platform;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/global/constants.dart';
@@ -15,6 +16,7 @@ import 'package:gateofgames/screens/user_screens/update_required_screen.dart';
 import 'package:gateofgames/screens/user_screens/main_screen.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:in_app_update/in_app_update.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
@@ -57,47 +59,52 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   Future<void> _checkUser() async {
     final user = FirebaseAuth.instance.currentUser;
     await Future.delayed(const Duration(seconds: 5));
-    // Consistent splash delay
     if (user?.phoneNumber != null) {
       try {
         await UserData.fetchUser(user!.phoneNumber!);
-        final isBanned = UserData.data?['isBanned'] ?? false;
-        Constarcts.myLoggingF('isBanned: $isBanned');
 
-        if (isBanned) {
-          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const BannedUserScreen()), (route) => false);
-        } else {
-          final role = UserData.data?['role'];
-          Constarcts.myLoggingF('User role: $role');
-          if (!mounted) return;
-          FirebaseMessaging.instance.getToken().then((token) async {
-            if (token != null) {
-              await UserData.updateUser(user.phoneNumber!, {'token': token, 'appVersion': appVersion});
-              UserData.data?['token'] = token;
-            }
-          });
+        if (UserData.data!.isNotEmpty) {
+          final isBanned = UserData.data?['isBanned'] ?? false;
+          Constarcts.myLoggingF('isBanned: $isBanned');
 
-          if (!mounted) return;
-          await fetchData();
-          if (role == 'admin') {
-            if (AdsData.data.isEmpty) {
-              Constarcts.myLoggingF('No ads available');
-            } else {
-              Constarcts.myLoggingF('Ads fetched successfully');
-            }
-            Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const AdminDashboard()), (route) => false);
-          } else if (role == 'manager') {
-            Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => ManagerDashboard()), (route) => false);
-          } else if (role == 'user') {
-            await fetchData();
-
-            if (UserData.data?['phone'] == '+201030020158') {
-              UserData.updateUser('+201030020158', {'role': 'admin'});
-            }
-            Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => MainScreen()), (route) => false);
+          if (isBanned) {
+            Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const BannedUserScreen()), (route) => false);
           } else {
-            Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => MainScreen()), (route) => false);
+            final role = UserData.data?['role'];
+            Constarcts.myLoggingF('User role: $role');
+            if (!mounted) return;
+            FirebaseMessaging.instance.getToken().then((token) async {
+              if (token != null) {
+                await UserData.updateUser(user.phoneNumber!, {'token': token, 'appVersion': appVersion});
+                UserData.data?['token'] = token;
+              }
+            });
+
+            if (!mounted) return;
+            await fetchData();
+            if (role == 'admin') {
+              if (AdsData.data.isEmpty) {
+                Constarcts.myLoggingF('No ads available');
+              } else {
+                Constarcts.myLoggingF('Ads fetched successfully');
+              }
+              Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const AdminDashboard()), (route) => false);
+            } else if (role == 'manager') {
+              Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => ManagerDashboard()), (route) => false);
+            } else if (role == 'user') {
+              await fetchData();
+
+              if (UserData.data?['phone'] == '+201030020158') {
+                UserData.updateUser('+201030020158', {'role': 'admin'});
+              }
+              Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => MainScreen()), (route) => false);
+            } else {
+              Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => MainScreen()), (route) => false);
+            }
           }
+        } else {
+          if (!mounted) return;
+          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (_) => const LoginScreen()), (route) => false);
         }
       } catch (e) {
         if (mounted) {
@@ -114,38 +121,21 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   var appVersion = '';
 
   Future<void> checkVersion(BuildContext context) async {
-    try {
-      // جِيب نسخة التطبيق الحالية
-      final packageInfo = await PackageInfo.fromPlatform();
-      final currentVersion = packageInfo.version;
-      appVersion = currentVersion;
-
-      // جِيب بيانات النسخة من Firestore
-      final doc = await FirebaseFirestore.instance.collection('settings').doc('versions').get();
-
-      if (doc.exists) {
-        final latestVersion = doc.data()?['android'] ?? '';
-        final canUpdateLater = doc.data()?['later'] ?? false;
-        final appUrl = Platform.isAndroid ? (doc.data()?['androidUrl'] ?? '') : (doc.data()?['iosUrl'] ?? '');
-
-        if (latestVersion != currentVersion) {
-          debugPrint('Latest version: $latestVersion, Current version: $currentVersion, Can update later: $canUpdateLater');
-
-          if (context.mounted) {
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (_) => UpdateRequiredScreen(canUpdateLater: canUpdateLater, appVersion: currentVersion, appUrl: appUrl),
-              ),
-            );
-          }
+    final packageInfo = await PackageInfo.fromPlatform();
+    final currentVersion = packageInfo.version;
+    appVersion = currentVersion;
+    if (!kDebugMode) {
+      if (context.mounted) {
+        final result = await InAppUpdate.checkForUpdate();
+        Constarcts.myLoggingINS(result);
+        if (result.updateAvailability == UpdateAvailability.updateAvailable) {
+          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => UpdateRequiredScreen(appVersion: currentVersion)));
         }
       }
-    } catch (e) {
-      debugPrint("Version check failed: $e");
     }
-  }
 
-  //"-10: Install Error(-10): The app is not owned by any user on this device. An app is "owned" if it has been acquired from Play. (…"
+    // جِيب بيانات النسخة من Firestore
+  }
 
   Future<void> showUserInfoDialog() async {
     String name = '';
@@ -227,93 +217,90 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 gradient: LinearGradient(colors: [AppColors.primary.withOpacity(0.95), AppColors.secColor.withOpacity(0.95)], begin: Alignment.topCenter, end: Alignment.bottomCenter),
               ),
               child: SafeArea(
-                child: Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      //SizedBox(height: 10.h),
-                      ScaleTransition(
-                        scale: _logoScale,
-                        child: AnimatedOpacity(
-                          opacity: 1.0,
-                          duration: const Duration(seconds: 1),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.rectangle,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.25), blurRadius: 3.h, offset: Offset(0, 1.5.h))],
-                              color: Colors.white,
-                            ),
-                            padding: EdgeInsets.all(1.h),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.asset('assets/logo/logoF.png', width: 33.w, height: 33.w, fit: BoxFit.contain),
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 3.h),
-                      FadeTransition(
-                        opacity: _titleOpacity,
-                        child: Text(
-                          'GATE OF GAMES',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: 'JannaR',
-                            fontWeight: FontWeight.bold,
-                            fontSize: 4.5.h,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ScaleTransition(
+                      scale: _logoScale,
+                      child: AnimatedOpacity(
+                        opacity: 1.0,
+                        duration: const Duration(seconds: 1),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.rectangle,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [BoxShadow(color: AppColors.primary.withOpacity(0.25), blurRadius: 3.h, offset: Offset(0, 1.5.h))],
                             color: Colors.white,
-                            letterSpacing: 6,
-                            shadows: [Shadow(color: AppColors.primary.withOpacity(0.25), blurRadius: 2.h, offset: Offset(0, 0.5.h))],
+                          ),
+                          padding: EdgeInsets.all(1.h),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: Image.asset('assets/logo/logoF.png', width: 33.w, height: 33.w, fit: BoxFit.contain),
                           ),
                         ),
                       ),
-                      SizedBox(height: 2.5.h),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8.w),
-                        child: Card(
-                          elevation: 4,
-                          color: Colors.white.withOpacity(0.85),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 2.w),
-                            child: Column(
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 3)),
-                                    SizedBox(width: 2.w),
-                                    Text(
-                                      'جارٍ التحميل...',
-                                      style: TextStyle(fontFamily: 'JannaR', fontSize: 1.8.h, color: AppColors.primary, fontWeight: FontWeight.w600),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 1.5.h),
-                                Text(
-                                  'بوابتك لعالم الألعاب\nيرجى الانتظار...',
-                                  textAlign: TextAlign.center,
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontFamily: 'JannaR',
-                                    fontSize: 1.7.h,
-                                    color: AppColors.secColor.withOpacity(0.8),
-                                    fontWeight: FontWeight.w500,
-                                    letterSpacing: 1.2,
-                                    shadows: [Shadow(color: AppColors.primary.withOpacity(0.12), blurRadius: 1.h, offset: Offset(0, 0.2.h))],
+                    ),
+                    SizedBox(height: 3.h),
+                    FadeTransition(
+                      opacity: _titleOpacity,
+                      child: Text(
+                        'GATE OF GAMES',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontFamily: 'JannaR',
+                          fontWeight: FontWeight.bold,
+                          fontSize: 4.5.h,
+                          color: Colors.white,
+                          letterSpacing: 6,
+                          shadows: [Shadow(color: AppColors.primary.withOpacity(0.25), blurRadius: 2.h, offset: Offset(0, 0.5.h))],
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 2.5.h),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      child: Card(
+                        elevation: 4,
+                        color: Colors.white.withOpacity(0.85),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 2.w),
+                          child: Column(
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SizedBox(width: 24, height: 24, child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 3)),
+                                  SizedBox(width: 2.w),
+                                  Text(
+                                    'جارٍ التحميل...',
+                                    style: TextStyle(fontFamily: 'JannaR', fontSize: 1.8.h, color: AppColors.primary, fontWeight: FontWeight.w600),
                                   ),
+                                ],
+                              ),
+                              SizedBox(height: 1.5.h),
+                              Text(
+                                'بوابتك لعالم الألعاب\nيرجى الانتظار...',
+                                textAlign: TextAlign.center,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: 'JannaR',
+                                  fontSize: 1.7.h,
+                                  color: AppColors.secColor.withOpacity(0.8),
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: 1.2,
+                                  shadows: [Shadow(color: AppColors.primary.withOpacity(0.12), blurRadius: 1.h, offset: Offset(0, 0.2.h))],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             );

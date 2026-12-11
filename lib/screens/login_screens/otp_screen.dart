@@ -73,13 +73,16 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
     );
   }
 
-  String generateInviteCode(String name) {
-    //    final prefix = name.trim().toUpperCase().substring(0, 3);
-
+  String generateInviteCode(String name, String phone) {
     final prefix = name.trim().toUpperCase().padRight(3, 'X').substring(0, 3);
-    final timestamp = DateTime.now().millisecondsSinceEpoch.toString().substring(9); // آخر أرقام من الوقت
-    final random = rrr.Random().nextInt(900) + 100;
-    return '$prefix$timestamp$random'; // مثال: AHM523123
+
+    final seconds = DateTime.now().second.toString().padLeft(2, '0');
+
+    final numericPhone = phone.replaceAll(RegExp(r'\D'), '');
+
+    final phonePart = numericPhone.length >= 5 ? numericPhone.substring(numericPhone.length - 5) : numericPhone.padLeft(5, '0'); // لو الرقم أقل من 5 أرقام نكمله بأصفار
+
+    return '$prefix$seconds$phonePart';
   }
 
   Future<String> _showUserInfoDialog() async {
@@ -218,6 +221,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
             'isOnline': false,
             'isVerified': false,
             'isBanned': false,
+            'isRatedApp': false,
             "lastLoginDate": Timestamp.now(),
             "claimedDays": {},
             "consecutiveDays": 0,
@@ -236,7 +240,7 @@ class _OtpScreenState extends State<OtpScreen> with CodeAutoFill {
           final name = await _showUserInfoDialog();
           if (!mounted) return;
           final enteredCode = widget.refCode['isActive'] ? widget.refCode['invitedBy'] : '';
-          final myCode = generateInviteCode(name).toUpperCase();
+          final myCode = generateInviteCode(name, phone!).toUpperCase();
           Constarcts.myLoggingF('Generated invite code: $myCode');
           await FirebaseFirestore.instance.collection('users').doc(phone).update({'inviteCode': myCode, 'invitedBy': enteredCode});
           if (enteredCode.isNotEmpty) {

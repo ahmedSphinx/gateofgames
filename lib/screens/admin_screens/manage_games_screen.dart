@@ -31,6 +31,8 @@ class _ManageGamesPageState extends State<ManageGamesPage> {
             ),
           ],
         ),
+        backgroundColor: Theme.of(context).colorScheme.background,
+
         body: StreamBuilder<QuerySnapshot>(
           stream: FirebaseFirestore.instance.collection('games').orderBy('order').snapshots(),
           builder: (context, snapshot) {

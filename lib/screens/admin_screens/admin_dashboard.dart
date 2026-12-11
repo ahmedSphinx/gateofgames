@@ -1,4 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:gateofgames/screens/admin_screens/admin_app_reviews_dashboard.dart';
 import 'package:gateofgames/screens/admin_screens/backups/back.dart';
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/global/app_data.dart';
@@ -34,6 +36,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
   int gamesCount = 0;
   int productsCount = 0;
   int ordersCount = 0;
+  int specialOrdersCount = 0;
   int usersCount = 0;
   bool isLoading = true;
   bool isShowfetchAccountingSummary = false;
@@ -55,7 +58,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
       // gamesCount = games.docs.length;
       // productsCount = products.docs.length;
       // usersCount = users.docs.length;
-      getdaraCounts()
+      getDataCounts()
           .then((_) {
             setState(() {});
           })
@@ -84,14 +87,15 @@ class _AdminDashboardState extends State<AdminDashboard> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: Colors.white, size: 3.h),
+                Icon(icon, color: Colors.white),
                 SizedBox(width: 1.5.w),
                 Expanded(
                   child: Center(
                     child: Text(
                       label,
                       maxLines: 3,
-                      style: TextStyle(fontFamily: 'JannaR', fontSize: 2.5.h, fontWeight: FontWeight.bold, color: Colors.white),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontFamily: 'JannaR', /*  fontSize: 2.5.h, */ fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                   ),
                 ),
@@ -157,15 +161,17 @@ class _AdminDashboardState extends State<AdminDashboard> {
     }
   }
 
-  getdaraCounts() async {
+  getDataCounts() async {
     final users = await FirebaseFirestore.instance.collection('users').count().get();
-    final games = await FirebaseFirestore.instance.collection('games').count().get();
+    final games = await GamesData.gamesListData!.length;
     final products = await FirebaseFirestore.instance.collection('products').count().get();
     final orders = await FirebaseFirestore.instance.collection('orders').count().get();
+    final specialOrders = await FirebaseFirestore.instance.collection('special_requests').count().get();
 
-    gamesCount = games.count!;
+    gamesCount = games;
     productsCount = products.count!;
     ordersCount = orders.count!;
+    specialOrdersCount = specialOrders.count!;
     usersCount = users.count!;
   }
 
@@ -338,7 +344,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
             child: DefaultTextStyle(
               style: Theme.of(context).textTheme.bodyMedium ?? TextStyle(fontFamily: 'JannaR', fontSize: 16.sp),
               child: RefreshIndicator(
-                onRefresh: () => getdaraCounts().then((_) {
+                onRefresh: () => getDataCounts().then((_) {
                   setState(() {});
                 }),
                 child: SingleChildScrollView(
@@ -365,6 +371,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
                                 ),
                                 Text(
                                   'إجمالي الطلبات: $ordersCount',
+                                  style: TextStyle(fontFamily: 'JannaR', fontSize: 2.5.h, fontWeight: FontWeight.bold, color: Colors.blueGrey),
+                                ),
+                                Text(
+                                  'إجمالي الطلبات الخاصة: $specialOrdersCount',
                                   style: TextStyle(fontFamily: 'JannaR', fontSize: 2.5.h, fontWeight: FontWeight.bold, color: Colors.blueGrey),
                                 ),
                               ],
@@ -405,7 +415,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                       SizedBox(height: 3.h),
                       GridView.count(
                         shrinkWrap: true,
-                        crossAxisCount: 2,
+                        crossAxisCount: orientation == Orientation.landscape ? 3 : 2,
                         crossAxisSpacing: 3.w,
                         mainAxisSpacing: 3.w,
                         childAspectRatio: 2.2,
@@ -546,7 +556,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                           /*   SizedBox(height: 3.h),
                           SizedBox(height: 3.h), */
                           _dashboardButton('مراجعة الطلبات', Icons.shopify_outlined, AppColors.primary, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ReviewOrdersPage()))),
-                          _dashboardButton('الطلبات الخاصه', Icons.shopping_bag_outlined, Colors.lime, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AdminSpecialRequestsScreen()))),
+                          _dashboardButton('الطلبات الخاصه', Icons.shopping_bag_outlined, AppColors.secColor, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AdminSpecialRequestsScreen()))),
                           _dashboardButton('إدارة الألعاب', Icons.games_outlined, AppColors.lightGreen, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageGamesPage()))),
                           _dashboardButton('إدارة المنتجات', Icons.category_outlined, AppColors.offWhite1, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageProductsPage()))),
                           _dashboardButton('إدارة الخدمات', Icons.miscellaneous_services, Colors.yellow[800]!, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ManageServicesPage()))),
@@ -559,6 +569,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                           if (UserData.data!['phone'] == '+201030020158' || UserData.data!['phone'] == '+201234567891')
                             _dashboardButton('إدارة الإعلانات', Icons.ads_click_outlined, AppColors.orangeBold, () => Navigator.push(context, MaterialPageRoute(builder: (context) => const AdminAdsPage()))),
                           _dashboardButton('الإعلانتي', Icons.ads_click_outlined, AppColors.secColor, () => Navigator.push(context, MaterialPageRoute(builder: (context) => UserAdsPreview()))),
+                          _dashboardButton('إدارة تقييمات التطبيق', Icons.star, AppColors.star, () => Navigator.push(context, MaterialPageRoute(builder: (context) => AdminAppReviewsDashboard()))),
                         ],
                       ),
                       SizedBox(height: 3.h),

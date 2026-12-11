@@ -56,9 +56,21 @@ class _FavoritesListScreenState extends State<FavoritesListScreen> {
             ),
       body: favList.isEmpty
           ? Center(
-              child: Text(
-                'لا يوجد منتجات مفضلة',
-                style: TextStyle(fontFamily: 'JannaR', fontSize: 18, color: colorScheme.onSurface.withOpacity(0.7)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.favorite_border, color: colorScheme.primary, size: 60),
+                  SizedBox(height: 2.h),
+                  Text(
+                    'لا يوجد منتجات مفضلة',
+                    style: TextStyle(fontFamily: 'JannaR', fontSize: 20, color: colorScheme.onSurface.withOpacity(0.7), fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 1.h),
+                  Text(
+                    'يمكنك إضافة المنتجات إلى المفضلة بالنقر على أيقونة القلب',
+                    style: TextStyle(fontFamily: 'JannaR', fontSize: 15, color: colorScheme.onSurface.withOpacity(0.5)),
+                  ),
+                ],
               ),
             )
           : FutureBuilder<List<Map<String, dynamic>>>(
@@ -87,17 +99,30 @@ class _FavoritesListScreenState extends State<FavoritesListScreen> {
                 }
                 if (!snapshot.hasData || snapshot.data!.isEmpty) {
                   return Center(
-                    child: Text(
-                      'لا يوجد منتجات مفضلة',
-                      style: TextStyle(fontFamily: 'JannaR', fontSize: 18, color: colorScheme.onSurface.withOpacity(0.7)),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.favorite_border, color: colorScheme.primary, size: 60),
+                        SizedBox(height: 2.h),
+                        Text(
+                          'لا يوجد منتجات مفضلة',
+                          style: TextStyle(fontFamily: 'JannaR', fontSize: 20, color: colorScheme.onSurface.withOpacity(0.7), fontWeight: FontWeight.bold),
+                        ),
+                        SizedBox(height: 1.h),
+                        Text(
+                          'يمكنك إضافة المنتجات إلى المفضلة بالنقر على أيقونة القلب',
+                          style: TextStyle(fontFamily: 'JannaR', fontSize: 15, color: colorScheme.onSurface.withOpacity(0.5)),
+                        ),
+                      ],
                     ),
                   );
                 }
                 final products = snapshot.data!;
                 return Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                  child: ListView.builder(
+                  padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+                  child: ListView.separated(
                     itemCount: products.length,
+                    separatorBuilder: (context, i) => SizedBox(height: 1.5.h),
                     itemBuilder: (context, index) {
                       final product = products[index];
                       final productId = product['id'];
@@ -105,25 +130,27 @@ class _FavoritesListScreenState extends State<FavoritesListScreen> {
                         onTap: () {
                           Navigator.push(context, MaterialPageRoute(builder: (context) => ProductDetailsScreen(productId: productId)));
                         },
-                        child: Container(
+                        child: AnimatedContainer(
+                          duration: Duration(milliseconds: 200),
+                          curve: Curves.easeInOut,
                           margin: EdgeInsets.symmetric(vertical: 0.5.h),
                           decoration: BoxDecoration(
                             color: colorScheme.surface,
                             borderRadius: BorderRadius.circular(18),
-                            boxShadow: [BoxShadow(color: colorScheme.primary.withOpacity(0.08), spreadRadius: 1, blurRadius: 16, offset: Offset(0, 6))],
-                            border: Border.all(color: colorScheme.primary.withOpacity(0.10), width: 1.2),
+                            boxShadow: [BoxShadow(color: colorScheme.primary.withOpacity(0.10), spreadRadius: 1, blurRadius: 18, offset: Offset(0, 8))],
+                            border: Border.all(color: colorScheme.primary.withOpacity(0.13), width: 1.2),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (product['imageUrl'] != null && product['imageUrl'].toString().isNotEmpty)
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-                                    color: AppColors.backgroundGrey,
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+                                      color: AppColors.backgroundGrey,
+                                    ),
                                     child: CachedNetworkImage(
                                       imageUrl: product['imageUrl'],
                                       width: double.infinity,
@@ -154,13 +181,23 @@ class _FavoritesListScreenState extends State<FavoritesListScreen> {
                                           ),
                                         ),
                                         SizedBox(width: 2.w),
-                                        IconButton(
-                                          icon: Icon(
-                                            (UserData.data != null && (UserData.data!['favList'] as List).contains(productId)) ? Icons.favorite : Icons.favorite_border,
-                                            color: (UserData.data != null && (UserData.data!['favList'] as List).contains(productId)) ? colorScheme.error : colorScheme.onSurface.withOpacity(0.7),
-                                            size: 22,
+                                        Tooltip(
+                                          message: (UserData.data != null && (UserData.data!['favList'] as List).contains(productId)) ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
+                                          child: Material(
+                                            color: Colors.transparent,
+                                            child: InkWell(
+                                              borderRadius: BorderRadius.circular(50),
+                                              onTap: () => _toggleFav(productId),
+                                              child: Padding(
+                                                padding: const EdgeInsets.all(6.0),
+                                                child: Icon(
+                                                  (UserData.data != null && (UserData.data!['favList'] as List).contains(productId)) ? Icons.favorite : Icons.favorite_border,
+                                                  color: (UserData.data != null && (UserData.data!['favList'] as List).contains(productId)) ? colorScheme.error : colorScheme.onSurface.withOpacity(0.7),
+                                                  size: 26,
+                                                ),
+                                              ),
+                                            ),
                                           ),
-                                          onPressed: () => _toggleFav(productId),
                                         ),
                                       ],
                                     ),
@@ -214,7 +251,7 @@ class _FavoritesListScreenState extends State<FavoritesListScreen> {
                                               final expiry = product['offerExpiry'];
                                               if (expiry != null && expiry is Timestamp) {
                                                 final expiryDate = expiry.toDate();
-                                                return CountdownTimerWidget(expiryDate: expiryDate, expiryDateColor: colorScheme.onSurface.withOpacity(0.8), type: '',);
+                                                return CountdownTimerWidget(expiryDate: expiryDate, expiryDateColor: colorScheme.onSurface.withOpacity(0.8), type: '');
                                               } else {
                                                 return Text(
                                                   ' ',

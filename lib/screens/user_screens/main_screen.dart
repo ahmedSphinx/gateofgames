@@ -1,23 +1,21 @@
-import 'dart:developer';
-
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar.dart';
 import 'package:curved_labeled_navigation_bar/curved_navigation_bar_item.dart';
-import 'package:flutter/services.dart';
-import 'package:gateofgames/global/app_colors.dart';
-import 'package:gateofgames/global/constants.dart';
-import 'package:gateofgames/global/app_data.dart';
-import 'package:gateofgames/screens/user_screens/cart_list_screen.dart';
-import 'package:gateofgames/screens/games_screens/games_list_screen.dart';
-import 'package:gateofgames/screens/user_screens/confirem_special_Order.dart';
-import 'package:gateofgames/screens/user_screens/favorites_list_screen.dart';
-import 'package:gateofgames/screens/services_screens/services_list_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
+
+import 'package:gateofgames/global/app_colors.dart';
+import 'package:gateofgames/global/app_data.dart';
+import 'package:gateofgames/global/constants.dart';
+import 'package:gateofgames/screens/games_screens/games_list_screen.dart';
+import 'package:gateofgames/screens/services_screens/services_list_screen.dart';
+import 'package:gateofgames/screens/user_screens/app_reviews_page.dart';
+import 'package:gateofgames/screens/user_screens/cart_list_screen.dart';
+import 'package:gateofgames/screens/user_screens/confirem_special_Order.dart';
+import 'package:gateofgames/screens/user_screens/user_profile_preview_screen.dart';
 import 'package:gateofgames/widgets/custom_drawer.dart';
 import 'package:gateofgames/widgets/interstitial_ad_widget.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-
-import 'package:gateofgames/screens/user_screens/user_profile_preview_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -66,7 +64,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     });
   }
 
-  var children = [GamesListScreen(), ServicesListScreen(), FavoritesListScreen(isNeedAppBar: false), UserProfileReviewScreen()];
+  var children = [GamesListScreen(), ServicesListScreen(), AppReviewsPage(), UserProfileReviewScreen()];
 
   fetchData() async {
     await AdsData.fetchAds();
@@ -109,8 +107,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       data: MediaQuery.of(context).copyWith(textScaleFactor: 1.0),
       child: ResponsiveSizer(
         builder: (context, orientation, screenType) {
-          log('orientation : $orientation');
-          log('screenType : $screenType');
+         /*  log('orientation : $orientation');
+          log('screenType : $screenType'); */
           return DefaultTextStyle(
             style: TextStyle(fontFamily: 'JannaR', fontSize: 16.sp, color: colorScheme.onBackground),
             child: Scaffold(
@@ -118,7 +116,13 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
               backgroundColor: colorScheme.background,
 
               appBar: PreferredSize(
-                preferredSize: Size.fromHeight(screenType == ScreenType.tablet && orientation == Orientation.landscape ? 15.h : 10.h),
+                preferredSize: Size.fromHeight(
+                  screenType == ScreenType.tablet && orientation == Orientation.landscape
+                      ? 15.h
+                      : screenType == ScreenType.mobile && orientation == Orientation.landscape
+                      ? 15.h
+                      : 9.h,
+                ),
                 child: MediaQuery(
                   data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(1.0)),
                   child: AppBar(
@@ -149,7 +153,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                         ),
                         SizedBox(width: 3.w),
                         Text(
-                          _currentIndex == 0 ? 'الألعاب' : (_currentIndex == 1 ? 'الخدمات' : (_currentIndex == 2 ? 'المفضلات' : 'الملف الشخصي')),
+                          _currentIndex == 0 ? 'الألعاب' : (_currentIndex == 1 ? 'الخدمات' : (_currentIndex == 2 ? 'التقيمات' : 'الملف الشخصي')),
                           style: TextStyle(color: Colors.white, fontSize: 5.w, fontFamily: 'JannaR'),
                         ),
                         const Spacer(),
@@ -243,9 +247,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
                               curve: Curves.easeInOut,
-                              child: Icon(Icons.favorite, size: _currentIndex == 2 ? 8.w : 6.5.w, color: _currentIndex == 2 ? AppColors.red : Colors.grey.withOpacity(0.7), semanticLabel: 'المفضلة'),
+                              child: Icon(Icons.star_rate_rounded, size: _currentIndex == 2 ? 8.w : 6.5.w, color: _currentIndex == 2 ? AppColors.star : Colors.grey.withOpacity(0.7), semanticLabel: 'المفضلة'),
                             ),
-                            label: 'المفضلة',
+                            label: 'التقيمات',
                             labelStyle: TextStyle(fontFamily: 'JannaR', color: _currentIndex == 2 ? Colors.white : Colors.white.withOpacity(0.7), fontWeight: FontWeight.bold, fontSize: 3.4.w),
                           ),
                           CurvedNavigationBarItem(

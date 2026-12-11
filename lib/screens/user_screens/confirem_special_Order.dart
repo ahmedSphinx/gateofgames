@@ -1,8 +1,8 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/screens/games_screens/payment_confirmation.dart';
+import 'package:gateofgames/widgets/theme_screen.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../global/constants.dart';
@@ -72,7 +72,7 @@ class _ConfirmSpecialOrderScreenState extends State<ConfirmSpecialOrderScreen> {
   Widget build(BuildContext context) {
     Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FA),
+      backgroundColor: Theme.of(context).colorScheme.background,
       appBar: AppBar(
         elevation: 0,
         backgroundColor: AppColors.primary,
@@ -81,6 +81,30 @@ class _ConfirmSpecialOrderScreenState extends State<ConfirmSpecialOrderScreen> {
           style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 20, color: Colors.white),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            key: const Key('ThemeToggleScreens'),
+            onPressed: () {
+              showModalBottomSheet(
+                context: context,
+                backgroundColor: Colors.transparent,
+                isScrollControlled: true,
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+                builder: (context) {
+                  return Material(
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                    child: ThemeToggleScreen(),
+                  );
+                },
+              );
+            },
+            icon: const Icon(Icons.dark_mode, size: 30, color: Colors.white),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 4.w),
+            ),
+          ),
+        ],
       ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -123,7 +147,9 @@ class _ConfirmSpecialOrderScreenState extends State<ConfirmSpecialOrderScreen> {
                                 return const SizedBox(height: 120, width: 120, child: Center(child: CircularProgressIndicator()));
                               },
                             ),
-                          ),
+                          )
+                        else
+                          SizedBox(height: 120, width: 120, child: Center(child: CircularProgressIndicator())),
                         // عنوان الطلب
                         Text(
                           orderData!['offerName']?.toString() ?? '',
@@ -139,15 +165,16 @@ class _ConfirmSpecialOrderScreenState extends State<ConfirmSpecialOrderScreen> {
                         const SizedBox(height: 12),
                         Divider(thickness: 1.2, color: AppColors.primary.withOpacity(0.12)),
                         // تفاصيل الطلب
-                        Row(
-                          children: [
-                            _circleIcon(Icons.info_outline, AppColors.primary),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(orderData!['details']?.toString() ?? '', style: const TextStyle(fontFamily: 'JannaR', fontSize: 15)),
-                            ),
-                          ],
-                        ),
+                        if (orderData!['details']?.toString().isNotEmpty ?? false)
+                          Row(
+                            children: [
+                              _circleIcon(Icons.info_outline, AppColors.primary),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(orderData!['details']?.toString() ?? '', style: const TextStyle(fontFamily: 'JannaR', fontSize: 15)),
+                              ),
+                            ],
+                          ),
                         const SizedBox(height: 10),
 
                         Row(
@@ -168,12 +195,12 @@ class _ConfirmSpecialOrderScreenState extends State<ConfirmSpecialOrderScreen> {
                           alignment: Alignment.centerRight,
                           child: Text(
                             'بيانات الشحن',
-                            style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 17, color: AppColors.primary),
+                            style: TextStyle(fontFamily: 'JannaR', fontWeight: FontWeight.bold, fontSize: 17, color: Theme.of(context).brightness == Brightness.dark ? AppColors.secColor : AppColors.primary),
                           ),
                         ),
                         const SizedBox(height: 10),
                         Card(
-                          color: const Color(0xFFF3F6FA),
+                          color: Theme.of(context).brightness == Brightness.dark ? Theme.of(context).colorScheme.surface.withOpacity(0.5) : const Color(0xFFF3F6FA),
                           elevation: 0,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           child: Padding(
@@ -181,31 +208,51 @@ class _ConfirmSpecialOrderScreenState extends State<ConfirmSpecialOrderScreen> {
                             child: Column(
                               children: [
                                 RadioListTile<int>(
-                                  activeColor: AppColors.primary,
+                                  activeColor: Theme.of(context).brightness == Brightness.dark ? AppColors.secColor : AppColors.primary,
                                   value: 0,
                                   groupValue: method,
                                   onChanged: (val) => setState(() => method = val!),
-                                  title: const Text('البريد الإلكتروني وكلمة المرور', style: TextStyle(fontFamily: 'JannaR', fontSize: 14)),
+                                  title: Text(
+                                    'البريد الإلكتروني وكلمة المرور',
+                                    style: TextStyle(fontFamily: 'JannaR', fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
+                                  ),
                                 ),
                                 RadioListTile<int>(
                                   value: 1,
-                                  activeColor: AppColors.primary,
+                                  activeColor: Theme.of(context).brightness == Brightness.dark ? AppColors.secColor : AppColors.primary,
                                   groupValue: method,
                                   onChanged: (val) => setState(() => method = val!),
-                                  title: const Text('ID اللاعب', style: TextStyle(fontFamily: 'JannaR', fontSize: 14)),
+                                  title: Text(
+                                    'ID اللاعب',
+                                    style: TextStyle(fontFamily: 'JannaR', fontSize: 14, color: Theme.of(context).colorScheme.onSurface),
+                                  ),
                                 ),
                                 if (method == 0) ...[
                                   TextFormField(
                                     controller: emailController,
-                                    decoration: const InputDecoration(labelText: 'البريد الإلكتروني', border: OutlineInputBorder(), prefixIcon: Icon(Icons.email)),
-                                    style: const TextStyle(fontFamily: 'JannaR'),
+                                    decoration: InputDecoration(
+                                      labelText: 'البريد الإلكتروني',
+                                      border: const OutlineInputBorder(),
+                                      prefixIcon: const Icon(Icons.email),
+                                      filled: true,
+                                      fillColor: Theme.of(context).colorScheme.surfaceVariant,
+                                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                    ),
+                                    style: TextStyle(fontFamily: 'JannaR', color: Theme.of(context).colorScheme.onSurface),
                                     validator: (v) => (v == null || v.isEmpty) ? 'يرجى إدخال البريد الإلكتروني' : null,
                                   ),
                                   const SizedBox(height: 8),
                                   TextFormField(
                                     controller: passwordController,
-                                    decoration: const InputDecoration(labelText: 'كلمة المرور', border: OutlineInputBorder(), prefixIcon: Icon(Icons.lock)),
-                                    style: const TextStyle(fontFamily: 'JannaR'),
+                                    decoration: InputDecoration(
+                                      labelText: 'كلمة المرور',
+                                      border: const OutlineInputBorder(),
+                                      prefixIcon: const Icon(Icons.lock),
+                                      filled: true,
+                                      fillColor: Theme.of(context).colorScheme.surfaceVariant,
+                                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                    ),
+                                    style: TextStyle(fontFamily: 'JannaR', color: Theme.of(context).colorScheme.onSurface),
                                     obscureText: true,
                                     validator: (v) {
                                       if (v == null || v.trim().isEmpty) return 'يرجى إدخال كلمة المرور';
@@ -216,8 +263,15 @@ class _ConfirmSpecialOrderScreenState extends State<ConfirmSpecialOrderScreen> {
                                 ] else ...[
                                   TextFormField(
                                     controller: idController,
-                                    decoration: const InputDecoration(labelText: 'ID اللاعب', border: OutlineInputBorder(), prefixIcon: Icon(Icons.person)),
-                                    style: const TextStyle(fontFamily: 'JannaR'),
+                                    decoration: InputDecoration(
+                                      labelText: 'ID اللاعب',
+                                      border: const OutlineInputBorder(),
+                                      prefixIcon: const Icon(Icons.person),
+                                      filled: true,
+                                      fillColor: Theme.of(context).colorScheme.surfaceVariant,
+                                      labelStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7)),
+                                    ),
+                                    style: TextStyle(fontFamily: 'JannaR', color: Theme.of(context).colorScheme.onSurface),
                                     validator: (v) => (v == null || v.isEmpty) ? 'يرجى إدخال ID اللاعب' : null,
                                   ),
                                 ],

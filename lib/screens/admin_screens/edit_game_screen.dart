@@ -47,7 +47,7 @@ class _EditGameScreenState extends State<EditGameScreen> {
       setState(() {
         isUploading = true;
       });
-      final ref = FirebaseStorage.instance.ref().child('games/${DateTime.now().millisecondsSinceEpoch}_${image.name}');
+      final ref = FirebaseStorage.instance.ref().child('games/${DateTime.now().millisecondsSinceEpoch}');
       await ref.putData(await image.readAsBytes());
       final url = await ref.getDownloadURL();
       setState(() {

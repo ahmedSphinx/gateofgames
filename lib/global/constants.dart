@@ -16,6 +16,7 @@ class Constarcts {
   static const String paymobWalletIntegrationId = '5199123';
   static const String paymobIframeId = '405919';
   static const String appName = 'Gate of Game';
+  static const String appPackageName = 'com.company.gateofgame';
   static GlobalKey keyBottomNavigationGAMES = GlobalKey();
   static GlobalKey keyBottomCoins = GlobalKey();
   static GlobalKey keyBottominviteCode = GlobalKey();
@@ -74,6 +75,7 @@ class Constarcts {
           //   Constarcts.myLoggingF("target: $target");
           //Constarcts.myLoggingF("clicked at position local: ${tapDetails.localPosition} - global: ${tapDetails.globalPosition}");
         },
+        
         onClickOverlay: (target) {
           Constarcts.myLoggingINS(target);
           Constarcts.myLoggingF(target.identify);

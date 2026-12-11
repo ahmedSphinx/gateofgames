@@ -1,9 +1,10 @@
 import 'dart:convert';
-import 'dart:developer' show inspect, log;
+import 'dart:developer' show log;
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:gateofgames/global/constants.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -72,7 +73,7 @@ Future<void> backupFirestoreData() async {
     final firestore = FirebaseFirestore.instance;
     Map<String, dynamic> backupData = {};
 
-    final collectionNames = ['adPackages', 'ads', 'games', 'products', 'services', 'settings', 'orders', 'special_requests', 'users'];
+    final collectionNames = ['adPackages', 'ads', 'games', 'products', 'reports', 'services', 'settings', 'orders', 'special_requests', 'users', 'reviews'];
     for (var name in collectionNames) {
       final collection = firestore.collection(name);
       final snapshot = await collection.get();
@@ -240,7 +241,17 @@ class _MyBackupsState extends State<MyBackups> {
           title: const Text('Firestore Backups', style: TextStyle(fontFamily: 'JannaR')),
           foregroundColor: Colors.white,
           backgroundColor: Colors.green.shade700,
-          actions: [IconButton(icon: const Icon(Icons.refresh), onPressed: () => setState(() {}), tooltip: 'Refresh')],
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () {
+                setState(() {});
+                //   Navigator.push(context, MaterialPageRoute(builder: (context) => JsonCompareScreen()));
+                // /Volumes/work/gog/lib/screens/admin_screens/backups/back.dart
+              },
+              tooltip: 'Refresh',
+            ),
+          ],
         ),
         backgroundColor: Theme.of(context).colorScheme.background,
         body: Stack(
@@ -319,6 +330,7 @@ class _MyBackupsState extends State<MyBackups> {
                                       tooltip: 'Preview',
                                       onPressed: () async {
                                         try {
+                                          // * Read the backup file
                                           final jsonString = await backup.readAsString();
                                           final decoded = json.decode(jsonString);
                                           showDialog(

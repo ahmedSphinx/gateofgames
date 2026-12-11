@@ -5,6 +5,7 @@ import 'package:gateofgames/global/app_colors.dart';
 import 'package:gateofgames/global/constants.dart';
 import 'package:gateofgames/global/app_data.dart';
 import 'package:gateofgames/screens/admin_screens/review_orders_page.dart';
+import 'package:gateofgames/screens/games_screens/product_details_screen.dart';
 
 class ManageUsersPage extends StatefulWidget {
   final int usersc;
@@ -76,9 +77,9 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
     final scheme = Theme.of(context).colorScheme;
     switch (role) {
       case 'admin':
-        return scheme.primary.withOpacity(0.8);
+        return scheme.primary.withOpacity(0.7);
       case 'manager':
-        return scheme.secondary.withOpacity(0.8);
+        return scheme.secondary.withOpacity(0.7);
       default:
         return scheme.surface;
     }
@@ -733,6 +734,57 @@ class _ManageUsersPageState extends State<ManageUsersPage> {
                               style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
                             ),
                           ),
+                        ],
+                      ),
+                    ),
+
+                  // --- Views Preview ---
+                  if ((user.data() as Map<String, dynamic>?)?.containsKey('views') == true && user['views'] != null && user['views'] is Map && (user['views'] as Map).isNotEmpty)
+                    Card(
+                      child: ExpansionTile(
+                        childrenPadding: const EdgeInsets.all(8.0),
+                        leading: Icon(Icons.remove_red_eye, color: colorScheme.primary),
+                        title: Text(
+                          'المنتجات التي شاهدها (${(user['views'] as Map).length})',
+                          style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                        ),
+                        children: [
+                          ...((user['views'] as Map).entries.map((entry) {
+                            final v = entry.value as Map;
+                            final name = v['name']?.toString() ?? entry.key;
+                            final count = v['count'] ?? 1;
+                            final lastViewed = v['lastViewed'] is Timestamp ? (v['lastViewed'] as Timestamp).toDate().toString().substring(0, 16) : '-';
+                            final gameId = v['gameId']?.toString() ?? '-';
+                            return ListTile(
+                              onTap: () {
+                                Navigator.push(context, MaterialPageRoute(builder: (context) => ProductDetailsScreen(productId: entry.key)));
+                                if (gameId != '-' && gameId != 'unknown') {}
+                              },
+                              leading: Icon(Icons.remove_red_eye, color: colorScheme.primary),
+                              title: Text(
+                                name,
+                                style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                              ),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'عدد المشاهدات: $count',
+                                    style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                  ),
+                                  Text(
+                                    'آخر مشاهدة: $lastViewed',
+                                    style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface),
+                                  ),
+                                  if (gameId != '-' && gameId != 'unknown')
+                                    Text(
+                                      'Game ID: $gameId',
+                                      style: TextStyle(fontFamily: 'JannaR', color: colorScheme.onSurface.withOpacity(0.7), fontSize: 13),
+                                    ),
+                                ],
+                              ),
+                            );
+                          })).toList(),
                         ],
                       ),
                     ),

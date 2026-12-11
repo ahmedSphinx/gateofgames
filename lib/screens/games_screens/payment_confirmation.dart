@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../global/constants.dart';
+import '../../main.dart';
 
 class OrderConfirmationScreen extends StatefulWidget {
   final String paymentId;
@@ -129,8 +130,6 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
   Widget build(BuildContext context) {
     Future<bool> showExitWarning() async {
       bool shouldExit = false;
-      Constarcts.myLoggingF((_selectedPaymentType == 'instapay' ? 'instapay' : _selectedWallet));
-      Constarcts.myLoggingINS(data);
 
       await showDialog(
         context: context,
@@ -488,188 +487,209 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                       icon: const Icon(Icons.edit),
                     ),
                   const SizedBox(height: 12),
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 400),
-                    curve: Curves.easeInOut,
-                    // height: useCoins ? 170 : 85,
-                    width: double.infinity,
-                    child: Column(
-                      children: [
-                        InkWell(
-                          borderRadius: BorderRadius.circular(14),
-                          onTap: () => _isSubmitting ? null : setState(() => useCoins = !useCoins),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-                            margin: const EdgeInsets.only(bottom: 2),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(colors: [Colors.orangeAccent.withOpacity(0.18), Colors.orange[50]!, Colors.white], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                  if (!widget.isSpecialRequests)
+                    if (!widget.isHasService)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.easeInOut,
+                        // height: useCoins ? 170 : 85,
+                        width: double.infinity,
+                        child: Column(
+                          children: [
+                            InkWell(
                               borderRadius: BorderRadius.circular(14),
-                              boxShadow: [BoxShadow(color: Colors.orange.withOpacity(0.13), blurRadius: 7, offset: const Offset(0, 3))],
-                              border: Border.all(color: Colors.orangeAccent, width: 1),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
+                              onTap: () => _isSubmitting ? null : setState(() => useCoins = !useCoins),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                                margin: const EdgeInsets.only(bottom: 2),
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: Theme.of(context).colorScheme.brightness == Brightness.dark
+                                        ? [Colors.orangeAccent.withOpacity(0.18), Colors.orange[200]!]
+                                        : [Colors.orangeAccent.withOpacity(0.18), Colors.orange[50]!],
+
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  borderRadius: BorderRadius.circular(14),
+                                  boxShadow: [BoxShadow(color: Colors.orange.withOpacity(0.13), blurRadius: 7, offset: const Offset(0, 3))],
+                                  border: Border.all(color: Colors.orangeAccent, width: 1),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Icon(Icons.stars, color: Colors.orange[800], size: 22),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      'استخدم عملات الخصم',
-                                      style: TextStyle(fontSize: 15, fontFamily: 'JannaR', color: Colors.orange[900], fontWeight: FontWeight.bold, letterSpacing: 0.2),
+                                    Row(
+                                      children: [
+                                        Icon(Icons.stars, color: Theme.of(context).colorScheme.brightness == Brightness.dark ? Colors.white : Colors.orange[900], size: 22),
+                                        const SizedBox(width: 8),
+                                        Text(
+                                          'استخدم عملات الخصم',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            fontFamily: 'JannaR',
+                                            color: Theme.of(context).colorScheme.brightness == Brightness.dark ? Colors.white : Colors.orange[900],
+                                            fontWeight: FontWeight.bold,
+                                            letterSpacing: 0.2,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Switch(
+                                      value: useCoins,
+                                      activeColor: Colors.deepOrange,
+                                      inactiveThumbColor: Colors.grey,
+                                      inactiveTrackColor: Colors.grey[300],
+                                      activeTrackColor: Colors.orange[400],
+                                      onChanged: _isSubmitting
+                                          ? null
+                                          : (value) {
+                                              setState(() {
+                                                useCoins = value;
+                                                // Calculate the discount based on coins: every coinValue coins = coinPrice EGP discount, minimum coinValue coins
+                                                if (useCoins) {
+                                                  int coins = UserData.data!['coins'] ?? 0;
+                                                  if (coins >= coinValue) {
+                                                    usedCoins = (coins ~/ coinValue) * coinValue;
+                                                    discount = (usedCoins ~/ coinValue) * coinPrice.toDouble();
+                                                    // إذا كان الخصم أكبر من المبلغ المستحق، يتم ضبط الخصم ليكون مساوي للمبلغ فقط
+                                                    if (discount > totalAmountconst) {
+                                                      discount = totalAmountconst;
+                                                      usedCoins = ((discount / coinPrice) * coinValue).toInt();
+                                                      totalcoins = usedCoins.toDouble();
+                                                    }
+                                                    totalAmount = (totalAmountconst - discount).clamp(0, double.infinity);
+                                                    Constarcts.myLoggingF('coinValue: $coinValue');
+                                                    Constarcts.myLoggingF('coinPrice: $coinPrice');
+                                                    Constarcts.myLoggingF('discount: $discount');
+                                                  } else {
+                                                    totalcoins = 0.0;
+                                                  }
+                                                } else {
+                                                  totalAmount = totalAmountconst;
+                                                }
+                                              });
+                                            },
                                     ),
                                   ],
                                 ),
-                                Switch(
-                                  value: useCoins,
-
-                                  activeColor: Colors.orange,
-                                  onChanged: _isSubmitting
-                                      ? null
-                                      : (value) {
-                                          setState(() {
-                                            useCoins = value;
-                                            // Calculate the discount based on coins: every coinValue coins = coinPrice EGP discount, minimum coinValue coins
-                                            if (useCoins) {
-                                              int coins = UserData.data!['coins'] ?? 0;
-                                              if (coins >= coinValue) {
-                                                usedCoins = (coins ~/ coinValue) * coinValue;
-                                                discount = (usedCoins ~/ coinValue) * coinPrice.toDouble();
-                                                // إذا كان الخصم أكبر من المبلغ المستحق، يتم ضبط الخصم ليكون مساوي للمبلغ فقط
-                                                if (discount > totalAmountconst) {
-                                                  discount = totalAmountconst;
-                                                  usedCoins = ((discount / coinPrice) * coinValue).toInt();
-                                                  totalcoins = usedCoins.toDouble();
-                                                }
-                                                totalAmount = (totalAmountconst - discount).clamp(0, double.infinity);
-                                                Constarcts.myLoggingF('coinValue: $coinValue');
-                                                Constarcts.myLoggingF('coinPrice: $coinPrice');
-                                                Constarcts.myLoggingF('discount: $discount');
-                                              } else {
-                                                totalcoins = 0.0;
-                                              }
-                                            } else {
-                                              totalAmount = totalAmountconst;
-                                            }
-                                          });
-                                        },
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
 
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 350),
-                          child: useCoins
-                              ? Padding(
-                                  padding: const EdgeInsets.only(top: 10),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6, bottom: 2),
-                                        child: Text(
-                                          'الحد الأدنى للنقاط ليك يستخدم كا خصم هو $coinValue عملة + كل $coinValue = $coinPrice جنيه خصم من اجمالي الحساب',
-                                          style: TextStyle(fontSize: 12, fontFamily: 'JannaR', color: Colors.orange[900], fontWeight: FontWeight.w500),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      ),
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 350),
+                              child: useCoins
+                                  ? Padding(
+                                      padding: const EdgeInsets.only(top: 10),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 6, bottom: 2),
+                                            child: Text(
+                                              'الحد الأدنى للنقاط ليك يستخدم كا خصم هو $coinValue عملة + كل $coinValue = $coinPrice جنيه خصم من اجمالي الحساب',
+                                              style: TextStyle(fontSize: 12, fontFamily: 'JannaR', color: Colors.orange[900], fontWeight: FontWeight.w500),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          ),
                                           Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Icon(Icons.account_balance_wallet, color: Colors.green[700], size: 20),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                'رصيد عملاتك المتاح',
-                                                style: TextStyle(fontSize: 14, fontFamily: 'JannaR', color: Colors.green[900], fontWeight: FontWeight.bold, letterSpacing: 0.2),
+                                              Row(
+                                                children: [
+                                                  Icon(Icons.account_balance_wallet, color: Colors.green[700], size: 20),
+                                                  const SizedBox(width: 6),
+                                                  Text(
+                                                    'رصيد عملاتك المتاح',
+                                                    style: TextStyle(fontSize: 14, fontFamily: 'JannaR', color: Colors.green[900], fontWeight: FontWeight.bold, letterSpacing: 0.2),
+                                                  ),
+                                                ],
+                                              ),
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.green[100],
+                                                  borderRadius: BorderRadius.circular(8),
+                                                  boxShadow: [BoxShadow(color: Colors.green.withOpacity(0.08), blurRadius: 3, offset: const Offset(0, 1))],
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    Icon(Icons.stars, color: Colors.orange[800], size: 18),
+                                                    const SizedBox(width: 3),
+                                                    Text(
+                                                      '${UserData.data!['coins']}',
+                                                      style: TextStyle(fontSize: 16, fontFamily: 'JannaR', color: Colors.green[800], fontWeight: FontWeight.bold, letterSpacing: 0.3),
+                                                    ),
+                                                    const SizedBox(width: 3),
+                                                    Text(
+                                                      'عملة',
+                                                      style: TextStyle(fontSize: 13, fontFamily: 'JannaR', color: Colors.green[800], fontWeight: FontWeight.bold),
+                                                    ),
+                                                  ],
+                                                ),
                                               ),
                                             ],
                                           ),
+                                          const SizedBox(height: 8),
                                           Container(
+                                            width: double.infinity,
                                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                             decoration: BoxDecoration(
-                                              color: Colors.green[100],
+                                              color: Colors.green[100]!.withOpacity(0.6),
                                               borderRadius: BorderRadius.circular(8),
-                                              boxShadow: [BoxShadow(color: Colors.green.withOpacity(0.08), blurRadius: 3, offset: const Offset(0, 1))],
+                                              boxShadow: [BoxShadow(color: Colors.green.withOpacity(0.02), blurRadius: 3, offset: Offset(0, 1))],
                                             ),
-                                            child: Row(
+                                            child: Wrap(
+                                              alignment: WrapAlignment.center,
+                                              crossAxisAlignment: WrapCrossAlignment.center,
+                                              spacing: 4,
                                               children: [
-                                                Icon(Icons.stars, color: Colors.orange[800], size: 18),
-                                                const SizedBox(width: 3),
                                                 Text(
-                                                  '${UserData.data!['coins']}',
+                                                  'السعر الاجمالى $totalAmountconst - ',
+                                                  textAlign: TextAlign.center,
                                                   style: TextStyle(fontSize: 16, fontFamily: 'JannaR', color: Colors.green[800], fontWeight: FontWeight.bold, letterSpacing: 0.3),
                                                 ),
-                                                const SizedBox(width: 3),
                                                 Text(
-                                                  'عملة',
-                                                  style: TextStyle(fontSize: 13, fontFamily: 'JannaR', color: Colors.green[800], fontWeight: FontWeight.bold),
+                                                  '$discount جنيه خصم',
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(fontSize: 16, fontFamily: 'JannaR', color: Colors.orange[800], fontWeight: FontWeight.bold, letterSpacing: 0.3),
+                                                ),
+                                                Text(
+                                                  ' = ',
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(fontSize: 16, fontFamily: 'JannaR', color: Colors.black, fontWeight: FontWeight.bold, letterSpacing: 0.3),
+                                                ),
+                                                Text(
+                                                  ' ${totalAmountconst - discount} جنيه ',
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(fontSize: 16, fontFamily: 'JannaR', color: Colors.green[800], fontWeight: FontWeight.bold, letterSpacing: 0.3),
                                                 ),
                                               ],
                                             ),
                                           ),
+                                          Text(
+                                            'سيتم خصم النقاط تلقائياً من قيمة الطلب عند التأكيد.',
+                                            style: TextStyle(fontSize: 13, fontFamily: 'JannaR', color: Colors.grey[700]),
+                                            textAlign: TextAlign.center,
+                                          ),
                                         ],
                                       ),
-                                      const SizedBox(height: 8),
-                                      Container(
-                                        width: double.infinity,
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                        decoration: BoxDecoration(
-                                          color: Colors.green[100]!.withOpacity(0.6),
-                                          borderRadius: BorderRadius.circular(8),
-                                          boxShadow: [BoxShadow(color: Colors.green.withOpacity(0.02), blurRadius: 3, offset: Offset(0, 1))],
-                                        ),
-                                        child: Wrap(
-                                          alignment: WrapAlignment.center,
-                                          crossAxisAlignment: WrapCrossAlignment.center,
-                                          spacing: 4,
-                                          children: [
-                                            Text(
-                                              'السعر الاجمالى $totalAmountconst - ',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(fontSize: 16, fontFamily: 'JannaR', color: Colors.green[800], fontWeight: FontWeight.bold, letterSpacing: 0.3),
-                                            ),
-                                            Text(
-                                              '$discount جنيه خصم',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(fontSize: 16, fontFamily: 'JannaR', color: Colors.orange[800], fontWeight: FontWeight.bold, letterSpacing: 0.3),
-                                            ),
-                                            Text(
-                                              ' = ',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(fontSize: 16, fontFamily: 'JannaR', color: Colors.black, fontWeight: FontWeight.bold, letterSpacing: 0.3),
-                                            ),
-                                            Text(
-                                              ' ${totalAmountconst - discount} جنيه ',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(fontSize: 16, fontFamily: 'JannaR', color: Colors.green[800], fontWeight: FontWeight.bold, letterSpacing: 0.3),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Text(
-                                        'سيتم خصم النقاط تلقائياً من قيمة الطلب عند التأكيد.',
-                                        style: TextStyle(fontSize: 13, fontFamily: 'JannaR', color: Colors.grey[700]),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : const SizedBox.shrink(),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
                   const SizedBox(height: 10),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
                     margin: const EdgeInsets.only(bottom: 2),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [Colors.greenAccent.withOpacity(0.18), Colors.green[50]!, Colors.white], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                      gradient: LinearGradient(
+                        colors: Theme.of(context).colorScheme.brightness == Brightness.dark ? [Colors.greenAccent.withOpacity(0.18), Colors.green[200]!] : [Colors.greenAccent.withOpacity(0.18), Colors.green[50]!],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [BoxShadow(color: Colors.green.withOpacity(0.13), blurRadius: 7, offset: Offset(0, 3))],
                       border: Border.all(color: Colors.greenAccent, width: 1),
@@ -844,7 +864,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                                           await FirebaseFirestore.instance.collection('orders').doc(widget.paymentId).update({
                                             'transferImage': imageUrl,
                                             'useCoins': useCoins,
-                                            'usedCoins': usedCoins,
+                                            'usedCoins': useCoins ? usedCoins : 0,
                                             'status': 'pending_review',
                                             'totalAmount': totalAmount,
                                             'confirmedAt': DateTime.now(),
@@ -906,7 +926,11 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                                                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('حدث خطأ أثناء تحديث بيانات المستخدم: $e')));
                                                       }
                                                       // Robust navigation: pop all dialogs/screens up to the main screen
-                                                      Navigator.of(context).popUntil((route) => route.isFirst);
+                                                      if (widget.isSpecialRequests) {
+                                                        Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (context) => MyApp()), (route) => false);
+                                                      } else {
+                                                        Navigator.of(context).popUntil((route) => route.isFirst);
+                                                      }
                                                     },
                                                   ),
                                                 ],

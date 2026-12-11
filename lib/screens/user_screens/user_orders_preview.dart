@@ -14,6 +14,10 @@ class UserOrdersPreview extends StatefulWidget {
 }
 
 class _UserOrdersPreviewState extends State<UserOrdersPreview> {
+  updateLength(length) {
+    FirebaseFirestore.instance.collection('users').doc(UserData.data!['phone']).update({'ordersCount': length}).then((_) {}).catchError((error) {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -62,6 +66,9 @@ class _UserOrdersPreviewState extends State<UserOrdersPreview> {
                 );
               }
               final orders = snapshot.data!.docs.toList();
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                updateLength(orders.length);
+              });
               return ListView.separated(
                 scrollDirection: Axis.vertical,
                 itemCount: orders.length,

@@ -183,26 +183,44 @@ class _GameProductsListState extends State<GameProductsList> with SingleTickerPr
             child: SizedBox(
               //  height: 70,
               width: double.infinity,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => SpecialRequestScreen(gameId: widget.gameId, gameName: widget.gameName ?? ''),
-                      ),
-                    );
-                  },
-                  label: Text(
-                    'مش لاقي طلبك؟ اطلب خاص بصورة العرض!',
-                    style: TextStyle(color: Colors.white, fontFamily: 'JannaR', fontSize: 18.sp, fontWeight: FontWeight.bold),
-                  ),
-                  icon: Icon(Icons.add_circle_outline_outlined, color: Colors.white),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colorScheme.secondary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaleFactor: .9),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      // Replace this with your actual logic to check if the user has a special order
+                      if (UserData.data != null && UserData.data!['hasSpecialOrder'] == true) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('لديك طلب بالفعل لا يمكنك إنشاء طلب جديد')));
+                        return;
+                      }
+
+                      FirebaseFirestore.instance
+                          .collection('special_requests')
+                          .add({'gameId': widget.gameId, 'gameName': widget.gameName ?? '', 'status': 'primitive', 'timestamp': FieldValue.serverTimestamp()})
+                          .then((value) {
+                            Constarcts.myLoggingF('Special request added with ID: ${value.id}');
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => SpecialRequestScreen(gameId: widget.gameId, gameName: widget.gameName ?? '', orderId: value.id),
+                              ),
+                            );
+                          })
+                          .catchError((error) {
+                            Constarcts.myLoggingF('Failed to add special request: $error');
+                          });
+                    },
+                    label: Text(
+                      'مش لاقي طلبك؟ اطلب خاص بصورة العرض!',
+                      style: TextStyle(color: Colors.white, fontFamily: 'JannaR', fontSize: 18.sp, fontWeight: FontWeight.bold),
+                    ),
+                    icon: Icon(Icons.add_circle_outline_outlined, color: Colors.white),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: colorScheme.secondary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+                    ),
                   ),
                 ),
               ),

@@ -13,7 +13,8 @@ class PaymobService {
   static Future<void> startPayment(int amountCents, String phone) async {
     final token = await getAuthToken();
     //final orderId = await createOrder(token, amountCents);
-    //   final paymentKey = await _getPaymentKey(token, orderId, amountCents, phone); 
+    //   final paymentKey = await _getPaymen \
+    //tKey(token, orderId, amountCents, phone); 
     /// await _openPaymentPage(paymentKey);
   }
 
@@ -46,6 +47,8 @@ class PaymobService {
     Constarcts.myLoggingINS(jsonDecode(response.body));
     return jsonDecode(response.body)['id'];
   }
+  cersol.   qcode
+  
 
   static Future<String> getPaymentKey({required String token, required int orderId, required int amountCents, required Map userdatas, required String integrationIdWW}) async {
     final response = await http.post(

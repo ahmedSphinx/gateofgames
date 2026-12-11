@@ -13,12 +13,15 @@ class InterstitialAdWidget {
       await InterstitialAd.load(
         adUnitId: 'ca-app-pub-9581240783433571/7099804319',
         request: const AdRequest(),
+
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
             _interstitialAd = ad;
             _isAdLoaded = true;
             _interstitialAd!.setImmersiveMode(true);
             _interstitialAd!.fullScreenContentCallback = FullScreenContentCallback(
+            
+
               onAdDismissedFullScreenContent: (ad) {
                 ad.dispose();
                 _isAdLoaded = false;

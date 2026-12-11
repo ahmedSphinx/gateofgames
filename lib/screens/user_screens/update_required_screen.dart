@@ -1,17 +1,31 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:gateofgames/global/constants.dart';
-import 'package:gateofgames/global/app_data.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:in_app_update/in_app_update.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-class UpdateRequiredScreen extends StatelessWidget {
-  final bool canUpdateLater;
+import 'package:gateofgames/global/app_data.dart';
+import 'package:gateofgames/global/constants.dart';
+
+class UpdateRequiredScreen extends StatefulWidget {
   final String appVersion;
-  final String appUrl;
+  const UpdateRequiredScreen({Key? key, required this.appVersion}) : super(key: key);
+  @override
+  State<UpdateRequiredScreen> createState() => _UpdateRequiredScreenState();
+}
 
-  const UpdateRequiredScreen({super.key, required this.canUpdateLater, required this.appVersion, required this.appUrl});
+class _UpdateRequiredScreenState extends State<UpdateRequiredScreen> {
+  bool canUpdateLater = false;
+
+  check() async {
+    final doc = await FirebaseFirestore.instance.collection('settings').doc('versions').get();
+
+    if (doc.exists) {
+      canUpdateLater = doc.data()?['later'] ?? false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +88,6 @@ class UpdateRequiredScreen extends StatelessWidget {
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: colorScheme.secondary,
-
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                               elevation: 2,
@@ -82,7 +95,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                             onPressed: () async {
                               final user = FirebaseAuth.instance.currentUser;
                               if (user != null) {
-                                await UserData.updateUser(user.phoneNumber!, {'appVersion': appVersion});
+                                await UserData.updateUser(user.phoneNumber!, {'appVersion': widget.appVersion});
                               }
                               // Return to splash screen to continue app flow
                               Navigator.of(context).pushReplacementNamed('/');
@@ -90,7 +103,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                             child: const Text('تحديث لاحقاً', style: TextStyle(fontSize: 18)),
                           ),
                         ),
-                      if (canUpdateLater) const SizedBox(height: 14),
+if (canUpdateLater) const SizedBox(height: 14),
                       SizedBox(
                         width: double.infinity,
                         child: ElevatedButton.icon(
@@ -108,17 +121,10 @@ class UpdateRequiredScreen extends StatelessWidget {
                               if (result.updateAvailability == UpdateAvailability.updateAvailable) {
                                 await InAppUpdate.performImmediateUpdate();
                               } else {
-                                // لا يوجد تحديث متاح
                                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لا يوجد تحديث متاح حالياً.')));
                               }
                             } on PlatformException {
-                              // إذا فشل التحديث من داخل التطبيق، افتح صفحة المتجر
-                              final url = appUrl;
-                              if (await canLaunchUrl(Uri.parse(url))) {
-                                await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر فتح صفحة المتجر.')));
-                              }
+                              debugPrint("In-app update failed");
                             }
                           },
                           label: const Text('تحديث الان', style: TextStyle(fontSize: 18)),

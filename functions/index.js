@@ -14,45 +14,62 @@ const logger = require("firebase-functions/logger");
 // Helper Functions
 // ──────────────────────────────────────────────
 
-exports.sendDailyReminder = onSchedule("every 24 hours", async () => {
-    const usersSnap = await admin.firestore().collection("users").get();
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+exports.sendDailyReminder = onSchedule("0 11 * * *", async () => {
+    try {
+        const usersSnap = await admin.firestore().collection("users").get();
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    const messages = [];
+        const messages = [];
 
-    usersSnap.forEach(doc => {
-        const data = doc.data();
-        const token = data.token;
-        const lastGift = data.lastDailyGift?.toDate();
+        usersSnap.forEach(doc => {
+            const data = doc.data();
+            const token = data.token;
+            const lastGift = data.lastDailyGift?.toDate();
 
-        const claimedToday = lastGift &&
-            lastGift.getFullYear() === today.getFullYear() &&
-            lastGift.getMonth() === today.getMonth() &&
-            lastGift.getDate() === today.getDate();
+            const claimedToday = lastGift &&
+                lastGift.getFullYear() === today.getFullYear() &&
+                lastGift.getMonth() === today.getMonth() &&
+                lastGift.getDate() === today.getDate();
 
-        if (token && !claimedToday) {
-            messages.push({
-                token,
-                notification: {
-                    title: "🎁 مكافأتك اليومية",
-                    body: "سجل الدخول الآن لتحصل على عملات مجانية!",
-                },
-                data: {
-                    type: "dailyGift",
-                },
-            });
+            if (token && !claimedToday) {
+                messages.push({
+                    token,
+                    notification: {
+                        title: "🎁 مكافأتك اليومية",
+                        body: "سجل الدخول الآن لتحصل على عملات مجانية!",
+                    },
+                    data: {
+                        type: "dailyGift",
+                    },
+                });
+            }
+        });
+
+        logger.info("Preparing to send daily reminders", { totalMessages: messages.length });
+
+        const batchSize = 500;
+        let sentCount = 0;
+        for (let i = 0; i < messages.length; i += batchSize) {
+            const batch = messages.slice(i, i + batchSize);
+            try {
+                const response = await admin.messaging().sendAll(batch);
+                sentCount += response.successCount;
+                logger.info("Batch sent", { batchStart: i, batchEnd: i + batch.length, successCount: response.successCount, failureCount: response.failureCount });
+                if (response.failureCount > 0) {
+                    logger.warn("Some notifications failed", { failures: response.responses.filter(r => !r.success) });
+                }
+            } catch (batchError) {
+                logger.error("Error sending batch notifications", { error: batchError, batchStart: i, batchEnd: i + batch.length });
+            }
         }
-    });
 
-    const batchSize = 500;
-    for (let i = 0; i < messages.length; i += batchSize) {
-        const batch = messages.slice(i, i + batchSize);
-        await admin.messaging().sendAll(batch);
+        logger.info(`تم إرسال ${sentCount} إشعار من أصل ${messages.length}`);
+        return null;
+    } catch (error) {
+        logger.error("sendDailyReminder error", { error });
+        return null;
     }
-
-    console.log(`تم إرسال ${messages.length} إشعار`);
-    return null;
 });
 
 
@@ -158,35 +175,73 @@ exports.notifyAdminsOnNewUser = onDocumentCreated("users/{userId}", async (event
 
 /** إشعار المستخدمين عند تغيير حالة الطلب */
 exports.notifyOrderStatusChange = onDocumentUpdated({ document: "orders/{orderId}" }, async (event) => {
-    const before = event.data.before.exists ? event.data.before.data() : {};
-    const after = event.data.after.exists ? event.data.after.data() : {};
+    try {
+        const before = event.data.before.exists ? event.data.before.data() : {};
+        const after = event.data.after.exists ? event.data.after.data() : {};
 
-    const gameId = after.gameId;
-    const userPhone = after.userPhone;
-    const gameData = await getGameData(gameId);
-    const token = await getUserToken(userPhone);
-    const imageUrl = (gameData && gameData.imageUrl) ? gameData.imageUrl : "";
+        const gameId = after.gameId;
+        const userPhone = after.userPhone;
 
-    logger.info("Order status change", { beforeStatus: before.status, afterStatus: after.status });
+        let gameData = null;
+        let token = null;
+        let imageUrl = "";
 
-    if (!before.status && after.status === "pending_review") {
-        const adminsSnapshot = await admin.firestore().collection("users").where("role", "==", "admin").get();
-        const tokens = adminsSnapshot.docs.map(doc => doc.data().token).filter(Boolean);
+        try {
+            gameData = await getGameData(gameId);
+            token = await getUserToken(userPhone);
+            imageUrl = (gameData && gameData.imageUrl) ? gameData.imageUrl : "";
+        } catch (err) {
+            logger.error("Error fetching game/user data", { error: err, gameId, userPhone });
+        }
 
-        await sendMulticast(tokens, "طلب جديد", `تم استلام طلب من ${after.userPhone}`, imageUrl);
-        await sendNotification(token, "تم استلام طلبك", "تم استلام طلبك بنجاح وسيتم مراجعته قريبًا", imageUrl);
-    }
+        logger.info("Order status change", { beforeStatus: before.status, afterStatus: after.status, orderId: event.params.orderId });
+ 
+        if (before.status !== after.status && after.status === "pending_review") {
+            try {
+                const adminsSnapshot = await admin.firestore().collection("users").where("role", "==", "admin").get();
+                const managersSnapshot = await admin.firestore().collection("users").where("role", "==", "manager").get();
+                const tokens = [
+                    ...adminsSnapshot.docs.map(doc => doc.data().token).filter(Boolean),
+                    ...managersSnapshot.docs.map(doc => doc.data().token).filter(Boolean)
+                ];
+                logger.info("Fetched admin and manager tokens", { tokensCount: tokens.length , tokens: tokens});
+                logger.info("Sending notifications for pending_review", { tokensCount: tokens.length, userPhone: after.userPhone });
 
-    if (before.status !== "confirmed" && after.status === "confirmed") {
-        await sendNotification(token, "تم تأكيد الدفع", "سيتم تنفيذ طلبك خلال دقائق", imageUrl);
-    }
+                await sendMulticast(tokens, "طلب جديد", `تم استلام طلب من ${after.userPhone}`, imageUrl);
+                await sendNotification(token, "تم استلام طلبك", "تم استلام طلبك بنجاح وسيتم مراجعته قريبًا", imageUrl);
+            } catch (err) {
+                logger.error("Error sending notifications for pending_review", { error: err, orderId: event.params.orderId });
+            }
+        }
 
-    if (before.status !== "complete" && after.status === "complete") {
-        await sendNotification(token, "تم تنفيذ طلبك", "تم تنفيذ طلبك بنجاح، شكرًا لاستخدام G.O.G", imageUrl);
-    }
+        if (before.status !== after.status && after.status === "confirmed") {
+            try {
+                logger.info("Sending notification for confirmed", { userPhone: after.userPhone });
+                await sendNotification(token, "تم تأكيد الدفع", "سيتم تنفيذ طلبك خلال دقائق", imageUrl);
+            } catch (err) {
+                logger.error("Error sending notification for confirmed", { error: err, orderId: event.params.orderId });
+            }
+        }
+        
+        if (before.status !== after.status && after.status === "complete") {
+            try {
+                logger.info("Sending notification for complete", { userPhone: after.userPhone });
+                await sendNotification(token, "تم تنفيذ طلبك", "تم تنفيذ طلبك بنجاح، شكرًا لاستخدام G.O.G", imageUrl);
+            } catch (err) {
+                logger.error("Error sending notification for complete", { error: err, orderId: event.params.orderId });
+            }
+        }
 
-    if (before.status !== "notConfirmed" && after.status === "notConfirmed") {
-        await sendNotification(token, "طلبك مرفوض", "حدثت مشكلة في تأكيد الطلب، راجع بياناتك أو تواصل معنا", imageUrl);
+        if (before.status !== after.status && after.status === "notConfirmed") {
+            try {
+                logger.info("Sending notification for notConfirmed", { userPhone: after.userPhone });
+                await sendNotification(token, "طلبك مرفوض", "حدثت مشكلة في تأكيد الطلب، راجع بياناتك أو تواصل معنا", imageUrl);
+            } catch (err) {
+                logger.error("Error sending notification for notConfirmed", { error: err, orderId: event.params.orderId });
+            }
+        }
+    } catch (error) {
+        logger.error("notifyOrderStatusChange top-level error", { error, orderId: event.params.orderId });
     }
 });
 
@@ -201,7 +256,7 @@ exports.notifySpecialOrderStatusChange = onDocumentUpdated({ document: "special_
 
     logger.info("Order status change", { beforeStatus: before.status, afterStatus: after.status });
 
-    if (!before.status && after.status === "pending") {
+        if (before.status !== after.status && after.status === "pending") {
         const adminsSnapshot = await admin.firestore().collection("users").where("role", "==", "admin").get();
         const tokens = adminsSnapshot.docs.map(doc => doc.data().token).filter(Boolean);
 
@@ -209,7 +264,7 @@ exports.notifySpecialOrderStatusChange = onDocumentUpdated({ document: "special_
         await sendNotification(token, "تم استلام طلبك", "تم استلام طلبك بنجاح وسيتم مراجعته قريبًا", imageUrl);
     }
 
-    if (before.status !== "waiting_payment" && after.status === "waiting_payment") {
+        if (before.status !== after.status && after.status === "waiting_payment") {
         if (after.userPhone && typeof after.userPhone === "string" && after.userPhone.trim() !== "") {
             await admin.firestore().collection("users").doc(after.userPhone).update({ 'hasSpecialOrder': true, 'specialOrderId': id, 'specialOrderStatus': 'pending' });
         } else {
@@ -218,18 +273,18 @@ exports.notifySpecialOrderStatusChange = onDocumentUpdated({ document: "special_
         await sendNotification(token, "تم تأكيد الطلب في انتظار الدفع", "اضغط هنا لاستكمال الدفع وسيتم تنفيذ الطلب خلال دقائق", imageUrl);
     }
 
-    if (before.status !== "paid" && after.status === "paid") {
+        if (before.status !== after.status && after.status === "paid") {
         const adminsSnapshot = await admin.firestore().collection("users").where("role", "==", "admin").get();
         const tokens = adminsSnapshot.docs.map(doc => doc.data().token).filter(Boolean);
 
         await sendMulticast(tokens, "تم الدفع", `تاكد من الدفع للتنفيذ ${after.userPhone}`, imageUrl);
         await sendNotification(token, "تم تأكيد الدفع", "سيتم تنفيذ طلبك خلال دقائق", imageUrl);
     }
-    if (before.status !== "complete" && after.status === "complete") {
+        if (before.status !== after.status && after.status === "complete") {
         await sendNotification(token, "تم تنفيذ طلبك", "تم تنفيذ طلبك بنجاح، شكرًا لاستخدام G.O.G", imageUrl);
     }
 
-    if (before.status !== "rejected" && after.status === "rejected") {
+         if (before.status !== after.status && after.status === "rejected") {
         await sendNotification(token, "طلبك مرفوض", "حدثت مشكلة في تأكيد الطلب، راجع بياناتك أو تواصل معنا", imageUrl);
     }
 });
@@ -319,5 +374,42 @@ exports.notifyAdminsOnNewAd = onDocumentCreated("ads/{adId}", async (event) => {
 
     if (tokens.length) {
         await sendMulticast(tokens, "إعلان جديد", `تم تسجيل إعلان جديد برقم ${userPhone}`);
+    }
+});
+exports.notifyAdminsOnNewReview = onDocumentCreated("reviews/{reviewId}", async (event) => {
+    const newReview = event.data?.data();
+    if (!newReview) {
+        logger.warn("No review data found in the document.");
+        return;
+    }
+
+    const userPhone = newReview.userPhone || "بدون رقم";
+    const reviewText = newReview.text || "";
+    const rating = typeof newReview.rating === "number" ? newReview.rating : "بدون تقييم";
+    const productName = newReview.productName || "منتج غير محدد";
+
+    const adminsSnapshot = await admin.firestore()
+        .collection("users")
+        .where("role", "in", ["admin", "manager"])
+        .get();
+
+    const tokens = adminsSnapshot.docs
+        .map(doc => doc.data().token)
+        .filter(Boolean);
+
+    logger.info("New review submitted", {
+        phone: userPhone,
+        tokensCount: tokens.length,
+        rating,
+        reviewText,
+        productName,
+    });
+
+    if (tokens.length) {
+        await sendMulticast(
+            tokens,
+            "مراجعة جديدة",
+            `مستخدم ${userPhone} أضاف مراجعة (${rating}⭐) على ${productName}: ${reviewText}`
+        );
     }
 });

@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gateofgames/global/app_colors.dart';
+import 'package:gateofgames/screens/user_screens/favorites_list_screen.dart';
 import 'package:gateofgames/screens/user_screens/user_profile_preview_screen.dart';
 import 'package:in_app_review/in_app_review.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -104,6 +105,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             ),
                           ),
                         ),
+
                         // --- Drawer Items Grouped ---
                         drawerTile(
                           icon: Icons.edit_outlined,
@@ -115,10 +117,23 @@ class _CustomDrawerState extends State<CustomDrawer> {
                           },
                         ),
                         Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
+                        drawerTile(
+                          icon: Icons.favorite_outlined,
+                          iconColor: AppColors.red,
+                          label: 'المفضلات',
+                          tooltip: 'المفضلات',
+                          onTap: () {
+                            Navigator.of(context).pop();
+                            Navigator.of(context).push(MaterialPageRoute(builder: (_) => FavoritesListScreen(isNeedAppBar: true)));
+                          },
+                        ),
+                        Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
                         Builder(
                           builder: (context) {
-                            if (UserData.data!['needTutorial']) {
-                              Constarcts.createTutorial().then((_) => Constarcts.showTutorial(context));
+                            if (UserData.data != null) {
+                              if (UserData.data!['needTutorial']) {
+                                Constarcts.createTutorial().then((_) => Constarcts.showTutorial(context));
+                              }
                             }
                             /*   RateService._alreadyAskedWithin(Duration(days: 1)).then((alreadyAsked) {
                             Constarcts.myLoggingF('${RateService._askedKey} $alreadyAsked');
@@ -266,7 +281,9 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       ],
                     ),
                   ),
-                  drawerTile(icon: Icons.info_outline, iconColor: Colors.grey, label: 'نسخه رقم ${UserData.data!['appVersion'] ?? '0.0.0'}', tooltip: 'نسخه التطبيق', onTap: () {}),
+                  Divider(color: colorScheme.outline.withOpacity(0.3), height: 2),
+                  if (UserData.data != null && UserData.data!['appVersion'] != null)
+                    drawerTile(icon: Icons.info_outline, iconColor: Colors.grey, label: 'نسخه رقم ${UserData.data!['appVersion'].toString() ?? '-0.0.0-'}', tooltip: 'نسخه التطبيق', onTap: () {}),
                 ],
               ),
             ),
@@ -274,7 +291,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
         );
       },
     );
-  }/* 
+  } /* 
   
  
    */
@@ -286,7 +303,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
       child: Tooltip(
         message: tooltip ?? label,
         child: ListTile(
-          contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 0.5  .h),
+          contentPadding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 0.05.h),
           leading: Icon(icon, color: iconColor, size: 6.w),
           title: Text(
             label,
